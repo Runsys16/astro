@@ -6,19 +6,23 @@
 #include "serveur_mgr.h"    /* Standard input/output definitions */
 #include "var_mgr.h"
 //--------------------------------------------------------------------------------------------------------------------
+// Affiche la reponse arduino a la commande g (reponse W)
+//--------------------------------------------------------------------------------------------------------------------
+//#define DIAL_W_ARDUINO
+//--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 Serial::Serial()
 {
     logf_thread((char*)"Constructeur Serial::Serial() -------------" );
     fTimeOut = 0.0;
-    fTimer10s = 11.0;
+    fTimerArduino = 11.0;
     fd = -1;
 
     idx = 0;
     nbZero = 0;
     
-	fTimer10s = 0.0;
+	fTimerArduino = 0.0;
     bFree = true;
     bConnect = false;
     bOldJoy = false;// getJoy();
@@ -49,10 +53,10 @@ void Serial::init( string dev)
 //--------------------------------------------------------------------------------------------------------------------
 void Serial::idle( double elapsedTime )
 {
-    fTimer10s += elapsedTime;
-    if ( fTimer10s >= 10.0 )
+    fTimerArduino += elapsedTime;
+    if ( fTimerArduino >= DELAY_ARDUINO )
     {
-        fTimer10s -= 10.0;
+        fTimerArduino -= DELAY_ARDUINO;
         if ( fd != -1 )			write_g();
     }
 }
@@ -370,12 +374,16 @@ void Serial::read_thread()
                 {
 		        	if ( test.find( VER_ARDUINO ) == string::npos )	{
 		        		logf_thread((char*)"[ Erreur ] Mauvaise version Arduino %s", test.c_str() );
-		        		logf_thread((char*)"[ Erreur ]   recherchée \"Version %s\"  | trouvée \"%s\"", VER_ARDUINO, buffer );
+		        		logf_thread((char*)"[ Erreur ]   recherchée \"Version %s\"  | trouvée \"%s\"", VER_ARDUINO.c_str(), buffer );
 		        		bVersionArduino = false;
 		        		arduino_online( false );
 		        	}
 		        	else {
-		        		if ( bVersionArduino == false )	logf_thread((char*)"  Version OK %s", test.c_str() );
+		        		if ( bVersionArduino == false )	
+		        		{
+			        		logf_thread((char*)"Version OK %s", test.c_str() );
+			        		logf_thread((char*)"|  recherchée \"%s\"   trouvée \"%s\"", VER_ARDUINO.c_str(), buffer );
+			        	}
  		        		bConnect = true;
 						bVersionArduino = true;
 		        		arduino_online( true );
@@ -397,6 +405,9 @@ void Serial::read_thread()
 
 					to_bin( B.u, buf_bool, sizeof(buf_bool) );
 					snprintf( str, sizeof(str), (char*)"W %s - %02X",  buf_bool, B.u );
+					#ifdef DIAL_W_ARDUINO 
+					logf_thread( (char*)str );
+					#endif
 					
 	 	            if ( var.getb("bVerboseArduino") )	{
 	 	            	#ifndef TARGET_ARM
@@ -480,7 +491,7 @@ void Serial::start_thread()
         nbConnect = 0;
 		
 		
-		fTimer10s = 0.0;
+		fTimerArduino = 0.0;
 		sleep(1);
         logf_thread( (char*)"Envoi de la commande g" );
 	   	write_g();
@@ -631,10 +642,26 @@ void Serial::write_stellarium( char* str )
         else if ( str[1] == 'd' )
         {
             dc_change = strtod(&str[2],NULL);
+            
+            // au demarage les valeurs sont nulles
+            if ( ad_change != 0.0 && dc_change != 0.0 )
+            {
+		        change_ad_status( ad_change );
+		        change_dc_status( dc_change );
+	            //logf( (char*)"DEC" );
+	        }
+	        else
+	        {
+				char cmd[255];
 
-            change_ad_status( ad_change );
-            change_dc_status( dc_change );
-            //logf( (char*)"DEC" );
+				snprintf( (char*)cmd, sizeof(cmd), "ia%lf;id%lf", pos_telescope.ad, pos_telescope.dc );
+				logf_thread( (char*)"Serveur_mgr::_sync() envoi arduino : %s", cmd );
+
+				if (  write_string( (char*)cmd ) != 0 )
+				{
+					logf_thread( (char*)"[ERROR] Serial" );
+				}
+	        }
         }
 
         time_t t = time(0);

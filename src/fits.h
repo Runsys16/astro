@@ -42,7 +42,7 @@ protected:
         PanelCorrectionFits*		pPanelCorrectionFits;
         
         bool						bFlip;   // (0,0) Bottom, Left
-        bool						bEOF;
+        //bool						bEOF;
         bool						bCD;
         bool						bPC;
                 
@@ -130,7 +130,8 @@ public :
         double                      computeEchelle(vec2);
         void                        normalizeEchelleMatrice();
         void                        sauveMatrice();
-        void                        chargeHDU(int);
+        
+        bool                        chargeHDU(int);
         void						read_RGB_8(  float&, uint8_t* );
         void						read_RGB_16( float&, uint16_t* );
         void						read_RGB_32( float&, uint32_t* );

@@ -18,7 +18,9 @@
 #include "main.h"
 
 extern double fTimeMili;
-#define VERSION_PROG_ARDUINO		"1.0.7"
+//#define VERSION_PROG_ARDUINO		"1.1.0"
+#define VERSION_PROG_ARDUINO		"1.2"
+#define DELAY_ARDUINO				3.0
 
 typedef union
 {
@@ -63,7 +65,7 @@ SINGLETON_BEGIN( Serial )
         
         bool            bPrintInfo;
         double			fTimeOut;
-		double			fTimer10s;
+		double			fTimerArduino;
         bool            bFree;
         bool			bOldJoy;
         

@@ -36,33 +36,12 @@ CameraZWO::~CameraZWO()
     close_zwo();
     close_device();
 
-	if ( panelCamera != NULL )	{
-	    logf_thread( (char*)"fermeture panelCamera" );
-	    log_tab(true);
-		vm.sup( panelCamera );
-	    delete panelCamera;
-	    panelCamera = NULL;
-	    log_tab(false);
-    }
-    
-	if ( panelControl != NULL )	{
-	    logf_thread( (char*)"fermeture panelControl" );
-	    log_tab(true);
-		vm.sup( panelControl );
-		delete panelControl;
-	    panelControl = NULL;
-	    log_tab(false);
-	}
-
-
-    
     if ( pImgBuf0 )		free(pImgBuf0);
     if ( pImgBuf1 )		free(pImgBuf1);
     
 	pImgBuf0 = NULL;
 	pImgBuf1 = NULL;
 
-    //panelCamera->deleteBackground();
     log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -134,8 +113,6 @@ void CameraZWO::init()
     
     iCamID				= -1;
     
-	panelCamera			= NULL;
-	panelControl		= NULL;
 	pImgBuf0			= NULL;
 	pImgBuf1			= NULL;
 	

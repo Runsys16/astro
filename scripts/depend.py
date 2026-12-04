@@ -144,8 +144,8 @@ log ( "#-------------------------------------------------------" )
 log ( "#              project" )
 log ( "#-------------------------------------------------------" )	
 log
-source="./"
-source="/home/rene/programmes/opengl/video/astropilot/src/"
+REP="/home/rene/programmes/opengl/video/astropilot"
+source = REP+"/src/"
 for filename in sorted(list_dir(source)):
 
 	#log( "MAIN : parours : %s" % filename )
@@ -174,8 +174,8 @@ for filename in sorted(list_dir(source)):
 
 	print
 	print( "\t@echo ---------   compilation de $@" )
-	#print( "\t$(GPP) -c $< -o $@  $(CFLAGS)" )
-	print( "\t@$(CXX) $(CXXFLAGS) -c $< -o $@" )
+	print( "\t@$(GPP) -c $< -o $@  $(CFLAGS)" )
+	#print( "\t$(CXX) $(CXXFLAGS) -c $< -o $@" )
 	print( "" )
 	
 sys.exit(0)

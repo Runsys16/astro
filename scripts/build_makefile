@@ -4,7 +4,7 @@
 #-----------------------------------------------------------------------------
 # this script run in base directory
 #-----------------------------------------------------------------------------
-cd /home/rene/programmes/opengl/video/astro/
+cd /home/rene/programmes/opengl/video/astropilot/
 #echo $(pwd)
 #exit
 cat ./scripts/makefile.base >./Makefile

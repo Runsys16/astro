@@ -93,13 +93,13 @@ vector<string> t_sHelp1 =
 	"",
 	"---- MODE NORMAL ----",
 	"ctrl+TAB\t: camera suivante" ,
-	"TAB\t: Change l'affichage des fichiers" ,
+	"   TAB\t: Image suivante" ,
 	" Alt+A\t: Arduino bavard",
 	"   b/B\t: Affiche les informations des fichiers fits",
 	"     f\t: Affiche les coordonnes azimutales",
 	"     F\t: Active/Desactive la simu",
 	"     i\t: Prend une photo sur le PENTAX",
-	"     I\t: Inverse les couleur pour la recherhce d'une etoile",
+	"     I\t: Inverse  les couleur pour la recherhce d'une etoile",
 	"     j\t: Affichage info fits",
 	"     J\t: Lance ASI Studio",
 	"     l\t: List les ports /dev + les controles ",
@@ -110,7 +110,7 @@ vector<string> t_sHelp1 =
 	"     o\t: Ouvre/Ferme la fenetre pleiades",
 	"Ctrl+o\t: Ouvrir un fichier image",
 	"     p\t: Pause de l'affichage camera",
-	"     P\t: Image suivante",
+	"     P\t: Image suivante (pause)",
 	"     q\t: Lance Polaris",
 	"     Q\t: Lance Stellarium",	
 	"   t/T\t: Coefficient comparaison etoile",
@@ -132,6 +132,8 @@ vector<string> t_sHelp2 =
 	"\tclick gauche positionne la reference",
 	"\tclick et maintient milieu positionne le deplacement",
 	"",
+/*
+	
 	"---- TRACES ----",
 	"     C\t: Lance/arrete l\'enregistrement de trace",
 	"     c\t: Nouvelle trace",
@@ -140,6 +142,7 @@ vector<string> t_sHelp2 =
 	"     z\t: Charge les traces",
 	"     Z\t: Sauve les traces",
 	"",
+*/
 	"---- CAMERA ----",
 	"     a\t: rappelle les parametres de la camera",
 	"     A\t: enregistre les parametres de la camera",
@@ -320,12 +323,13 @@ int                 wImg;
 int                 hImg;
 int                 nPlanesImg;
 
-vector<string>      exclude;
+vector<string>      exclude_dev;
 
+/*
 int                 _r[256];
 int                 _g[256];
 int                 _b[256];
-
+*/
 double				xSuivi;
 double				ySuivi;
 double				xSuivi1;
@@ -353,17 +357,17 @@ int                 yCam;
 int                 dxCam;
 int                 dyCam;
 
-double               zoom;
+double				zoom;
 
-ivec2               vMouse;
+ivec2				vMouse;
 
-#define             GET_OFFSET(x,y,width)   (3*y*width+x)
+//#define             GET_OFFSET(x,y,width)   (3*y*width+x)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-vector<vector<vec2> * >        t_vTrace;
-bool                bAffTrace = false;
-bool                bRecTrace = false;
+//vector<vector<vec2> * >        t_vTrace;
+//bool                bAffTrace = false;
+//bool                bRecTrace = false;
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
@@ -374,8 +378,7 @@ int                 xClick;
 int                 yClick;
 
 double				pas = 4000;
-double				cAD;
-ivec2               calibreMove[2];
+//double				cAD;
 vec2                vRef;
 vec3                vecAD[2];
 vec3                vecDC[2];
@@ -405,7 +408,7 @@ string              sAlert;
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-double				fTimer10s = 0.0;
+double				fTimerArduino = 0.0;
 bool				bAsc = true;
 bool				bDec = true;
 bool				bSui = false;
@@ -454,7 +457,7 @@ long_options[] = {
         { "LOG",    no_argument,       NULL, 'L' },
         { "out",    no_argument,       NULL, 'o' },
         { "pleiade",no_argument,       NULL, 'p' },
-        { "exclude",required_argument, NULL, 'e' },
+        { "exclude_dev",required_argument, NULL, 'e' },
         { 0, 0, 0, 0 }
 };
 //--------------------------------------------------------------------------------------------------------------------
@@ -953,8 +956,8 @@ void vizier_load_stars( string s )
 //--------------------------------------------------------------------------------------------------------------------
 void get_info_arduino()
 {
-	fTimer10s = 9.0;
-    logf_thread ( (char*)"main.c::get_info_arduino() fTimer = %0.2f", fTimer10s );
+	fTimerArduino = 9.0;
+    logf_thread ( (char*)"main.c::get_info_arduino() fTimer = %0.2f", fTimerArduino );
 }
 */
 //--------------------------------------------------------------------------------------------------------------------
@@ -1291,7 +1294,7 @@ int getScreenDY()
 //--------------------------------------------------------------------------------------------------------------------
 std::vector<string>& getExclude()
 {
-    return exclude;
+    return exclude_dev;
 }
 
 //--------------------------------------------------------------------------------------------------------------------
@@ -1791,6 +1794,7 @@ void compute_matrix()
 
     logf( (char*)"Compute matrice de changement de repere...");
 }
+/*
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
@@ -1893,6 +1897,7 @@ void charge_traces(void)
     logf( (char*)"Lecture de %d lignes de %d traces", nbl, t_vTrace.size() );
     
 }
+*/
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
@@ -2155,6 +2160,7 @@ void idleGL(void)
     //-----------------------------------------------------------------------
     if ( bSuivi )   suivi();
 
+/*
     //-----------------------------------------------------------------------
     // Enregistrement des traces
     //-----------------------------------------------------------------------
@@ -2174,6 +2180,7 @@ void idleGL(void)
             }
         }
     }
+*/
     //------------------------------------------------------
     //------------------------------------------------------
 	// CHARGEMENT IMAGE SUR SURVEILLANCE

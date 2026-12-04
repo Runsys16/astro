@@ -18,7 +18,7 @@ Connexion_mgr::Connexion_mgr()
     {
     	char sDev[20];
     	snprintf( sDev, sizeof(sDev), "/dev/video%2d", i );
-    	exclude.push_back( string(sDev) );
+    	exclude_dev.push_back( string(sDev) );
     }
 	#endif
 }
@@ -54,10 +54,10 @@ void Connexion_mgr::startZWO()
 //--------------------------------------------------------------------------------------------------------------------
 bool Connexion_mgr::isExclude(string st)
 {
-    int nb = exclude.size();
+    int nb = exclude_dev.size();
     for( int i=0; i<nb; i++ )
     {
-        if ( st.find(exclude[i]) != string::npos ) {
+        if ( st.find(exclude_dev[i]) != string::npos ) {
         	//logf( (char*)" %s exclue !!!", st.c_str() );
 	        return true;
         }
@@ -280,12 +280,12 @@ void Connexion_mgr::print_list()
     
     bool bFound = false;
 
-    logf( (char*)"  exclude : " );
+    logf( (char*)"  exclude_dev : " );
 
-    int nb = exclude.size();
+    int nb = exclude_dev.size();
     for( int i=0; i<nb; i++ )
     {
-        logf( (char*)"    %s", exclude[i].c_str() );
+        logf( (char*)"    %s", exclude_dev[i].c_str() );
     }
 
     logf( (char*)"  t_port_polling : " );

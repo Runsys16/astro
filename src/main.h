@@ -313,7 +313,7 @@ typedef struct readBackground       rb_t;
 	extern int						iGlutModifier;
 	
 	extern st_eq					pos_telescope;
-	extern	double					fTimer10s;
+	extern	double					fTimerArduino;
 
 	extern mat3						mChange;
 

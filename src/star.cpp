@@ -716,7 +716,7 @@ void Star::glCercle(int rayon)
 	}
 	else
 	{
-	    logf( (char*)"x_screen" );
+	    //logf( (char*)"x_screen" );
 		xx = x_screen;
 		yy = y_screen;
 	}    

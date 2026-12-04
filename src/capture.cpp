@@ -290,7 +290,7 @@ void Capture::charge_vars_graph()
 		snprintf( (char*)st, sizeof(st), (char*)"GRPH_Str_%03d_DY", ID ); sPosGraph.DY = var.geti(string(st));
 		
 
-		logf_thread( (char*)"charge_grpah %d %d %d %d", sPosGraph.X, sPosGraph.Y,sPosGraph.DX, sPosGraph.DY );
+		logf_thread( (char*)"charge_vars_graph X=%d Y=%d DX=%d DY=%d", sPosGraph.X, sPosGraph.Y,sPosGraph.DX, sPosGraph.DY );
 
 		if ( pGraph )	pGraph->setPosition( sPosGraph );
 		

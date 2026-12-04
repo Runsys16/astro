@@ -589,24 +589,28 @@ void PanelEnregistre::changeValueDoubleClick( double val, void *pv )
 	{
 	    var.set( "RECORD_Frames", (int)round(val) );
 	    iFrames = (int)val;
+	    logf( (char*)"|  Frames (valeur) %d", iFrames );
 	}
 	else if ( p == pTempo )
 	{
 	    var.set( "RECORD_Tempo", (int)val );
 	    iTempo = (int)val;
+	    logf( (char*)"|  Tempo (valeur) %d", iTempo );
 	}
 	else if ( p == pOK )
 	{
+	    logf( (char*)"|  Bouton OK (prend une photo)" );
 		commande_photo();
 		//setVisible( false );
 	}
 	else if ( p == pQUIT )
 	{
+	    logf( (char*)"|  Bouton QUIT" );
 		setVisible( false );
 	}
 	else if ( p == pCheckSuivi )
 	{
-	    //logf( (char*)"|  bCheckSuivi %s", BOOL2STR( bCheckSuivi ) );
+	    logf( (char*)"|  bCheckSuivi %s", BOOL2STR( bCheckSuivi ) );
 	    var.set( "RECORD_Suivi", bCheckSuivi );
 	}
 }

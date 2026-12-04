@@ -37,7 +37,7 @@ private:
     std::thread                 th_poll_connexionZWO;
     vector<string>              t_port_polling;
     vector<string>              t_port_current;
-    vector<string>              exclude;
+    vector<string>              exclude_dev;
     
     bool                        bStartDEV;
     bool                        bStartZWO;
@@ -64,7 +64,7 @@ public:
     void						stopThreadDEV()					{ bExitThreadDEV = true; }
     void						stopThreadZWO()					{ bExitThreadZWO = true; }
 
-inline vector<string>&			get_exclude()					{ return exclude; }
+inline vector<string>&			get_exclude()					{ return exclude_dev; }
 SINGLETON_END()
 
 #endif

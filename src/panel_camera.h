@@ -93,7 +93,7 @@ virtual void			updatePos();
 		void			screen2tex(int&,int&);
 		void			screen2tex(double&,double&);
 	//-----------------------------------------------------------------
-	// CLASS Compare
+	// CLASS Convert
  	//-----------------------------------------------------------------
 virtual	void			screen_2_tex( vec2& );
 virtual	void			screen_2_panel( vec2& );
@@ -111,8 +111,9 @@ inline	void			glCercle(vec2 v, int r)							{ glCercle( (int)v.x, (int)v.y, r );
 		void			glCroix( int x,  int y,  int dx,  int dy );
 inline	void			glCroix( int x,  int y,  int dxy )				{ glCroix( x, y, dxy, dxy ); }
 inline	void			glCroix(vec2 v, int dxy)						{ glCroix( v.x, v.y, dxy, dxy ); }
+inline	void			glCroix(vec2 v, vec2 vd)						{ glCroix( v.x, v.y, vd.x, vd.y ); }
 
-		void			displayGLTrace(void);
+		//void			displayGLTrace(void);
 		void			displayVecAD();
 		void			displayVecDC();
 

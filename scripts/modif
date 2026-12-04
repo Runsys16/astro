@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+import os, re, sys, glob, shutil, argparse
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def collecter_fichiers(dossier=".", exts=('.cpp', '.h', '.hpp', '.cc')):
+    """Liste récursivement les fichiers C++ en ignorant .git, build et .old."""
+    cibles = []
+    for racine, dossiers, fichiers in os.walk(dossier):
+        dossiers[:] = [d for d in dossiers if not d.startswith('.') and d not in ('build', 'cmake-build-debug')]
+        for f in fichiers:
+            if f.endswith(exts) and not f.endswith('.old'):
+                cibles.append(os.path.join(racine, f))
+    return cibles
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def lire_fichier(chemin):
+    """Lit un fichier en UTF-8 avec repli automatique sur Latin-1."""
+    try:
+        with open(chemin, 'r', encoding='utf-8') as f: return f.read(), 'utf-8'
+    except UnicodeDecodeError:
+        with open(chemin, 'r', encoding='latin-1') as f: return f.read(), 'latin-1'
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def creer_sauvegarde(chemin):
+    """Crée une copie <fichier>.old avant modification."""
+    shutil.copy2(chemin, f"{chemin}.old")
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def afficher_apercu(chemin, lignes):
+    """Affiche le comparatif avant/après (mode simulation sans -f)."""
+    print(f"\n[FICHIER] {chemin} ({len(lignes)} ligne(s))")
+    for num, av, ap in lignes:
+        print(f"   L.{num:4d} | - {av.strip()}\n          | + {ap.strip()}")
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def renommer_via_regex(fichiers, src, dst, force):
+    """Renomme via expressions régulières."""
+    pattern = re.compile(rf'\b{re.escape(src)}\b')
+    modifies = 0
+    for chemin in fichiers:
+        contenu, enc = lire_fichier(chemin)
+        nouvelles, impact = [], []
+        for idx, ligne in enumerate(contenu.splitlines(keepends=True), 1):
+            nl, nb = pattern.subn(dst, ligne)
+            nouvelles.append(nl)
+            if nb > 0: impact.append((idx, ligne, nl))
+        if impact:
+            modifies += 1
+            rel = os.path.relpath(chemin, ".")
+            if not force: afficher_apercu(rel, impact)
+            else:
+                creer_sauvegarde(chemin)
+                with open(chemin, 'w', encoding=enc) as f: f.writelines(nouvelles)
+                print(f"[MODIFIE] {rel} (sauvegarde : {rel}.old)")
+    return modifies
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def charger_libclang():
+    """Détecte et charge la bibliothèque libclang compatible avec le module Python."""
+    try:
+        import clang.cindex
+    except ImportError:
+        sys.exit("[ERREUR] Module clang introuvable.")
+    if clang.cindex.Config.loaded: return clang.cindex
+    dossier_pkg = os.path.dirname(os.path.abspath(clang.cindex.__file__))
+    candidats = glob.glob(os.path.join(dossier_pkg, "**", "libclang*.so*"), recursive=True)
+    candidats += sorted(glob.glob("/usr/lib/llvm-*/lib/libclang.so.1"), reverse=True)
+    for so in candidats:
+        try:
+            clang.cindex.Config.set_library_file(so)
+            clang.cindex.Index.create()
+            return clang.cindex
+        except Exception:
+            clang.cindex.Config.library_file = None
+    sys.exit("[ERREUR] Aucune bibliotheque libclang compatible trouvee.")
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def renommer_via_ast(fichiers, classe, src, dst, args_compil, force):
+    """Renomme classes, constructeurs, methodes et variables globales via Clang AST."""
+    cindex = charger_libclang()
+    index = cindex.Index.create()
+    remplacements = {os.path.abspath(f): set() for f in fichiers}
+
+    #--------------------------------------------------------------------------------------
+    #
+    #
+    #--------------------------------------------------------------------------------------
+    def est_cible(c):
+        """Vérifie si le curseur correspond à la classe, méthode ou variable globale cible."""
+        if not c or c.spelling != src: return False
+        if c.kind in (cindex.CursorKind.CLASS_DECL, cindex.CursorKind.STRUCT_DECL,
+                      cindex.CursorKind.CONSTRUCTOR, cindex.CursorKind.DESTRUCTOR):
+            return not classe or c.spelling == classe
+        if c.kind in (cindex.CursorKind.CXX_METHOD, cindex.CursorKind.FUNCTION_TEMPLATE):
+            return not classe or (c.semantic_parent and c.semantic_parent.spelling == classe)
+        if c.kind == cindex.CursorKind.VAR_DECL:
+            parent = c.semantic_parent
+            if parent and parent.kind in (cindex.CursorKind.TRANSLATION_UNIT, cindex.CursorKind.NAMESPACE):
+                return not classe
+        return False
+
+    #--------------------------------------------------------------------------------------
+    #
+    #
+    #--------------------------------------------------------------------------------------
+    def enregistrer(noeud):
+        """Enregistre la position en octets et la ligne du token identifié."""
+        for tok in noeud.get_tokens():
+            if tok.spelling == src and tok.kind == cindex.TokenKind.IDENTIFIER and tok.location.file:
+                f_tok = os.path.abspath(tok.location.file.name)
+                if f_tok in remplacements:
+                    remplacements[f_tok].add((tok.extent.start.offset, tok.extent.end.offset, tok.location.line))
+                break
+
+    #--------------------------------------------------------------------------------------
+    #
+    #
+    #--------------------------------------------------------------------------------------
+    def parcourir(noeud):
+        """Parcourt récursivement l'arbre syntaxique Clang."""
+        if est_cible(noeud): enregistrer(noeud)
+        elif noeud.kind in (cindex.CursorKind.MEMBER_REF_EXPR, cindex.CursorKind.DECL_REF_EXPR,
+                            cindex.CursorKind.CALL_EXPR, cindex.CursorKind.TYPE_REF):
+            if est_cible(noeud.referenced): enregistrer(noeud)
+        for enfant in noeud.get_children(): parcourir(enfant)
+
+    #--------------------------------------------------------------------------------------
+    #
+    #
+    #--------------------------------------------------------------------------------------
+    print("Analyse syntaxique (Clang AST) en cours...")
+    for chemin in fichiers:
+        if chemin.endswith(('.cpp', '.cc')): parcourir(index.parse(chemin, args=args_compil).cursor)
+
+    modifies = 0
+    for chemin_abs, pos in remplacements.items():
+        if not pos: continue
+        modifies += 1
+        rel = os.path.relpath(chemin_abs, ".")
+        with open(chemin_abs, 'rb') as f: orig = f.read()
+        modif = bytearray(orig)
+        for debut, fin, _ in sorted(pos, key=lambda x: x[0], reverse=True):
+            modif[debut:fin] = dst.encode('utf-8')
+        if not force:
+            av, ap = orig.decode('utf-8', errors='replace').splitlines(), modif.decode('utf-8', errors='replace').splitlines()
+            afficher_apercu(rel, [(n, av[n-1], ap[n-1]) for n in sorted({p[2] for p in pos})])
+        else:
+            creer_sauvegarde(chemin_abs)
+            with open(chemin_abs, 'wb') as f: f.write(modif)
+            print(f"[MODIFIE] {rel} (sauvegarde : {rel}.old)")
+    return modifies
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+def main():
+    """Analyse les arguments CLI (-f, -c, --classe, -I) et lance le traitement."""
+    parser = argparse.ArgumentParser(prog="modif", description="Renomme classes, methodes et variables globales C++.")
+    parser.add_argument("nom_src", help="Nom actuel")
+    parser.add_argument("nom_dst", help="Nouveau nom")
+    parser.add_argument("-f", "--force", action="store_true", help="Applique les modifs avec sauvegarde .old")
+    parser.add_argument("-c", "--clang", action="store_true", help="Utilise Clang AST")
+    parser.add_argument("--classe", default=None, help="Restreint a une classe (avec -c)")
+    parser.add_argument("-I", "--include", action="append", default=[], help="Ajoute un dossier d'en-tetes")
+    args = parser.parse_args()
+
+    fichiers = collecter_fichiers(".")
+    print(f"=== {'EXECUTION (-f)' if args.force else 'APERCU'} | Moteur : {'Clang AST' if args.clang else 'Regex'} ===")
+    if args.clang:
+        args_compil = ['-x', 'c++', '-std=c++17', '-I.'] + [f"-I{inc}" for inc in args.include]
+        total = renommer_via_ast(fichiers, args.classe, args.nom_src, args.nom_dst, args_compil, args.force)
+    else:
+        total = renommer_via_regex(fichiers, args.nom_src, args.nom_dst, args.force)
+    print(f"\nTermine : {total} fichier(s) {'modifies' if args.force else 'impactes'}.")
+
+#------------------------------------------------------------------------------------------------------------------
+#
+#
+#------------------------------------------------------------------------------------------------------------------
+if __name__ == "__main__":
+    main()

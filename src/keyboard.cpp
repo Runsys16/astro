@@ -820,11 +820,13 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	case 9:
 		//WindowsManager::getInstance().swapVisible();
     	{
-
-            logf( (char*)"Key (TAB) : Image suivante" );
-            log_tab(true);
-            Captures::getInstance().rotate_capture_plus(false);
-            log_tab(false);
+			if ( bAffIconeCapture )
+			{
+		        logf( (char*)"Key (TAB) : Image suivante" );
+		        log_tab(true);
+		        Captures::getInstance().rotate_capture_plus(false);
+		        log_tab(false);
+            }
         }
 		break;
 	// CTRL J  LF
@@ -863,11 +865,14 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	//  touche ² 
     case 178:
     	{
-            logf( (char*)"Key (2) : Image precedente" );
-            log_tab(true);
-	        Captures::getInstance().rotate_capture_moins(false);
-            log_tab(false);
-    	}
+			if ( bAffIconeCapture )
+			{
+		        logf( (char*)"Key (2) : Image precedente" );
+		        log_tab(true);
+			    Captures::getInstance().rotate_capture_moins(false);
+		        log_tab(false);
+	    	}
+	    }
     	break;
     // touche '-'
     case 45:
@@ -1026,15 +1031,19 @@ void KeyboardFunc(unsigned char key, int x, int y) {
     case 'c':
         {
         logf( (char*)"Key (c) :  une nouvelle traces" );
+        /*
         t_vTrace.push_back( new (vector<vec2>)() );
         logf( (char*)"  nb trace = %d", t_vTrace.size() );
+        */
         }
         break;
     case 'C':
         {
         logf( (char*)"Key (C) : Rec trace" );
+        /*
         bRecTrace = !bRecTrace;
         logf( (char*)"bRecTrace = %s", BOOL2STR(bRecTrace) );
+        */
         }
         break;
 
@@ -1150,14 +1159,17 @@ void KeyboardFunc(unsigned char key, int x, int y) {
     case 'e':
         {
         logf( (char*)"Key (e) : Affiche les traces" );
+        /*
         bAffTrace = !bAffTrace;
         logf( (char*)"  bAffTrace = %s", BOOL2STR(bAffTrace) );
+        */
         }
         break;
 
     case 'E':
         {
         logf( (char*)"Key (E) : Efface les traces" );
+        /*
 
         int i = t_vTrace.size();
         if ( i <= 0 ){
@@ -1170,6 +1182,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
         t_vTrace.pop_back();
         trace = 0;
         logf( (char*)"  reste : %d trace", t_vTrace.size() );
+        */
         }
         break;
 
@@ -1809,14 +1822,18 @@ void KeyboardFunc(unsigned char key, int x, int y) {
     case 'z':
         {
         logf( (char*)"Key (z) : Charge les traces" );
+        /*
         charge_traces();
+        */
         }
         break;
 
     case 'Z':
         {
         logf( (char*)"Key (Z) : Sauve les traces" );
+        /*
         sauve_traces();
+        */
         }
         break;
 

@@ -139,9 +139,10 @@ Fits::~Fits()
 void Fits::chargeFits()
 {
 	int n = 0;
-	bEOF = false;
-	while( !bEOF )    {
-		chargeHDU(n++);
+	//bEOF = false;
+	//while( !bEOF )    {
+	while( true )    {
+		if ( chargeHDU(n++) )		break;
 		if ( n>10)	{
 			logf( (char*)"[Erreur} Chargement de 3 FDU" );
 			logf( (char*)"  %s", _filename.c_str() );
@@ -155,12 +156,21 @@ void Fits::chargeFits()
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
+// Lit un bloc HDU de l'entete FITS
+// ---------------------------------
+// Appelle des fonctions d'extractions de donnees
+// Mise en place des variables
+// 
+//------------------------------
+// retour = true si denier bloc
+//
 //--------------------------------------------------------------------------------------------------------------------
-void Fits::chargeHDU(int n)
+bool Fits::chargeHDU(int n)
 {
     //_filename = filename;
 
     logf( (char*)"Fits::chargeHDU(%d)", n );
+    bool bRet = false;
 
     std::ifstream fichier;
     fichier.open(_filename, std::ios_base::app);
@@ -168,7 +178,7 @@ void Fits::chargeHDU(int n)
     if ( !fichier ) 
     {
         logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)_filename.c_str() );
-        return;
+        return true;
     }
 
     fichier.seekg( 0, fichier.end );
@@ -196,7 +206,6 @@ void Fits::chargeHDU(int n)
         }
 
         //logf( (char*)"Fits::chargeHDU()         '%s' : '%s'", (char*)k.c_str() ,(char*)v.c_str() );
-        
         
              if ( k.find("BITPIX") == 0 )				readBITPIX(v);
         else if ( k.find("NAXIS") == 0 )				readNAXIS( k, v );
@@ -232,17 +241,22 @@ void Fits::chargeHDU(int n)
     		bFlip = false; 
     	}
         
+        // Sauvegarde de la ligne
         row r;
+        
         r.key = k;
         r.value = v;
         datas.push_back( r );
         
+        // Affichage de l'entete
+        // panelFits
         pPanelFits->add_key_value( k, v);
         
         if ( bDebugPC ) 			debug_PC();
         if ( bDebugCD ) 			debug_CD();
         
-        if ( k.find("END") == 0 )       { bEOF = true; break; }
+        // Fin d'entete HDU
+        if ( k.find("END") == 0 )       { bRet = true; break; }
     }
 
     fichier.close();
@@ -271,6 +285,7 @@ void Fits::chargeHDU(int n)
     pPanelCorrectionFits->getCDELT2()->set_val( vCDELT.y );
     pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCDELT.y) );
 	*/
+	return bRet;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

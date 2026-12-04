@@ -21,8 +21,8 @@
 //--------------------------------------------------------------------------------------------------------------------
 void get_info_arduino()
 {
-	fTimer10s = 9.0;
-    logf_thread ( (char*)"main.c::get_info_arduino() fTimer = %0.2f", fTimer10s );
+	fTimerArduino = 9.0;
+    logf_thread ( (char*)"main.c::get_info_arduino() fTimer = %0.2f", fTimerArduino );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
