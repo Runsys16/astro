@@ -27,30 +27,30 @@ class Camera : public CameraV4L, public ChangeValue, public NotificationFindStar
 {
 //-----------------------------------------------------------------------------------------    
 protected:
-    PanelWindow *               panelControl;
-    PanelCamera *               panelCamera;
-    PanelText*                  pPanelName;
-    PanelText*                  pCamFilename;
-    PanelText*                  pNbStars;
+	PanelWindow *               panelControl;
+	PanelCamera *               panelCamera;
+	PanelText*                  pPanelName;
+	PanelText*                  pCamFilename;
+	PanelText*                  pNbStars;
 
-    int                         xCam, yCam, dxCam, dyCam;
-    
-    thread                      thread_chargement;
-    atomic<bool>				bCharging;
-    atomic<bool>                bStartThread;
-    atomic<bool>                bExitThread;
-    
-    float                       hz;
-    float                       previousTime;
-    int                         nb_images;
+	int                         xCam, yCam, dxCam, dyCam;
+	
+	thread                      thread_chargement;
+	atomic<bool>				bCharging;
+	atomic<bool>                bStartThread;
+	atomic<bool>                bExitThread;
+	
+	float                       hz;
+	float                       previousTime;
+	int                         nb_images;
 
-    ivec2                       vCameraSize;
-    string                      sSauveDir;
-    
-    bool						bOnScreen;
-    bool						bPanelControl;
-    bool						bFullScreen;
-    bool						bIconized;
+	ivec2                       vCameraSize;
+	string                      sSauveDir;
+	
+	bool						bOnScreen;
+	bool						bPanelControl;
+	bool						bFullScreen;
+	bool						bIconized;
 	bool*						pCharging;
 	
 	ivec2						vPosCtrl;
@@ -63,17 +63,17 @@ public :
 virtual~Camera();
 		Camera();
 		Camera(int, int);
-    
+	
 virtual void 					changeValueDouble( double val, void *p );
 virtual	void 					changeValueDoubleClick( double val, void *p );
 
 		void					init();
-    
-	    int						addControlName(const string&, int, int);
-    	int						addControl();
-    	void					createControlID(PanelSimple * p, int x, int y, char* str);
-    	void					createControlIDminmax(PanelSimple * p, int x, int y, char* str0 );
-    	void					CreateControl();
+	
+		int						addControlName(const string&, int, int);
+		int						addControl();
+		void					createControlID(PanelSimple * p, int x, int y, char* str);
+		void					createControlIDminmax(PanelSimple * p, int x, int y, char* str0 );
+		void					CreateControl();
 
 virtual void    	            start_thread();
 inline	void	                stop_thread()						{ bExitThread = true; }
@@ -84,17 +84,17 @@ virtual void    	            fullSizePreview(int, int);
 virtual void					testMove();
 
 virtual void    	            resizeControl(int, int);
-	    void					resizeControlFirst(int, int, int, int);
+		void					resizeControlFirst(int, int, int, int);
 
 virtual void					enregistre_name();
 		void					threadExtractImg();
 virtual void					change_background();
 virtual bool					keyboard( char );
-    
+	
 		void					setVisible(bool b);
 		void					setControlVisible(bool b);
 virtual void					togglePanel();
-    
+	
 virtual GLubyte*				getPtr();
 virtual bool					haveNewFrame();
 virtual void					haveUseFrame(bool);
@@ -105,8 +105,8 @@ virtual void					haveUseFrame(bool);
 		int						get_dyCam();
 		ivec2					get_vCameraSize();
 
-	    void					recentreSuivi();
-    
+		void					recentreSuivi();
+	
 virtual void                    setColor(long);
 virtual	void					chargeGaiaDR3()						{};
 virtual	void					eraseGaiaDR3()						{};

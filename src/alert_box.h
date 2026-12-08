@@ -10,17 +10,17 @@
 class AlertBox
 {
 protected:
-    PanelWindow*                pW;
-    PanelText*                  pT;
-    PanelText*                  pRetour;
+	PanelWindow*                pW;
+	PanelText*                  pT;
+	PanelText*                  pRetour;
 
-    string                      sMessage;
+	string                      sMessage;
 
 public :
-    AlertBox(string);
-    
-    void                        onTop();
-    void                        quit();
+	AlertBox(string);
+	
+	void                        onTop();
+	void                        quit();
 
 };
 

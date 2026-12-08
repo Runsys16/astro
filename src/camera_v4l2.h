@@ -48,16 +48,16 @@ using namespace std;
 //
 //--------------------------------------------------------------------------------------------------------------------
 enum io_method {
-        IO_METHOD_READ,
-        IO_METHOD_MMAP,
-        IO_METHOD_USERPTR,
+		IO_METHOD_READ,
+		IO_METHOD_MMAP,
+		IO_METHOD_USERPTR,
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 struct buffer {
-        void   *start;
-        size_t  length;
+		void   *start;
+		size_t  length;
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -71,24 +71,24 @@ struct size {
 //--------------------------------------------------------------------------------------------------------------------
 struct jpeg_saver_error_mgr 
 {
-    jpeg_error_mgr pub;    /* "public" fields */
-    jmp_buf setjmp_buffer;  /* for return to caller */
+	jpeg_error_mgr pub;    /* "public" fields */
+	jmp_buf setjmp_buffer;  /* for return to caller */
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 enum FMT 
 {
-    YUYV,
-    H264,
-    MJPG
+	YUYV,
+	H264,
+	MJPG
 };
 //----------------------
 enum ERROR_DECODE_JPG
 {
-    ERROR_DECODE_JPG_OK = 0,
-    ERROR_DECODE_JPG_READ_HEADER,
-    ERROR_DECODE_JPG_SET_JUMP
+	ERROR_DECODE_JPG_OK = 0,
+	ERROR_DECODE_JPG_READ_HEADER,
+	ERROR_DECODE_JPG_SET_JUMP
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -100,29 +100,29 @@ class Control;
 class CameraV4L : public ButtonCallBack
 {
 protected:
-    string                  dev_name;
-    enum io_method          io;
-    int                     fd;
-    struct buffer *         buffers;
-    unsigned int            n_buffers;
-    int                     out_buf;
-    FMT                     force_format;
-    int                     frame_count;
-    int                     frame_number;
-    char*                   strErr;
-    vector<Control*>        pControl;
-    int                     nControl;
-    string                  name;
-    
-    vector<struct size>     tSize;
-    int                     cSize;
-    
-    int                     width;
-    int                     height;
-    int                     pixelformat;
+	string                  dev_name;
+	enum io_method          io;
+	int                     fd;
+	struct buffer *         buffers;
+	unsigned int            n_buffers;
+	int                     out_buf;
+	FMT                     force_format;
+	int                     frame_count;
+	int                     frame_number;
+	char*                   strErr;
+	vector<Control*>        pControl;
+	int                     nControl;
+	string                  name;
+	
+	vector<struct size>     tSize;
+	int                     cSize;
+	
+	int                     width;
+	int                     height;
+	int                     pixelformat;
 
-    int                     nSize;
-    int                     sizeChoix;
+	int                     nSize;
+	int                     sizeChoix;
 
 	struct stat             file_info;
 	unsigned long           jpg_size;
@@ -132,72 +132,72 @@ protected:
 	unsigned char *         bmp_buffer;
 	int                     row_stride, wBmp, hBmp, pixel_size;
 
-    bool                    bEnregistre;
-    bool                    bCamera;
-    bool                    bCapture;
-    bool                    bHaveNew;
-    string                  filename;
+	bool                    bEnregistre;
+	bool                    bCamera;
+	bool                    bCapture;
+	bool                    bHaveNew;
+	string                  filename;
 	string					dirname;
 	bool					bSaving;
 
 protected:
-    rb_t                    readBgr;
+	rb_t                    readBgr;
 
 
 
 public :
 
-    CameraV4L();
-    
-    void					set_filtre_name( string &);
-    bool                    isDevice(int);
-    
-    bool                    getIOCapability();
-    void                    enumerate_menu(__u32 id);
-    void                    capability_list( void );
-    
-    void                    capability_save( void );
-    void                    capability_save( string s );
-    void                    capability_load( string s );
-    void                    enum_format();
-    void                    enum_format_size(int pixel_format);
-    
-    void                    def_crop(int, int);
-    void                    errno_exit(const char *s);
-    int                     xioctl(int fh, int request, void *arg);
-    
+	CameraV4L();
+	
+	void					set_filtre_name( string &);
+	bool                    isDevice(int);
+	
+	bool                    getIOCapability();
+	void                    enumerate_menu(__u32 id);
+	void                    capability_list( void );
+	
+	void                    capability_save( void );
+	void                    capability_save( string s );
+	void                    capability_load( string s );
+	void                    enum_format();
+	void                    enum_format_size(int pixel_format);
+	
+	void                    def_crop(int, int);
+	void                    errno_exit(const char *s);
+	int                     xioctl(int fh, int request, void *arg);
+	
 	void					write_exif( ExifJpgBuilder& );
-    void                    save_image( void *p, int size);
-    int                     read_frame(void);
+	void                    save_image( void *p, int size);
+	int                     read_frame(void);
 
-    void                    mainloop(void);    
-    void                    stop_capturing(void);
-    void                    start_capturing(void);
+	void                    mainloop(void);    
+	void                    stop_capturing(void);
+	void                    start_capturing(void);
 
-    void                    uninit_device(void);
-    void                    init_read(unsigned int buffer_size);
-    void                    init_mmap(void);
-    void                    init_userp(unsigned int buffer_size);
-    void                    init_device(void);
-    void                    close_device(void);
-    int                     open_device(char *);
-    int                     open_device();
-    int                     change_value(int, int);
-    
-    Control*                getControl( string s );
-    Control*                getControl( int id );
-    bool                    isControl( string s );
+	void                    uninit_device(void);
+	void                    init_read(unsigned int buffer_size);
+	void                    init_mmap(void);
+	void                    init_userp(unsigned int buffer_size);
+	void                    init_device(void);
+	void                    close_device(void);
+	int                     open_device(char *);
+	int                     open_device();
+	int                     change_value(int, int);
+	
+	Control*                getControl( string s );
+	Control*                getControl( int id );
+	bool                    isControl( string s );
 
 
 	bool					is_file_exist(const std::string& );
-    void					replace_name(string&);
-    void					replace_time(string&);
-    void					replace_date(string&);
-    void					new_filename(string&);
-    void					new_filename_png();
-    void					new_filename_png(string&);
-    
-    char*					str_error_decode( ERROR_DECODE_JPG );
+	void					replace_name(string&);
+	void					replace_time(string&);
+	void					replace_date(string&);
+	void					new_filename(string&);
+	void					new_filename_png();
+	void					new_filename_png(string&);
+	
+	char*					str_error_decode( ERROR_DECODE_JPG );
 
 virtual    void				enregistre(); //            { bEnregistre = true; }
 virtual    bool				isCamera()					{ return bCamera; }
@@ -237,7 +237,7 @@ virtual void                callback(bool, int, char*);
 virtual struct readBackground*      getRB()     {return &readBgr;}
 
 private:
-    int						decompressJpeg();
+	int						decompressJpeg();
 };
 
 #endif

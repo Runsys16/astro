@@ -32,55 +32,55 @@ using namespace std;
 
 SINGLETON_BEGIN( BluetoothManager )
 public:
-    enum Fct                { FCT_CENTRAGE, FCT_COMMAND, FCT_NOP };
+	enum Fct                { FCT_CENTRAGE, FCT_COMMAND, FCT_NOP };
 
 private:
-    thread                  th_scan;
-    thread                  th_write;
-    thread                  th_read;
-    bool                    bStart;
-    
-    bool                    bCancel;
-    bool                    bConnect;
-    bool                    bScan;
-    bool                    bStopScan;
-    
-    bool                    bPrintErreurDevice;
-    bool                    bPrintErreurSocket;
-    
-    int                     sock;
-    int                     x, y, n, b, old_b;
-    int                     cent;
-    int                     nb_cent;
-    int                     nbMess;
-    char                    mess[255];
-    char                    buff[255];
-    
-    enum Fct                FCT;
-    bool                    bLogArduino;
-    
+	thread                  th_scan;
+	thread                  th_write;
+	thread                  th_read;
+	bool                    bStart;
+	
+	bool                    bCancel;
+	bool                    bConnect;
+	bool                    bScan;
+	bool                    bStopScan;
+	
+	bool                    bPrintErreurDevice;
+	bool                    bPrintErreurSocket;
+	
+	int                     sock;
+	int                     x, y, n, b, old_b;
+	int                     cent;
+	int                     nb_cent;
+	int                     nbMess;
+	char                    mess[255];
+	char                    buff[255];
+	
+	enum Fct                FCT;
+	bool                    bLogArduino;
+	
 public:
-    BluetoothManager();
-    
-    void                    start();
-    void                    scan();
+	BluetoothManager();
+	
+	void                    start();
+	void                    scan();
 
-    void                    fct_switch();
-    void                    fct_centrage();
-    void                    fct_command();
-    void                    fct_nop();
+	void                    fct_switch();
+	void                    fct_centrage();
+	void                    fct_command();
+	void                    fct_nop();
 
-    void                    centre_joystick();
+	void                    centre_joystick();
 
-    void                    connect_hc05();
-    void                    th_read_hc05();
-    void                    th_write_hc05();
-    void                    write_hc05(string);
-    void                    disconnect_hc05();
-    inline void             disconnect()        { disconnect_hc05(); }
+	void                    connect_hc05();
+	void                    th_read_hc05();
+	void                    th_write_hc05();
+	void                    write_hc05(string);
+	void                    disconnect_hc05();
+	inline void             disconnect()        { disconnect_hc05(); }
 
-    
-    
+	
+	
 SINGLETON_END()
 
 #endif

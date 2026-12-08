@@ -11,43 +11,43 @@
 //--------------------------------------------------------------------------------------------------------------------
 PanelFits::~PanelFits()
 {
-    logf( (char*)"Destructeur PanelFits()");
-    
-    WindowsManager& wm = WindowsManager::getInstance();
-    int nb = fits_keys.size();
+	logf( (char*)"Destructeur PanelFits()");
+	
+	WindowsManager& wm = WindowsManager::getInstance();
+	int nb = fits_keys.size();
 
-    for( int i=0; i<nb; i++ )		{
-    	pScroll->sup( fits_keys[i] );
-    	pScroll->sup( fits_values[i] );
-    	delete fits_keys[i];
-    	delete fits_values[i];
-    }
-    sup( pScroll );
-    delete pScroll;
+	for( int i=0; i<nb; i++ )		{
+		pScroll->sup( fits_keys[i] );
+		pScroll->sup( fits_values[i] );
+		delete fits_keys[i];
+		delete fits_values[i];
+	}
+	sup( pScroll );
+	delete pScroll;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 PanelFits::PanelFits()
 {
-    WindowsManager& wm = WindowsManager::getInstance();
-    pParentView = NULL;
-    setExtraString( "PanelFits" );
-    setBackground( (_Texture2D*)NULL);
-    
-    pScroll = new PanelScrollY();
-    pScroll->setBackground( (char*)"images/background.tga" );
-    pScroll->setDelta( INTERLIGNE );
+	WindowsManager& wm = WindowsManager::getInstance();
+	pParentView = NULL;
+	setExtraString( "PanelFits" );
+	setBackground( (_Texture2D*)NULL);
+	
+	pScroll = new PanelScrollY();
+	pScroll->setBackground( (char*)"images/background.tga" );
+	pScroll->setDelta( INTERLIGNE );
 	add(pScroll);
 	pScroll->setPos(0,0);
-    logf( (char*)"Constructeur PanelFits()");
+	logf( (char*)"Constructeur PanelFits()");
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFits::add_key_value(string k, string v )
 {
-    //logf( (char*)"PanelFits::add_key_value( '%s' , '%s')", k.c_str(), v.c_str());
+	//logf( (char*)"PanelFits::add_key_value( '%s' , '%s')", k.c_str(), v.c_str());
 	int i = fits_keys.size();
 	string val = ": " + v;
 
@@ -90,18 +90,18 @@ void PanelFits::update()
 void PanelFits::displayGL()
 {
 	if ( !visible )			return;
-    VarManager&         var = VarManager::getInstance();
+	VarManager&         var = VarManager::getInstance();
 
-    if ( bNuit )		{
-    	setColor( VCF4_2_COLOR32(cRouge) );
-    	pScroll->setColor( VCF4_2_COLOR32(cRouge) );
-    }
-    else	{
-    	setColor( VCF4_2_COLOR32(cBlanc) );    
-    	pScroll->setColor( VCF4_2_COLOR32(cBlanc) );
-    }
+	if ( bNuit )		{
+		setColor( VCF4_2_COLOR32(cRouge) );
+		pScroll->setColor( VCF4_2_COLOR32(cRouge) );
+	}
+	else	{
+		setColor( VCF4_2_COLOR32(cBlanc) );    
+		pScroll->setColor( VCF4_2_COLOR32(cBlanc) );
+	}
 
-    PanelWindow::displayGL();
+	PanelWindow::displayGL();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -109,52 +109,52 @@ void PanelFits::displayGL()
 void PanelFits::updatePos()
 {
 	/*
-    int DY = pScroll->computeDY();// -  2* getBorderSize();
-    if ( pScroll->getChildsSize() > 60 )		DY = 60*12;
-    setPosDY( DY + 2 );// -  2* getBorderSize();
-    pScroll->setPosDY( DY + 2 );// -  2* getBorderSize();
-    */
-    int DY = getDY();
-    pScroll->setPosDY( DY );// -  2* getBorderSize();
-	    
-    PanelWindow::updatePos();
+	int DY = pScroll->computeDY();// -  2* getBorderSize();
+	if ( pScroll->getChildsSize() > 60 )		DY = 60*12;
+	setPosDY( DY + 2 );// -  2* getBorderSize();
+	pScroll->setPosDY( DY + 2 );// -  2* getBorderSize();
+	*/
+	int DY = getDY();
+	pScroll->setPosDY( DY );// -  2* getBorderSize();
+		
+	PanelWindow::updatePos();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFits::clickRight(int xm, int ym)
 {
-    logf( (char*)"PanelFits::clickRight(xm=%d, ym=%d)", xm, ym );
+	logf( (char*)"PanelFits::clickRight(xm=%d, ym=%d)", xm, ym );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFits::motionRight(int xm, int ym)
 {
-    logf( (char*)"PanelFits::motionRight(xm=%d, ym=%d)", xm, ym );
+	logf( (char*)"PanelFits::motionRight(xm=%d, ym=%d)", xm, ym );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFits::releaseRight(int xm, int ym)
 {
-    logf( (char*)"PanelFits::releaseRight(xm=%d, ym=%d)", xm, ym );
+	logf( (char*)"PanelFits::releaseRight(xm=%d, ym=%d)", xm, ym );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFits::wheelUp(int xm, int ym)
 {
-    //logf( (char*)"PanelFits::wheelUp(xm=%d, ym=%d)", xm, ym );
-    //pScroll->wheelUp(xm, ym);
+	//logf( (char*)"PanelFits::wheelUp(xm=%d, ym=%d)", xm, ym );
+	//pScroll->wheelUp(xm, ym);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFits::wheelDown(int xm, int ym)
 {
-    //logf( (char*)"PanelFits::wheelDown(xm=%d, ym=%d)", xm, ym );
-    //pScroll->wheelDown(xm, ym);
+	//logf( (char*)"PanelFits::wheelDown(xm=%d, ym=%d)", xm, ym );
+	//pScroll->wheelDown(xm, ym);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -168,7 +168,7 @@ void PanelFits::setParent(Panel* p )
 		//p->add(this);
 		setPos( 10, 100 );
 		setCanMove(true);
-    	setExtraString( "PanelFits" );
+		setExtraString( "PanelFits" );
 	}
 }
 //--------------------------------------------------------------------------------------------------------------------

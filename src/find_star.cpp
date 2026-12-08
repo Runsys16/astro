@@ -262,22 +262,22 @@ double FindStar::get_li_low_lvl( int li)
 //--------------------------------------------------------------------------------------------------------------------
 double FindStar::getLum(int offset )
 {
-    double r;
-    double g;
-    double b;
-    try
-    {
-        r = ptr[offset+0];
-        g = ptr[offset+1];
-        b = ptr[offset+2];
-    }
-    catch ( const std::exception& e )
-    {
-        std::cout << e.what() << std::endl;
-        return -1;
-    }
+	double r;
+	double g;
+	double b;
+	try
+	{
+		r = ptr[offset+0];
+		g = ptr[offset+1];
+		b = ptr[offset+2];
+	}
+	catch ( const std::exception& e )
+	{
+		std::cout << e.what() << std::endl;
+		return -1;
+	}
 
-    return  (double)LUM(r,g,b);
+	return  (double)LUM(r,g,b);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -286,8 +286,8 @@ double FindStar::getLum( vec2 v )
 {
 	if ( 0.0 > v.x || v.x >= pRB->w )			return 0.0;
 	if ( 0.0 > v.y || v.y >= pRB->h )			return 0.0;
-    int offset = getOffset( v.x, v.y );
-    return getLum( offset );
+	int offset = getOffset( v.x, v.y );
+	return getLum( offset );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -361,42 +361,42 @@ void FindStar::get_li_distribution( int li)
 //--------------------------------------------------------------------------------------------------------------------
 public static HashSet<int[]> cercle(int x_centre, int y_centre, int r)
 {
-    HashSet<int[]> pixels = new HashSet<int[]>();
-    
-    int x = 0;
-    int y = r;
-    int d = r - 1;
-    
-    while(y >= x)
-    {
-        pixels.add( new int[]{ x_centre + x, y_centre + y });
-        pixels.add( new int[]{ x_centre + y, y_centre + x });
-        pixels.add( new int[]{ x_centre - x, y_centre + y });
-        pixels.add( new int[]{ x_centre - y, y_centre + x });
-        pixels.add( new int[]{ x_centre + x, y_centre - y });
-        pixels.add( new int[]{ x_centre + y, y_centre - x });
-        pixels.add( new int[]{ x_centre - x, y_centre - y });
-        pixels.add( new int[]{ x_centre - y, y_centre - x });
-        
-        if (d >= 2*x)
-        {
-            d -= 2*x + 1;
-            x ++;
-        }
-        else if (d < 2 * (r-y))
-        {
-            d += 2*y - 1;
-            y --;
-        }
-        else
-        {
-            d += 2*(y - x - 1);
-            y --;
-            x ++;
-        }
-    }
-    
-    return pixels;
+	HashSet<int[]> pixels = new HashSet<int[]>();
+	
+	int x = 0;
+	int y = r;
+	int d = r - 1;
+	
+	while(y >= x)
+	{
+		pixels.add( new int[]{ x_centre + x, y_centre + y });
+		pixels.add( new int[]{ x_centre + y, y_centre + x });
+		pixels.add( new int[]{ x_centre - x, y_centre + y });
+		pixels.add( new int[]{ x_centre - y, y_centre + x });
+		pixels.add( new int[]{ x_centre + x, y_centre - y });
+		pixels.add( new int[]{ x_centre + y, y_centre - x });
+		pixels.add( new int[]{ x_centre - x, y_centre - y });
+		pixels.add( new int[]{ x_centre - y, y_centre - x });
+		
+		if (d >= 2*x)
+		{
+			d -= 2*x + 1;
+			x ++;
+		}
+		else if (d < 2 * (r-y))
+		{
+			d += 2*y - 1;
+			y --;
+		}
+		else
+		{
+			d += 2*(y - x - 1);
+			y --;
+			x ++;
+		}
+	}
+	
+	return pixels;
 }
 */
 //--------------------------------------------------------------------------------------------------------------------
@@ -428,22 +428,22 @@ void FindStar::recentre_etoile(vec2& v, int& rayon)
 		
 		if (d >= 2*x)
 		{
-		    d -= 2*x + 1;
-		    x ++;
-		    t = 1;
+			d -= 2*x + 1;
+			x ++;
+			t = 1;
 		}
 		else if (d < 2 * (r-y))
 		{
-		    d += 2*y - 1;
-		    y --;
-		    t = 2;
+			d += 2*y - 1;
+			y --;
+			t = 2;
 		}
 		else
 		{
-		    d += 2*(y - x - 1);
-		    y --;
-		    x ++;
-		    t = 3;
+			d += 2*(y - x - 1);
+			y --;
+			x ++;
+			t = 3;
 		}
 	}
 }
@@ -497,19 +497,19 @@ void FindStar::get_cercle_n(vec2 v, double rayon)
 		
 		if (d >= 2*x)
 		{
-		    d -= 2*x + 1;
-		    x ++;
+			d -= 2*x + 1;
+			x ++;
 		}
 		else if (d < 2 * (r-y))
 		{
-		    d += 2*y - 1;
-		    y --;
+			d += 2*y - 1;
+			y --;
 		}
 		else
 		{
-		    d += 2*(y - x - 1);
-		    y --;
-		    x ++;
+			d += 2*(y - x - 1);
+			y --;
+			x ++;
 		}
 	}
 }
@@ -538,19 +538,19 @@ void FindStar::get_centre_n(vec2 v, double rayon)
 		
 		if (d >= 2*x)
 		{
-		    d -= 2*x + 1;
-		    x ++;
+			d -= 2*x + 1;
+			x ++;
 		}
 		else if (d < 2 * (r-y))
 		{
-		    d += 2*y - 1;
-		    y --;
+			d += 2*y - 1;
+			y --;
 		}
 		else
 		{
-		    d += 2*(y - x - 1);
-		    y --;
-		    x ++;
+			d += 2*(y - x - 1);
+			y --;
+			x ++;
 		}
 	}
 }
@@ -604,19 +604,19 @@ void FindStar::get_max(vec2 v, vec2& vMax, double& lMax, double rayon)
 		
 		if (d >= 2*x)
 		{
-		    d -= 2*x + 1;
-		    x ++;
+			d -= 2*x + 1;
+			x ++;
 		}
 		else if (d < 2 * (r-y))
 		{
-		    d += 2*y - 1;
-		    y --;
+			d += 2*y - 1;
+			y --;
 		}
 		else
 		{
-		    d += 2*(y - x - 1);
-		    y --;
-		    x ++;
+			d += 2*(y - x - 1);
+			y --;
+			x ++;
 		}
 	}
 }
@@ -675,19 +675,19 @@ double FindStar::get_lum_cercle(vec2 v, double rayon)
 		
 		if (d >= 2*x)
 		{
-		    d -= 2*x + 1;
-		    x ++;
+			d -= 2*x + 1;
+			x ++;
 		}
 		else if (d < 2 * (rayon-y))
 		{
-		    d += 2*y - 1;
-		    y --;
+			d += 2*y - 1;
+			y --;
 		}
 		else
 		{
-		    d += 2*(y - x - 1);
-		    y --;
-		    x ++;
+			d += 2*(y - x - 1);
+			y --;
+			x ++;
 		}
 	}
 
@@ -962,7 +962,7 @@ void FindStar::find_line( int li, bool bAff)
 				}
 				/*
 				*/
-				 				
+								 
 			}
 			prev = 0.0;
 			reset_local();
@@ -1066,10 +1066,10 @@ bool FindStar::click_find_star( vec2 v)
 	else
 	{
 		//find_stars_2(v);
-        thFindStar = thread(&FindStar::find_stars_2, this, v); 
-        thFindStar.detach();
-        log_thread( (char*)"[thread] click_find_star() !! " );
-    }
+		thFindStar = thread(&FindStar::find_stars_2, this, v); 
+		thFindStar.detach();
+		log_thread( (char*)"[thread] click_find_star() !! " );
+	}
 	
 	
 	logf( (char*)"reste %d etoile(s)", tStar.size() );
@@ -1160,12 +1160,12 @@ void FindStar::glCroix( int x,  int y,  int dx,  int dy )
 {
 	glBegin(GL_LINES);
 
-	    glVertex2i(x, y-dy);         glVertex2i(x, y+dy);
-	    glVertex2i(x-dx, y);         glVertex2i(x+dx, y);
+		glVertex2i(x, y-dy);         glVertex2i(x, y+dy);
+		glVertex2i(x-dx, y);         glVertex2i(x+dx, y);
 
-    glEnd();        
-    	
-    //logf( (char*)"glCroix" IVEC2_PRINTF "  --- " IVEC2_PRINTF , IVEC2_AFF(ivec2(x,y)), IVEC2_AFF(ivec2(dx,dy)) );
+	glEnd();        
+		
+	//logf( (char*)"glCroix" IVEC2_PRINTF "  --- " IVEC2_PRINTF , IVEC2_AFF(ivec2(x,y)), IVEC2_AFF(ivec2(dx,dy)) );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1179,21 +1179,21 @@ void FindStar::glCroix( int x,  int y,  int d )
 //--------------------------------------------------------------------------------------------------------------------
 void FindStar::glCercle( vec2 v, double rayon)
 {
-    double step = 80.0/(double)rayon;
-    if ( step < 1.0 )           step = 1.0;
-    
-    //logf ( (char*)" rayon %d   step %0.2f", rayon, step );
-    
+	double step = 80.0/(double)rayon;
+	if ( step < 1.0 )           step = 1.0;
+	
+	//logf ( (char*)" rayon %d   step %0.2f", rayon, step );
+	
 	glBegin(GL_LINE_LOOP);
 
-        for( double i=0; i<=360.0; i+=step )
-        {
-            double fx = (double)v.x+ (double)rayon*cos(DEG2RAD(i));
-            double fy = (double)v.y+ (double)rayon*sin(DEG2RAD(i));
-            glVertex2i(fx,fy);
-        }
-        
-    glEnd();        
+		for( double i=0; i<=360.0; i+=step )
+		{
+			double fx = (double)v.x+ (double)rayon*cos(DEG2RAD(i));
+			double fy = (double)v.y+ (double)rayon*sin(DEG2RAD(i));
+			glVertex2i(fx,fy);
+		}
+		
+	glEnd();        
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

@@ -78,15 +78,15 @@ void PanelDebug::add_text( char* p)
 //----------------------------------------------------------------------------------------------------------
 void PanelDebug::add_textf( char* fmt, ...)
 {
-    char chaine[1024];
-    
-    va_list arglist;
+	char chaine[1024];
+	
+	va_list arglist;
 
-    va_start( arglist, fmt );
-    vsnprintf( chaine, sizeof(chaine), fmt, arglist );
-    va_end( arglist );
-    
-    add_text( (char*)chaine );
+	va_start( arglist, fmt );
+	vsnprintf( chaine, sizeof(chaine), fmt, arglist );
+	va_end( arglist );
+	
+	add_text( (char*)chaine );
 }
 //----------------------------------------------------------------------------------------------------------
 //

@@ -15,46 +15,46 @@ using namespace std;
 class Stars
 {
 public:
-    Stars();
-    ~Stars();
-    
-    void                    add( Star*);
-    void                    sup( Star*);
+	Stars();
+	~Stars();
+	
+	void                    add( Star*);
+	void                    sup( Star*);
 
-    Star*                   addStar( int, int, int, int, float );
-    Star*                   addStar( int, int );
-    bool                    starExist(int, int);
-    bool                    starExist(int, int, int);
-    void					print_stars();
+	Star*                   addStar( int, int, int, int, float );
+	Star*                   addStar( int, int );
+	bool                    starExist(int, int);
+	bool                    starExist(int, int, int);
+	void					print_stars();
 
-    void                    findAllStars();
-    void                    deleteAllStars();
-    
-    void                    setView( PanelSimple* );
-    void                    setPanelNbStars( PanelText * );
+	void                    findAllStars();
+	void                    deleteAllStars();
+	
+	void                    setView( PanelSimple* );
+	void                    setPanelNbStars( PanelText * );
 
-    void                    setRB(rb_t*);
-    void                    updateRB(rb_t*);
-    vec2*                   getSuivi();
+	void                    setRB(rb_t*);
+	void                    updateRB(rb_t*);
+	vec2*                   getSuivi();
 
 	void					setModeMag(int n);
-    void                    update_stars(int, int, PanelSimple*, rb_t*);
-    void                    update_stars(int, int, PanelSimple*, rb_t*, float ech_usr);
-    
-    void					updateScreenPos(int, int, double);
-    void                    idle();
-    void                    displayGL();
-    
-    void                    selectLeft(int, int);
-    void                    selectMiddle(int, int);
-    void                    selectStar(int, int);
-    void                    suivi(rb_t*);
-    
-    void                    position(double, double);
-    void                    set_delta(float, float);
+	void                    update_stars(int, int, PanelSimple*, rb_t*);
+	void                    update_stars(int, int, PanelSimple*, rb_t*, float ech_usr);
+	
+	void					updateScreenPos(int, int, double);
+	void                    idle();
+	void                    displayGL();
+	
+	void                    selectLeft(int, int);
+	void                    selectMiddle(int, int);
+	void                    selectStar(int, int);
+	void                    suivi(rb_t*);
+	
+	void                    position(double, double);
+	void                    set_delta(float, float);
 
-    int                     getSuiviScreenX();
-    int                     getSuiviScreenY();
+	int                     getSuiviScreenX();
+	int                     getSuiviScreenY();
 	void					setVisible(bool);
 
 	void					affiche_position();
@@ -85,25 +85,25 @@ inline void					setConvert(Convert* p)		{ pConvert = p; }
 inline Star*				getSelect()					{ return pSelect; }
 
 private:
-    vector<Star*>           v_tStars;
-    Star*					pSelect;
-    rb_t*                   RB;
-    PanelSimple*            pView;
-    Convert*				pConvert;
-    PanelText*              pNbStars;
-    
-    int                     dx;
-    int                     dy;
-    
-    float                   ech;
+	vector<Star*>           v_tStars;
+	Star*					pSelect;
+	rb_t*                   RB;
+	PanelSimple*            pView;
+	Convert*				pConvert;
+	PanelText*              pNbStars;
+	
+	int                     dx;
+	int                     dy;
+	
+	float                   ech;
 	bool					bVisible;
 	bool					bAffPosition;
 
-    int						uModeMag;
-    
-    double					dCoefA;
-    double					dCoefB;
-    double					dCoefC;
+	int						uModeMag;
+	
+	double					dCoefA;
+	double					dCoefB;
+	double					dCoefC;
 };
 
 

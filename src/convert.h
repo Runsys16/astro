@@ -8,7 +8,7 @@ class Convert
 public:
 						Convert()							{};
 						~Convert()							{};    
-    
+	
 virtual void			screen_2_tex( vec2& )				{};
 virtual void			screen_2_panel( vec2& )				{};
 virtual void			tex_2_screen( vec2& )				{};

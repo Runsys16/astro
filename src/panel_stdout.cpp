@@ -7,7 +7,7 @@
 //--------------------------------------------------------------------------------------------------------------------
 PanelStdOut::PanelStdOut()	{
 	WindowsManager&     wm  = WindowsManager::getInstance();
-    VarManager&         var = VarManager::getInstance();
+	VarManager&         var = VarManager::getInstance();
 
 	int x=10;
 	int y=50;
@@ -24,60 +24,60 @@ PanelStdOut::PanelStdOut()	{
 	dx = var.geti( "PanelStdOut_DX" );
 	dy = var.geti( "PanelStdOut_DY" );
 
-    logf( (char*)"dy=%d", dy );
-    if ( x<= 0 )        x = 10;
-    if ( dx<= 10 )      dx = 350;
-    if ( y<= 0 )        y = 10;
-    if ( dy<= 10 )      dy = 400;
+	logf( (char*)"dy=%d", dy );
+	if ( x<= 0 )        x = 10;
+	if ( dx<= 10 )      dx = 350;
+	if ( y<= 0 )        y = 10;
+	if ( dy<= 10 )      dy = 400;
 
-    setDisplayGL(displayGLnuit_cb);
+	setDisplayGL(displayGLnuit_cb);
 
 	pScroll = new PanelScrollText(1400/13+1,100);
 	//panelStdOut->setPrompt(string(">"));
 
 	setPosAndSize( x, y, dx, dy );
- 	setVisible(bPanelStdOut);
+	 setVisible(bPanelStdOut);
 
 	pScroll->setPosAndSize( 0, 0, dx, dy );
 
 
- 	wm.add( this );
- 	
- 	add( pScroll );
+	 wm.add( this );
+	 
+	 add( pScroll );
 
- 	pScroll->setBackground((char*)"images/background.tga");
- 	pScroll->razTabSize();
- 	pScroll->setTabSize(20);
+	 pScroll->setBackground((char*)"images/background.tga");
+	 pScroll->razTabSize();
+	 pScroll->setTabSize(20);
 
-    string st = string("Bonjour\n");
-    
-    setExtraString( "PanelStdOut" );
-       
+	string st = string("Bonjour\n");
+	
+	setExtraString( "PanelStdOut" );
+	   
 	bChangeTab =false;
 
-    logf((char*)"** CreateStdOut()  panelStdOut  %d,%d %dx%d", x, y, dx, dy);
+	logf((char*)"** CreateStdOut()  panelStdOut  %d,%d %dx%d", x, y, dx, dy);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelStdOut::displayGL(void)
 {
-    VarManager&         var = VarManager::getInstance();
+	VarManager&         var = VarManager::getInstance();
 
-    if ( var.getb("bNuit") )        glColor4f( 1.0, 0.0, 0.0, 1.0 );
-    else                            glColor4f( 1.0, 1.0, 1.0, 1.0 );
-    
-    PanelWindow::displayGL();
+	if ( var.getb("bNuit") )        glColor4f( 1.0, 0.0, 0.0, 1.0 );
+	else                            glColor4f( 1.0, 1.0, 1.0, 1.0 );
+	
+	PanelWindow::displayGL();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelStdOut::updatePos(void)
 {
-    //cout << "PanelStdOut::updatePos DY="<< getPosDY() << endl;
-    int h = pScroll->getHeightLine() + 3;
-    if ( getPosDY() < h )              setSize(getPosDX(), h);
-    PanelWindow::updatePos();
+	//cout << "PanelStdOut::updatePos DY="<< getPosDY() << endl;
+	int h = pScroll->getHeightLine() + 3;
+	if ( getPosDY() < h )              setSize(getPosDX(), h);
+	PanelWindow::updatePos();
 	pScroll->setSize( getDX(), getDY() );
 	pScroll->updatePos();
 }
@@ -86,8 +86,8 @@ void PanelStdOut::updatePos(void)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelStdOut::setColor(unsigned long c)
 {
-    PanelWindow::setColor(c);
-    pScroll->setColor(c);
+	PanelWindow::setColor(c);
+	pScroll->setColor(c);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -99,7 +99,7 @@ void PanelStdOut::affiche(char*pText)
 		pScroll->razTabSize();
 		pScroll->setvTabSize( tTabNew );
 	}
-    pScroll->affiche(pText);
+	pScroll->affiche(pText);
 }
 
 //--------------------------------------------------------------------------------------------------------------------

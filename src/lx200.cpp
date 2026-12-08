@@ -16,11 +16,11 @@
 //--------------------------------------------------------------------------------------------------------------------
 LX200::LX200()
 {
-    logf((char*)"----------- Constructeur LX200() -------------" );
-    bListen = true;
-    bLx200 = true;
+	logf((char*)"----------- Constructeur LX200() -------------" );
+	bListen = true;
+	bLx200 = true;
 
-    sock_lx200		= -1;
+	sock_lx200		= -1;
 
 #ifdef VAR_GLOBAL
 	VarManager& var = VarManager::getInstance();
@@ -28,10 +28,10 @@ LX200::LX200()
 	string netIP = string( "192.168.1.220" );
 
 	LOAD_VARS( IP_LX200, netIP );
-    LOAD_VARI( uPort_lx200, 10003 );
+	LOAD_VARI( uPort_lx200, 10003 );
 #else	
 	IP_LX200 	= "192.168.1.220";
-    uPort_lx200	= 10003;
+	uPort_lx200	= 10003;
 #endif
 
 #ifdef PANEL_LX200_DEBUG
@@ -539,30 +539,30 @@ void LX200::traite_command_S( char* buffer, int n)
 //--------------------------------------------------------------------------------------------------------------------
 void LX200::traite_connexion_lx200()
 {
-    unsigned char buffer[255];
-    int n;
+	unsigned char buffer[255];
+	int n;
 
 	son( "/home/rene/.astropilot/sounds/login.wav" );
 
-    while( bLx200 )
-    {
+	while( bLx200 )
+	{
 		#ifdef PANEL_LX200_DEBUG
 			panel_debug.setVisible(bPanelStdOut);
 		#endif
-    
-        n = read(sock_lx200, buffer, 255);
-        //logf_thread( (char*)"LX200::traite_connexion_init()" );
-        log_tab(true);
+	
+		n = read(sock_lx200, buffer, 255);
+		//logf_thread( (char*)"LX200::traite_connexion_init()" );
+		log_tab(true);
 
-        if (n <= 0)
-        {
-            logf_thread( (char*)"[Error] reading from socket (lx200)");
-	        log_tab(false);
-            break;
-        }
+		if (n <= 0)
+		{
+			logf_thread( (char*)"[Error] reading from socket (lx200)");
+			log_tab(false);
+			break;
+		}
 
 		buffer[n] = 0;
-        //logf_thread( (char*)"lx200 :  \"%s\"", (char*)buffer );
+		//logf_thread( (char*)"lx200 :  \"%s\"", (char*)buffer );
 
 		if ( buffer[0] == '#' )			
 		{ 
@@ -637,16 +637,16 @@ void LX200::traite_connexion_lx200()
 		}
 
 
-    }
-    
-    logf_thread( (char*)"Deconnexion du sock_lx200 %d", sock_lx200 );
-    close(sock_lx200);
+	}
+	
+	logf_thread( (char*)"Deconnexion du sock_lx200 %d", sock_lx200 );
+	close(sock_lx200);
 
 #ifdef PANEL_LX200_DEBUG
 	panel_debug.setVisible(false);
 #endif
 	bLx200 = false;
-    sock_lx200 = -1;
+	sock_lx200 = -1;
 
 	son( "/home/rene/.astropilot/sounds/logout.wav" );
 }
@@ -655,8 +655,8 @@ void LX200::traite_connexion_lx200()
 //--------------------------------------------------------------------------------------------------------------------
 void LX200::thread_listen_lx200()
 {
-    //logf_thread( (char*)"LX200::thread_listen_lx200()");
-    logf_thread( (char*)"[ THREAD ]  thread_listen_lx200 START" );
+	//logf_thread( (char*)"LX200::thread_listen_lx200()");
+	logf_thread( (char*)"[ THREAD ]  thread_listen_lx200 START" );
 
 	struct sockaddr_in adresse;
 	socklen_t          longueur;
@@ -667,12 +667,12 @@ void LX200::thread_listen_lx200()
 		exit(EXIT_FAILURE);
 	}
 
-    int enable = 1;
-    if (setsockopt(sock_listen_lx200, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
-    {
-        perror("setsockopt(SO_REUSEADDR) failed");
+	int enable = 1;
+	if (setsockopt(sock_listen_lx200, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
+	{
+		perror("setsockopt(SO_REUSEADDR) failed");
 		exit(EXIT_FAILURE);
-    }
+	}
 	
 	memset(& adresse, 0, sizeof(struct sockaddr));
 	adresse.sin_family = AF_INET;
@@ -703,19 +703,19 @@ void LX200::thread_listen_lx200()
 	}
 
 
-    int option = 1;
-    if(setsockopt(sock_listen_lx200,SOL_SOCKET,(SO_REUSEPORT | SO_REUSEADDR),(char*)&option,sizeof(option)) < 0)
-    {
+	int option = 1;
+	if(setsockopt(sock_listen_lx200,SOL_SOCKET,(SO_REUSEPORT | SO_REUSEADDR),(char*)&option,sizeof(option)) < 0)
+	{
 		logf_thread( (char*) "[Error] setsockopt (sock_listen_lx200)");
-        close(sock_listen_lx200);
+		close(sock_listen_lx200);
 		return;
 
-    }
+	}
 
 
-    logf_thread( (char*)"---------------------------------------------------------------");
+	logf_thread( (char*)"---------------------------------------------------------------");
 	logf_thread( (char*)"Ecoute sur IP = %s, Port = %u (Lx200)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port));
-    logf_thread( (char*)"---------------------------------------------------------------");
+	logf_thread( (char*)"---------------------------------------------------------------");
 
 	listen(sock_listen_lx200, 5);
 	while (bListen) {
@@ -727,14 +727,14 @@ void LX200::thread_listen_lx200()
 		{
 			close( sock );
 			char *some_addr;
-		    some_addr = inet_ntoa( adresse.sin_addr); // return the IP
+			some_addr = inet_ntoa( adresse.sin_addr); // return the IP
 			logf_thread( (char*)"[Warning] lx200 tentative de connection %s", some_addr );
 			continue;
 		}
 		
 		sock_lx200 = sock;
 		char *some_addr;
-        some_addr = inet_ntoa( adresse.sin_addr); // return the IP
+		some_addr = inet_ntoa( adresse.sin_addr); // return the IP
 		sIP_lx200 = string(some_addr);
 
 
@@ -749,18 +749,18 @@ void LX200::thread_listen_lx200()
 
 		traite_connexion_lx200();
 	}
-    logf_thread( (char*)"Fermeture de sock_listen_lx200 (%s:%u)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port) );
+	logf_thread( (char*)"Fermeture de sock_listen_lx200 (%s:%u)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port) );
 	close(sock_listen_lx200);
 	sock_listen_lx200 = -1;
-    logf_thread( (char*)"[ THREAD ]  thread_listen_lx200 STOP" );
+	logf_thread( (char*)"[ THREAD ]  thread_listen_lx200 STOP" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void LX200::start_lx200()
 {
-    th_lx200_listen = std::thread(&LX200::thread_listen_lx200, this);
-    th_lx200_listen.detach();
+	th_lx200_listen = std::thread(&LX200::thread_listen_lx200, this);
+	th_lx200_listen.detach();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -768,25 +768,25 @@ void LX200::start_lx200()
 void LX200::write_lx200(char* s)
 {
 #define LOG
-    if ( sock_lx200 != -1 )
-    {
-        write( sock_lx200, s, strlen(s) );
+	if ( sock_lx200 != -1 )
+	{
+		write( sock_lx200, s, strlen(s) );
 
-        #ifdef LOG
-        char t[25*4+80] = "";
-        
-      	strcpy( t, s );
-      	char* ptr = t + strlen(s);
-        
-        for (int i=0; i<strlen(s); i++ )	{
-        	sprintf( (char*)ptr, " %02X", (unsigned char)s[i] );
-        	ptr += 3;
-        
-        }
+		#ifdef LOG
+		char t[25*4+80] = "";
+		
+		  strcpy( t, s );
+		  char* ptr = t + strlen(s);
+		
+		for (int i=0; i<strlen(s); i++ )	{
+			sprintf( (char*)ptr, " %02X", (unsigned char)s[i] );
+			ptr += 3;
+		
+		}
 
-        logf_thread( (char*)"Envoi a lx200  %s", t );
-        #endif
-    }
+		logf_thread( (char*)"Envoi a lx200  %s", t );
+		#endif
+	}
 #undef LOG
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -802,25 +802,25 @@ void LX200::write_lx200(int socket, char* s, int len)
 void LX200::write_lx200(int socket, char* s, int len, bool bLog)
 {
 #define __LOG
-    if ( socket != -1 )
-    {
-        write( socket, s, len );
+	if ( socket != -1 )
+	{
+		write( socket, s, len );
 
-        #ifdef __LOG
-        char t[255]		= "";
-        
-      	strcpy( t, s );
-      	char* ptr = t + strlen(s);
-        
-        for (int i=0; i<strlen(s); i++ )	{
-        	sprintf( (char*)ptr, " %02X", (unsigned char)s[i] );
-        	ptr += 3;
-        }
-        
-        if ( bLog )
-	        logf_thread( (char*)"  | Envoi a lx200  \"%s\" - %s", s, t );
-        #endif
-    }
+		#ifdef __LOG
+		char t[255]		= "";
+		
+		  strcpy( t, s );
+		  char* ptr = t + strlen(s);
+		
+		for (int i=0; i<strlen(s); i++ )	{
+			sprintf( (char*)ptr, " %02X", (unsigned char)s[i] );
+			ptr += 3;
+		}
+		
+		if ( bLog )
+			logf_thread( (char*)"  | Envoi a lx200  \"%s\" - %s", s, t );
+		#endif
+	}
 #undef __LOG
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -828,48 +828,48 @@ void LX200::write_lx200(int socket, char* s, int len, bool bLog)
 //--------------------------------------------------------------------------------------------------------------------
 void LX200::close_all()
 {
-    logf_thread( (char*)"Fermeture de tous les sockets ..." );
-    log_tab(true);
+	logf_thread( (char*)"Fermeture de tous les sockets ..." );
+	log_tab(true);
 
-    bListen = false;
-    bLx200 = false;
+	bListen = false;
+	bLx200 = false;
 
 	//close(sock_listen_lx200);
 	//close(sock_listen_lx200);
-    //sleep(1);
+	//sleep(1);
 
-    if ( sock_lx200!= -1 )                shutdown(sock_lx200, 2);
+	if ( sock_lx200!= -1 )                shutdown(sock_lx200, 2);
 
-    
-    if ( sock_listen_lx200!= -1 )         shutdown(sock_listen_lx200, 2);
-    //sleep(1);
-    
-    /*
-    sock_listen_lx200          = -1;
-    sock_listen_lx200          = -1;
-    sock_stellarium = -1;
-    sock_lx200        = -1;
-    */
+	
+	if ( sock_listen_lx200!= -1 )         shutdown(sock_listen_lx200, 2);
+	//sleep(1);
+	
+	/*
+	sock_listen_lx200          = -1;
+	sock_listen_lx200          = -1;
+	sock_stellarium = -1;
+	sock_lx200        = -1;
+	*/
 
-    //sleep(1);
-    /*
-    logf_thread( (char*)"sock_listen_lx200=%d sock_listen_lx200=%d", sock_listen_lx200, sock_listen_lx200 );
-    while( sock_listen_lx200 != -1)	;
-    while( sock_listen_lx200!= -1)	;
-    while( sock_stellarium != -1)	;
-    while( sock_lx200!= -1)	;
-    */
-    sock_lx200        = -1;
+	//sleep(1);
+	/*
+	logf_thread( (char*)"sock_listen_lx200=%d sock_listen_lx200=%d", sock_listen_lx200, sock_listen_lx200 );
+	while( sock_listen_lx200 != -1)	;
+	while( sock_listen_lx200!= -1)	;
+	while( sock_stellarium != -1)	;
+	while( sock_lx200!= -1)	;
+	*/
+	sock_lx200        = -1;
 
-    logf_thread( (char*)"sock_listen_lx200=%d sock_listen_lx200=%d", sock_listen_lx200, sock_listen_lx200 );
-    log_tab(false);
+	logf_thread( (char*)"sock_listen_lx200=%d sock_listen_lx200=%d", sock_listen_lx200, sock_listen_lx200 );
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void LX200::print_list()
 {
-    //logf( (char*)"---- LX200::print_list()" );
+	//logf( (char*)"---- LX200::print_list()" );
 
 	if ( sock_listen_lx200 == -1 )		logf( (char*)"  LX200\timpossible d'ouvrir : %s", IP_LX200.c_str() );
 	else if ( sock_lx200 != -1 )		logf( (char*)"  LX200\tconnexion de \t: %s", sIP_lx200.c_str() );

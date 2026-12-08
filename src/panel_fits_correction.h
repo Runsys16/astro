@@ -17,18 +17,18 @@ class PanelCorrectionFits : public PanelWindow
 protected:
 		double						dCDELT1c;
 		double						dCDELT2c;
-        PanelSpinEditText*			pCDELT1plus;
-        PanelSpinEditText*			pCDELT2plus;
-    
+		PanelSpinEditText*			pCDELT1plus;
+		PanelSpinEditText*			pCDELT2plus;
+	
 public:
-        ~PanelCorrectionFits();
-        PanelCorrectionFits();
+		~PanelCorrectionFits();
+		PanelCorrectionFits();
 
-	    void						setVisible(bool);
-	    void						supCallBacks();
-	    bool						keyboard(char key, int x, int y);
-	    void						saveValues();
-    
+		void						setVisible(bool);
+		void						supCallBacks();
+		bool						keyboard(char key, int x, int y);
+		void						saveValues();
+	
 virtual void                        displayGL();
 
 inline	PanelSpinEditText*			getCDELT1()						{ return pCDELT1plus;; }

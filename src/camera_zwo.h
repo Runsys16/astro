@@ -62,11 +62,14 @@ protected:
 	unsigned char* 				pImgBuf0;
 	unsigned char* 				pImgBuf1;
 	
-    atomic<bool>				bThreadCaptureImage;
-    atomic<bool>				bThreadCaptureVideo;
-    atomic<bool>				bStopThreadVideo;
-    atomic<bool>				bStopThreadImage;
-    atomic<int>					iCharging;
+	atomic<bool>				bThreadCaptureImage;
+	atomic<bool>				bThreadCaptureVideo;
+	atomic<bool>				bStopThreadVideo;
+	atomic<bool>				bStopThreadImage;
+	atomic<int>					iCharging;
+	
+	thread						th_enregistre;
+	thread						th_video;
 
 	ASI_CAMERA_INFO				ASI_camera_info;
 	ASI_SUPPORTED_MODE			ASI_Supported_Mode;
@@ -75,12 +78,12 @@ protected:
 //--------------------------------------------------------------------------------------------------------------
 public :
 virtual	~CameraZWO();
-		CameraZWO(int);
-    
+		CameraZWO(string&);
+	
 		void					init();
 virtual void 					changeValueDouble( double val, void *p );
 virtual void 					changeValueDoubleClick( double val, void *p );
-    
+	
 		void					save_var_control( ASI_CONTROL_TYPE, long, bool);
 		void					compute_expo();
 		void					load_var_control();
@@ -98,9 +101,9 @@ virtual void					fullSizePreview(int, int);
 virtual void					testMove();
 
 virtual void					change_background();
-    
+	
 		bool					keyboard( char );
-    
+	
 		void					setVisible(bool b);
 		void					setControlVisible(bool b);
 virtual void					togglePanel();
@@ -130,7 +133,7 @@ virtual	void					eraseGaiaDR3()						{};
 		void					print_images_spported( ASI_IMG_TYPE* );
 		void					print_mode( ASI_SUPPORTED_MODE* );
 
-		void					init_zwo( int );
+		void					init_zwo( string& );
 		void					close_zwo();
 		void					coloriage( unsigned char* );
 		void					thread_capture_image();

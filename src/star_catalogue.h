@@ -36,19 +36,19 @@ public :
 		//char            p_sInfo[225];
 
 public :
-        //StarCatalog( double, double, double, string );
-        
-        StarCatalog( double, double, double, string, int );
-        StarCatalog( double, double, double, double, double, double, double, string, int );
+		//StarCatalog( double, double, double, string );
+		
+		StarCatalog( double, double, double, string, int );
+		StarCatalog( double, double, double, double, double, double, double, string, int );
 #ifdef MOUV_PROPRE
 #endif
-        ~StarCatalog();
+		~StarCatalog();
 
 		void			init( double, double, double, double, double, double, double, string, int );
-        
-        void			affiche_position();
-        void			affiche_magnitude();
-        
+		
+		void			affiche_position();
+		void			affiche_magnitude();
+		
 inline  void            setXScreen(double d)    { fXScreen = d;}
 inline  void            setYScreen(double d)    { fYScreen = d;}
 inline  void			getScreen(vec2& v)		{ v.x = fXScreen; v.y = fYScreen; }

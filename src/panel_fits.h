@@ -15,19 +15,19 @@ class PanelFits : public PanelWindow
 {
 
 protected:
-        PanelScrollY*				pScroll;
-        Panel*          			pParentView;
-        vector<PanelText*>			fits_keys;
-        vector<PanelText*>			fits_values;
-        
-    
+		PanelScrollY*				pScroll;
+		Panel*          			pParentView;
+		vector<PanelText*>			fits_keys;
+		vector<PanelText*>			fits_values;
+		
+	
 public:
-        ~PanelFits();
-        PanelFits();
+		~PanelFits();
+		PanelFits();
 
-        void            add_key_value(string, string);
-        
-        
+		void            add_key_value(string, string);
+		
+		
 virtual void            update();
 virtual void	        displayGL();
 virtual void	        updatePos();
@@ -41,7 +41,7 @@ virtual void			wheelDown( int, int);
 
 
 
-        void            setParent(Panel*);
+		void            setParent(Panel*);
 
 };
 

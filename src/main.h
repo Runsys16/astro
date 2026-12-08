@@ -56,13 +56,13 @@ class AlertBox;
 #define CHRG_VARS( __var )				__var =	*var.gets( #__var );
 
 #define LOAD_VARF( __VAR, __VAL )		if ( !var.existe( #__VAR ) )	var.set( #__VAR, (float)__VAL );  \
-									    __VAR =	var.getf( #__VAR );
+										__VAR =	var.getf( #__VAR );
 #define LOAD_VARI( __var, __val )		if ( !var.existe( #__var) )		var.set( #__var, (int)__val ); \
-									    __var =	var.geti( #__var );
+										__var =	var.geti( #__var );
 #define LOAD_VARB( __var, __val )		if ( !var.existe( #__var) )		var.set( #__var, (bool)__val ); \
-									    __var =	var.getb( #__var );
+										__var =	var.getb( #__var );
 #define LOAD_VARS( __var, __val )		if ( !var.existe( #__var) )		var.set( #__var, (string&)__val ); \
-									    __var =	*var.gets( #__var );
+										__var =	*var.gets( #__var );
 
 
 #ifdef MAIN_CPP
@@ -142,41 +142,41 @@ using namespace std;
 
 struct hms
 {
-    double   h;
-    double   m;
-    double   s;
+	double   h;
+	double   m;
+	double   s;
 };
 
 struct dms
 {
-    double   d;
-    double   m;
-    double   s;
+	double   d;
+	double   m;
+	double   s;
 };
 
 struct etoile
 {
-    struct hms  ad;
-    struct dms  dec;
+	struct hms  ad;
+	struct dms  dec;
 };
 
 struct sky_point
 {
-    double   xAverage;
-    double   yAverage;
-    double   ponderation;
-    double   x;
-    double   y;
-    bool     found;
+	double   xAverage;
+	double   yAverage;
+	double   ponderation;
+	double   x;
+	double   y;
+	bool     found;
 };
 
 struct readBackground
 {
-    atomic<bool>            bReadError;
-    atomic<unsigned int>    w;
-    atomic<unsigned int>    h;
-    atomic<unsigned int>    d;
-    atomic<GLubyte*>        ptr;
+	atomic<bool>            bReadError;
+	atomic<unsigned int>    w;
+	atomic<unsigned int>    h;
+	atomic<unsigned int>    d;
+	atomic<GLubyte*>        ptr;
 };
 typedef struct readBackground       rb_t;
 
@@ -205,19 +205,19 @@ typedef struct readBackground       rb_t;
 	extern bool						bMouseDeplace;
 	extern bool						bMouseDeplaceVers;
 	extern bool						bFileBrowser;
-    extern bool						bStellarium;
-    extern bool						bArduino;
-    extern bool						bPleiade;
-    extern bool						bSauve;
-    extern atomic<bool>             bOneFrame;
-    extern atomic<bool>             bPause;
-    extern bool                     bSimu;
-    extern bool                     bAffCentre;
-    extern bool                     bAffSuivi;
-    extern bool                     bSound;
-    extern bool                     bAsservissement;
-    extern bool                     bCentrageSuivi;
-    extern bool                     bDesactiveLog;
+	extern bool						bStellarium;
+	extern bool						bArduino;
+	extern bool						bPleiade;
+	extern bool						bSauve;
+	extern atomic<bool>             bOneFrame;
+	extern atomic<bool>             bPause;
+	extern bool                     bSimu;
+	extern bool                     bAffCentre;
+	extern bool                     bAffSuivi;
+	extern bool                     bSound;
+	extern bool                     bAsservissement;
+	extern bool                     bCentrageSuivi;
+	extern bool                     bDesactiveLog;
 	extern bool						bAffColimation;
 	extern bool						bAffFindStar;
 	extern bool						bGmagChange;
@@ -234,44 +234,44 @@ typedef struct readBackground       rb_t;
 	extern vcf4						cRougeC;
 
 	
-    extern int                      width;
-    extern int                      height;
+	extern int                      width;
+	extern int                      height;
 
-    extern double					xSuivi;
-    extern double					ySuivi;
-    extern double					xSuivi0;
-    extern double					ySuivi0;
-    extern double					xSuivi1;
-    extern double					ySuivi1;
-    extern double					xSuiviSvg;
-    extern double					ySuiviSvg;
-        
-    extern int                      xClick;
-    extern int                      yClick;
-        
-    extern vector<vector<vec2> * >  t_vTrace;
-    extern bool                     bAffTrace;
-    extern bool                     bRecTrace;
-    extern vcf4                     colorTraces[];
+	extern double					xSuivi;
+	extern double					ySuivi;
+	extern double					xSuivi0;
+	extern double					ySuivi0;
+	extern double					xSuivi1;
+	extern double					ySuivi1;
+	extern double					xSuiviSvg;
+	extern double					ySuiviSvg;
+		
+	extern int                      xClick;
+	extern int                      yClick;
+		
+	extern vector<vector<vec2> * >  t_vTrace;
+	extern bool                     bAffTrace;
+	extern bool                     bRecTrace;
+	extern vcf4                     colorTraces[];
 
-    extern bool                     bInverseCouleur;
-    extern double					fLimitCorrection0;
-    extern double					fLimitCorrection1;
-    extern double					fTimeCorrection;
+	extern bool                     bInverseCouleur;
+	extern double					fLimitCorrection0;
+	extern double					fLimitCorrection1;
+	extern double					fTimeCorrection;
 
-    extern double					fTimeMili;
-    
+	extern double					fTimeMili;
+	
 	extern Pleiade*					pPleiade;
 	extern PanelWindow *			panelHelp;
 	
 	
 	extern PanelEnregistre*			panelEnregistre;
-    #ifndef PANELCOURBE_CPP
-    extern PanelCourbe*             panelCourbe;
-    extern PanelWindow*             panelResultat;
-    #endif
-    
-    #ifndef PANEL_STDOUT_CPP
+	#ifndef PANELCOURBE_CPP
+	extern PanelCourbe*             panelCourbe;
+	extern PanelWindow*             panelResultat;
+	#endif
+	
+	#ifndef PANEL_STDOUT_CPP
 	extern PanelStdOut*				panelStdOut;
 	#endif
 	
@@ -279,36 +279,36 @@ typedef struct readBackground       rb_t;
 	extern PanelText*				pFramesCapture;
 
 
-    
-    extern ivec2					vMouse;
-    extern vec3                     vecAD[2];
-    extern vec3                     vecDC[2];
-    extern vec3                     vDepl[2];
+	
+	extern ivec2					vMouse;
+	extern vec3                     vecAD[2];
+	extern vec3                     vecDC[2];
+	extern vec3                     vDepl[2];
 
-    extern double                   pas_sideral;
-    extern bool                     bSauve;
-    extern string                   filenameSauve;
+	extern double                   pas_sideral;
+	extern bool                     bSauve;
+	extern string                   filenameSauve;
 
-    extern int                      iDisplayfft;
-    extern bool                     bDisplayfftX;
-    extern bool                     bDisplayfftY;
+	extern int                      iDisplayfft;
+	extern bool                     bDisplayfftX;
+	extern bool                     bDisplayfftY;
 
-    extern int                      iDisplayCourbe;
-    extern bool                     bDisplayCourbeX;
-    extern bool                     bDisplayCourbeY;
-    extern double                   dErr;
+	extern int                      iDisplayCourbe;
+	extern bool                     bDisplayCourbeX;
+	extern bool                     bDisplayCourbeY;
+	extern double                   dErr;
 
-    extern double                   filtre;
+	extern double                   filtre;
 
-    extern double                   Xref;
-    extern double                   Yref;
-    extern double                   ZrefX;
-    extern double                   ZrefY;
-    extern double                   Wref;
-    extern bool                     bAffCatalog;
-    extern bool                     bAffStar;
-    extern Catalog                  vizier;
-    
+	extern double                   Xref;
+	extern double                   Yref;
+	extern double                   ZrefX;
+	extern double                   ZrefY;
+	extern double                   Wref;
+	extern bool                     bAffCatalog;
+	extern bool                     bAffStar;
+	extern Catalog                  vizier;
+	
 	extern bool						bArduino;
 	extern int						iGlutModifier;
 	
@@ -339,7 +339,7 @@ class Capture;
 class CallbackSauveGuidage : public ButtonCallBack
 {
 public :
-    virtual     void    callback( bool, int, char* );
+	virtual     void    callback( bool, int, char* );
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -347,7 +347,7 @@ public :
 class CallbackChargeGuidage : public ButtonCallBack
 {
 public :
-    virtual     void    callback( bool, int, char* );
+	virtual     void    callback( bool, int, char* );
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -355,7 +355,7 @@ public :
 class CallbackFileBrowser : public ButtonCallBack
 {
 public :
-    virtual     void    callback( bool, int, char* );
+	virtual     void    callback( bool, int, char* );
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -363,7 +363,7 @@ public :
 class CallbackFits : public ButtonCallBack
 {
 public :
-    virtual     void    callback( bool, int, char* );
+	virtual     void    callback( bool, int, char* );
 };
 //--------------------------------------------------------------------------------------------------------------------
 //

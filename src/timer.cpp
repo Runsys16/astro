@@ -59,7 +59,7 @@ void Timer::Start() {
 void Timer::Idle() {
 
 	static GLint TempFPS = 0;	// FPS temporaires						
-    static GLfloat fPreviousFPSTime = 0.0f;	
+	static GLfloat fPreviousFPSTime = 0.0f;	
 
 	GLfloat fNewCurrentTime;
 
@@ -70,14 +70,14 @@ void Timer::Idle() {
 	}
 //	while(fElapsedTime < (1.0f/60));	// blocage du fps
 
-    ++TempFPS;	// Incrementation du nombre de FPS
+	++TempFPS;	// Incrementation du nombre de FPS
 
 	// Si il s'est ecoule plus d'une seconde, on affiche les FPS :
-    if( fNewCurrentTime - fPreviousFPSTime > 1.0f ) {
-	    fPreviousFPSTime = fNewCurrentTime;
+	if( fNewCurrentTime - fPreviousFPSTime > 1.0f ) {
+		fPreviousFPSTime = fNewCurrentTime;
 		nFPS = TempFPS;
-        TempFPS = 0;
-    }
+		TempFPS = 0;
+	}
 
 	fCurrentTime = fNewCurrentTime;	// On sauvegarde le temps actuel
 	fElapsedTime = fReelElapsedTime * fTimeCompress;

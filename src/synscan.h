@@ -46,59 +46,59 @@ using namespace std;
 SINGLETON_BEGIN( SYNSCAN )
 
 protected:
-    std::thread                 th_synscan_listen;
+	std::thread                 th_synscan_listen;
 
-    int                         sock_listen_synscan;  
-    int                         sock_synscan;
-    unsigned					uPort_synscan;
+	int                         sock_listen_synscan;  
+	int                         sock_synscan;
+	unsigned					uPort_synscan;
 
-    bool                        listen_1;
-    bool                        traite_1;
-    
-    double						AD_deg;
-    double						DC_deg;
-    
-    int							AA;
-    int							MM;
-    int							JJ;
-    int							HH;
-    int							MN;
-    int							SS;
-    int							GMT;
-    int							HETE;
-    
-    string						IP_SYNSCAN;
-    string						sIP_synscan;
-    
-    char						sHex[91];     // 3*30 + '0' terminal
+	bool                        listen_1;
+	bool                        traite_1;
+	
+	double						AD_deg;
+	double						DC_deg;
+	
+	int							AA;
+	int							MM;
+	int							JJ;
+	int							HH;
+	int							MN;
+	int							SS;
+	int							GMT;
+	int							HETE;
+	
+	string						IP_SYNSCAN;
+	string						sIP_synscan;
+	
+	char						sHex[91];     // 3*30 + '0' terminal
 
 public:
-							    SYNSCAN();
-    
-    void                        decode_time(char*, int);
-    void                        encode_time(char*, int);
-    void                        decode_precise(char*, int);
-    void                        encode_precise(char*, int);
+								SYNSCAN();
+	
+	void                        decode_time(char*, int);
+	void                        encode_time(char*, int);
+	void                        decode_precise(char*, int);
+	void                        encode_precise(char*, int);
 
-    void                        traite_command( char*, int);
+	void                        traite_command( char*, int);
 	void						traite_connexion_synscan();
-    void                        thread_listen_synscan();
-    void                        start_synscan();
+	void                        thread_listen_synscan();
+	void                        start_synscan();
    
-    void                        write_synscan( char* s);
-    void                        write_synscan( int, char* s, int);
-    void                        write_synscan( int, char* s, int, bool );
-    void                        to_hex( char*, int );
+	void                        write_synscan( char* s);
+	void                        write_synscan( int, char* s, int);
+	void                        write_synscan( int, char* s, int, bool );
+	void                        to_hex( char*, int );
 
-    void                        close_all();
+	void                        close_all();
 
-    void                        print_list();
+	void                        print_list();
 
 inline bool                     is_connect()						{ return sock_synscan != -1; }
 //inline PanelWindow*				getPanelWindow()					{ return &panel_win; }
-    
-    
-    
+	
+	
+	
 SINGLETON_END()
 
 #endif

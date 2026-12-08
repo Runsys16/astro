@@ -83,61 +83,61 @@ vector<PanelText*>		tOrdPanelD;
 vector<vec2>			tOrdVec2D;
 
 public :
-    ~PanelGraph();
-    PanelGraph();
+	~PanelGraph();
+	PanelGraph();
 
-    void                init_var();
-    
-    void				panel2graphX( double& );
-    void				panel2graphY( double& );
-    void				panel2graph( vec2& );
+	void                init_var();
+	
+	void				panel2graphX( double& );
+	void				panel2graphY( double& );
+	void				panel2graph( vec2& );
 
-    void				graph2panelX( double& );
-    void				graph2panelY( double& );
-    void				graph2panel( vec2& );
+	void				graph2panelX( double& );
+	void				graph2panelY( double& );
+	void				graph2panel( vec2& );
 
 	void				glCercle(int, int, int);
 	void				glCercle(vec2, int);
-    void                glCroix( int, int, int, int );
-    void                glCroix( vec2, vec2 );
-    void                glLine( int, int, int, int );
-    void                glLine( vec2, vec2 );
-    void                glCarre( int, int, int, int );
-    void                glCarre( vec2, vec2 );
+	void                glCroix( int, int, int, int );
+	void                glCroix( vec2, vec2 );
+	void                glLine( int, int, int, int );
+	void                glLine( vec2, vec2 );
+	void                glCarre( int, int, int, int );
+	void                glCarre( vec2, vec2 );
 
-    //void                glEchelleAxe( int, int, float, float, PanelText*, PanelText* );
-    //void                glEchelle();
+	//void                glEchelleAxe( int, int, float, float, PanelText*, PanelText* );
+	//void                glEchelle();
 
-    void                build_unites_text(void);
-    int                 sc2winX(int);
-    int                 sc2winY(int);
-    
-    void				displayPt(PT, vec2);
-    void				displayCourbeStar();
-    void				displayCourbeVizi();
-    void				ajoute_ordG( double, vec2 );
-    void				ajoute_ordD( double, vec2 );
-    void				ajoute_abs( double, vec2 );
-    void				update_ord();
-    void				update_abs();
-    void				displayAxeVlin();
-    void				displayAxeVlog();
-    void				displayAxeV();
-    void				displayAxeHlin();
-    void				displayAxeHlog();
-    void				displayAxeH();
-    void				displayAxes();
-    
-    void				resetCourbeStar();
-    void				resetCourbeVizi();
-    void				resetCourbes();
-    bool				doublons_star(vec2);
-    bool				doublons_vizi(vec2);
-    void				addViziStar(vec2, vec2);
-    void				addStar(vec2);
-    void				addVizi(vec2);
-    //bool				cmp(vec2, vec2);
-    void				sort_all();
+	void                build_unites_text(void);
+	int                 sc2winX(int);
+	int                 sc2winY(int);
+	
+	void				displayPt(PT, vec2);
+	void				displayCourbeStar();
+	void				displayCourbeVizi();
+	void				ajoute_ordG( double, vec2 );
+	void				ajoute_ordD( double, vec2 );
+	void				ajoute_abs( double, vec2 );
+	void				update_ord();
+	void				update_abs();
+	void				displayAxeVlin();
+	void				displayAxeVlog();
+	void				displayAxeV();
+	void				displayAxeHlin();
+	void				displayAxeHlog();
+	void				displayAxeH();
+	void				displayAxes();
+	
+	void				resetCourbeStar();
+	void				resetCourbeVizi();
+	void				resetCourbes();
+	bool				doublons_star(vec2);
+	bool				doublons_vizi(vec2);
+	void				addViziStar(vec2, vec2);
+	void				addStar(vec2);
+	void				addVizi(vec2);
+	//bool				cmp(vec2, vec2);
+	void				sort_all();
 	void				setStarOverMouse(int);
 
 virtual void            displayGL( void );

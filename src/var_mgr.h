@@ -14,14 +14,14 @@ SINGLETON_BEGIN( VarManager )
 public:
 	struct sVar
 	{
-	    unsigned char   type; 
-	    union 
-	    {
-	        float       fval;
-	        int         ival;
-	        bool        bval;
-	        string*     sval;
-	     };
+		unsigned char   type; 
+		union 
+		{
+			float       fval;
+			int         ival;
+			bool        bval;
+			string*     sval;
+		 };
 	 };
 
 	typedef map<string, sVar> dbMap;
@@ -39,20 +39,20 @@ public:
 	
 	inline dbMap &	getDB()								{ return	m_VarDB; }
 
-    inline void setSauve(bool b)						{ bSauve = b; }
-    inline void startSauve()							{ bSauve = true; }
-    inline void stopSauve()								{ bSauve = false; }
-    inline bool getSauve() 								{ return bSauve; }
+	inline void setSauve(bool b)						{ bSauve = b; }
+	inline void startSauve()							{ bSauve = true; }
+	inline void stopSauve()								{ bSauve = false; }
+	inline bool getSauve() 								{ return bSauve; }
 
-    void charge();
-    void sauve();
+	void charge();
+	void sauve();
 	void Destroy();
 	
 	bool existe( const string& );
 	void erase( const string& );
 
 protected:
-    VarManager();
+	VarManager();
 	~VarManager() {Destroy();}
 	
 	bool        bSauve;

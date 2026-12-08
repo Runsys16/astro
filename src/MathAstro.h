@@ -17,27 +17,33 @@ using namespace std;
 //-------------------------------------------------------------
 // Structure pour stocker les coordonnées horizontales (résultat)
 struct st_az {
-    double azi;   // En degrés (0° = Nord, 90° = Est, 180° = Sud, 270° = Ouest)
-    double hau;	  // En degrés (-90° à +90°)
+	double azi;   // En degrés (0° = Nord, 90° = Est, 180° = Sud, 270° = Ouest)
+	double hau;	  // En degrés (-90° à +90°)
 };
 //-------------------------------------------------------------
 // Structure pour stocker les coordonnées horizontales (résultat)
 struct st_eq {
-    double ad;   // Ascenssion droie   en degre
-    double dc;   // Declinaison        en degre
+	double ad;   // Ascenssion droie   en degre
+	double dc;   // Declinaison        en degre
 };
 //-------------------------------------------------------------
 struct st_obs {
-    double lat_deg;
-    double lon_deg;
-    double temp_c = 10.0;
-    double pressure_hpa = 1010.0;
+	double lat_deg;
+	double lon_deg;
+	double temp_c = 10.0;
+	double pressure_hpa = 1010.0;
 };
 //-------------------------------------------------------------
 struct st_nutation {
-    double d_psi_deg; // Nutation en longitude (degrés)
-    double d_eps_deg; // Nutation en obliquité (degrés)
-    double eps_deg;   // Obliquité vraie de l'écliptique (degrés)
+	double d_psi_deg; // Nutation en longitude (degrés)
+	double d_eps_deg; // Nutation en obliquité (degrés)
+	double eps_deg;   // Obliquité vraie de l'écliptique (degrés)
+};
+//-------------------------------------------------------------
+struct st_gps {
+	double lat_deg;
+	double lon_deg;
+	double alt_m;
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -55,6 +61,22 @@ st_az			equatorial_to_horizontal( st_eq, st_obs, double, bool );
 st_eq			horizontal_to_equatorial( st_az, st_obs, double, bool );
 
 st_eq			versCoordonneesApparentes(st_eq, double );
+
+// Conversions géodésiques de base (WGS84 <-> ECEF)
+vec3   gpsToEcef(const st_gps& gps);
+st_gps ecefToGps(const vec3& ecef);
+
+
+// Conversions GPS <-> Azimut / Hauteur
+st_az  gpsToHorizontal(const st_obs& obs, double obs_alt_m, const st_gps& target, bool with_refraction = true);
+st_gps horizontalToGps(const st_az& hor, const st_obs& obs, double obs_alt_m, double target_alt_m, bool has_refraction = true);
+
+// Conversions directes GPS <-> Équatorial (J2000.0)
+st_eq  gpsToEquatorial(const st_obs& obs, double obs_alt_m, const st_gps& target, double jd);
+st_gps equatorialToGps(const st_eq& j2000, const st_obs& obs, double obs_alt_m, double target_alt_m, double jd);
+
+
+
 
 
 #endif

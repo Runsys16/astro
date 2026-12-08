@@ -17,102 +17,114 @@ char sUnite_sc[] = "s";
 //--------------------------------------------------------------------------------------------------------------------
 CameraZWO::~CameraZWO()
 {
-    logf_thread( (char*)"Destructeur ~CameraZWO() -----------" );
-    log_tab(true);
+	logf_thread( (char*)"Destructeur ~CameraZWO() -----------" );
+	log_tab(true);
 
-    WindowsManager&	 vm = WindowsManager::getInstance();
+	WindowsManager&	 vm = WindowsManager::getInstance();
 
-    iCharging			= -1;
-    bCharging			= false;
+	iCharging			= -1;
+	bCharging			= false;
 
-    logf_thread( (char*)"fermeture thread (lecture image) join()" );
-    bExitThread = true;
-    bStopThreadVideo = true;
-    while( bThreadCaptureImage );
-    while( bThreadCaptureVideo );
+	logf_thread( (char*)"fermeture thread (lecture image) join()" );
+	
+	bExitThread		 = true;
+	bStopThreadImage = true;
+	bStopThreadVideo = true;
+	
+	if (th_enregistre.joinable()) {
+		th_enregistre.join(); // Dort à 0 % CPU et garantit que le thread est 100 % terminé
+	}
+	logf_thread( (char*)"bThreadCaptureImage OK)" );
+	
+	if (th_video.joinable()) {
+		th_video.join(); // Dort à 0 % CPU et garantit que le thread est 100 % terminé
+	}
+	logf_thread( (char*)"bThreadCaptureVideo OK)" );
 
-    logf_thread( (char*)"join() OK" );
+	logf_thread( (char*)"join() OK" );
 
-    close_zwo();
-    close_device();
+	close_zwo();
+	//close_device();
+	logf_thread( (char*)"Fermeture ASI (cloase) OK" );
 
-    if ( pImgBuf0 )		free(pImgBuf0);
-    if ( pImgBuf1 )		free(pImgBuf1);
-    
+	if ( pImgBuf0 )		free(pImgBuf0);
+	if ( pImgBuf1 )		free(pImgBuf1);
+	logf_thread( (char*)"liberation memoire() OK" );
+	
 	pImgBuf0 = NULL;
 	pImgBuf1 = NULL;
 
-    log_tab(false);
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-CameraZWO::CameraZWO(int n)
+CameraZWO::CameraZWO( string& dev)
 {
-    logf_thread((char*)"Constructeur CameraZWO( %d ) -------------", n );
-    log_tab(true);
-    //Device_cam();
+	logf_thread((char*)"Constructeur CameraZWO( %s ) -------------", dev.c_str() );
+	log_tab(true);
+	//Device_cam();
 
-    init();
-    init_zwo( n  );
-    
-    CreatePreview();
-    CreateControl();
-    
-    video();
+	init();
+	init_zwo( dev  );
+	
+	CreatePreview();
+	CreateControl();
+	
+	video();
 
-    log_tab(false);
-    //logf_thread((char*)"Constructeur Camera() ---- END ----" );
+	log_tab(false);
+	//logf_thread((char*)"Constructeur Camera() ---- END ----" );
 }
 //---------------------------------------.----------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::init()
 {
-    logf_thread((char*)"CameraZWO::init() -------------");
+	logf_thread((char*)"CameraZWO::init() -------------");
 
 	hz					= 0.0;
 
 	width				= -1;
 	height				= -1;
-    bCharging			= false;
-    iCharging			= -1;
-    bExitThread			= false;
+	bCharging			= false;
+	iCharging			= -1;
+	bExitThread			= false;
 	bStopThreadVideo	= false;
 	bStopThreadImage	= false;
-    
-    bEnregistre			= false;
-    
+	
+	bEnregistre			= false;
+	
 	bThreadCaptureImage	= false;
-    bThreadCaptureVideo	= false;
+	bThreadCaptureVideo	= false;
 
-    vCameraSize.x		= -1;
-    vCameraSize.y		= -1;
+	vCameraSize.x		= -1;
+	vCameraSize.y		= -1;
 
-    expo				= -1;
-    expo_coef			=  1;
-    gain				= -1;
-    wb_r				= -1;
-    wb_b				= -1;
-    bin					= -1;
-    flip				= -1;
-    bright				= -1;
+	expo				= -1;
+	expo_coef			=  1;
+	gain				= -1;
+	wb_r				= -1;
+	wb_b				= -1;
+	bin					= -1;
+	flip				= -1;
+	bright				= -1;
 
 	bExpo				= false;
 	bGain				= false;
 	bWB_R				= false;
 	bWB_B				= false;
 	bBandwith			= false;
-    
-    previousTime		= -1;
-    bStartThread		= false;
-    bPanelControl		= false;
+	
+	previousTime		= -1;
+	bStartThread		= false;
+	bPanelControl		= false;
 
-    nb_images			= 0;
-    sSauveDir			= "/home/rene/.astropilot/";
-    
-    iCamID				= -1;
-    
+	nb_images			= 0;
+	sSauveDir			= "/home/rene/.astropilot/";
+	
+	iCamID				= -1;
+	
 	pImgBuf0			= NULL;
 	pImgBuf1			= NULL;
 	
@@ -275,7 +287,7 @@ void CameraZWO::save_var_control( ASI_CONTROL_TYPE type, long lValue, bool bCrea
 		return;
 	}
 	
- 	var.set( s, (int) lValue );
+	 var.set( s, (int) lValue );
 
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -348,8 +360,8 @@ void CameraZWO::load_var_control()
 	s = name + string("_bControl");
 	logf_thread( (char*)"Variable  %s", s.c_str() );
 	
-    if ( var.existe(s) 	)			bPanelControl = var.getb(s);
-    else							var.set(s, bPanelControl);
+	if ( var.existe(s) 	)			bPanelControl = var.getb(s);
+	else							var.set(s, bPanelControl);
 
 	bool b = var.getSauve();
 	var.setSauve(true);
@@ -357,7 +369,7 @@ void CameraZWO::load_var_control()
 	var.setSauve(b);
 
 
-    if ( var.existe(s) 	)
+	if ( var.existe(s) 	)
 		logf_thread( (char*)"Variable  %s  existe", s.c_str() );
 	else
 		logf_thread( (char*)"Variable  %s  n'existe pas", s.c_str() );
@@ -393,13 +405,13 @@ long CameraZWO::get_var_control(ASI_CONTROL_TYPE type)
 //
 //--------------------------------------------------------------------------------------------------------------------
 int CameraZWO::addControl()	{
-    logf_thread((char*)"CameraZWO::addControl() ---------------");
-    log_tab(true);
+	logf_thread((char*)"CameraZWO::addControl() ---------------");
+	log_tab(true);
  
-    int xt  = 10;
-    int yt  = 10;
-    int dyt = 16;
-    int n = 0;
+	int xt  = 10;
+	int yt  = 10;
+	int dyt = 16;
+	int n = 0;
 
 	// Get controle
 	int 				iNumOfCtrl = 0;
@@ -466,75 +478,75 @@ int CameraZWO::addControl()	{
 	panelControl->setVisible( bPanelControl );
 
 	// sorite
-    logf_thread( (char*)"dy=%d", dy);
-    log_tab(false);
-    
-    return dy;
+	logf_thread( (char*)"dy=%d", dy);
+	log_tab(false);
+	
+	return dy;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 PanelCheckBox* CameraZWO::createCheckBox( int x, int y, ASI_CONTROL_CAPS* p, Control* pControl )	
 {
-    logf_thread( (char*)"CameraZWO::createCheckBox()" );
-    PanelCheckBox* pCheck = new PanelCheckBox();
-    
-    pCheck->setPosAndSize( x+280, y, 14, 14);
-    pCheck->setTrue(  (char*) "images/coche1.tga" );
-    pCheck->setFalse( (char*) "images/coche0.tga" );
-    
-    bool*	pBool = NULL;
-    switch(p->ControlType)
-    {
-    case ASI_EXPOSURE:				pBool = &bExpo; break;
-    case ASI_GAIN:					pBool = &bGain; break;
-    case ASI_WB_B:					pBool = &bWB_B; break;
-    case ASI_WB_R:					pBool = &bWB_R; break;
-    case ASI_BANDWIDTHOVERLOAD:		pBool = &bBandwith; break;
-    }
+	logf_thread( (char*)"CameraZWO::createCheckBox()" );
+	PanelCheckBox* pCheck = new PanelCheckBox();
+	
+	pCheck->setPosAndSize( x+280, y, 14, 14);
+	pCheck->setTrue(  (char*) "images/coche1.tga" );
+	pCheck->setFalse( (char*) "images/coche0.tga" );
+	
+	bool*	pBool = NULL;
+	switch(p->ControlType)
+	{
+	case ASI_EXPOSURE:				pBool = &bExpo; break;
+	case ASI_GAIN:					pBool = &bGain; break;
+	case ASI_WB_B:					pBool = &bWB_B; break;
+	case ASI_WB_R:					pBool = &bWB_R; break;
+	case ASI_BANDWIDTHOVERLOAD:		pBool = &bBandwith; break;
+	}
 
-    pCheck->setListener( pBool );
-    pCheck->setChangeValue( this );
-    pCheck->setID( (void*)pBool );
+	pCheck->setListener( pBool );
+	pCheck->setChangeValue( this );
+	pCheck->setID( (void*)pBool );
 
 	panelControl->add( pCheck );
- 	
- 	return pCheck;
+	 
+	 return pCheck;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 PanelSpinEditText* CameraZWO::createSpinEdit( int x, int y, ASI_CONTROL_CAPS* p, Control* pControl )	
 {
-    PanelSpinEditText* pSET = new PanelSpinEditText();
-    
-    double		dmin = p->MinValue;
-    double		dmax = p->MaxValue;
+	PanelSpinEditText* pSET = new PanelSpinEditText();
+	
+	double		dmin = p->MinValue;
+	double		dmax = p->MaxValue;
 	double		delta_tour = dmax-dmin;
-    double		step =  1.0;
-    ASI_BOOL	bRet;
-    long		lValue = get_var_control( p->ControlType );
+	double		step =  1.0;
+	ASI_BOOL	bRet;
+	long		lValue = get_var_control( p->ControlType );
 
-    if ( p->ControlType == ASI_EXPOSURE )	{ dmin = 1.0; dmax = 1000.0; delta_tour = 300.0; }
-    if ( lValue == -1L )	ASIGetControlValue( iCamID, p->ControlType, &lValue,  &bRet );
+	if ( p->ControlType == ASI_EXPOSURE )	{ dmin = 1.0; dmax = 1000.0; delta_tour = 300.0; }
+	if ( lValue == -1L )	ASIGetControlValue( iCamID, p->ControlType, &lValue,  &bRet );
 
-    
-    pSET->set( dmin, dmax, delta_tour, 1.0 );
-    pSET->set_ndecimal(0);
-    pSET->set_delta( 20, 8 );
-    pSET->setPosAndSize( x+150+150, y, 90, 14 );
-    pSET->setExtraString( "Control::" + string(p->Name) );
-    pSET->setChangeValue( this );
-    pSET->setID( (void*)pControl );
-    pSET->set_val( (double)lValue );
-    
-    if ( p->ControlType == ASI_EXPOSURE )
-    {
-        pSET->set_unite( expo_unites[expo_unite] );
-        pSET->set_val( (double)expo_val );
-        pSET->set( 0.0, 1000.0, 300.0, 1.0 );
-    }
-    
+	
+	pSET->set( dmin, dmax, delta_tour, 1.0 );
+	pSET->set_ndecimal(0);
+	pSET->set_delta( 20, 8 );
+	pSET->setPosAndSize( x+150+150, y, 90, 14 );
+	pSET->setExtraString( "Control::" + string(p->Name) );
+	pSET->setChangeValue( this );
+	pSET->setID( (void*)pControl );
+	pSET->set_val( (double)lValue );
+	
+	if ( p->ControlType == ASI_EXPOSURE )
+	{
+		pSET->set_unite( expo_unites[expo_unite] );
+		pSET->set_val( (double)expo_val );
+		pSET->set( 0.0, 1000.0, 300.0, 1.0 );
+	}
+	
 
 	pControl->getStep();
 	pControl->setExtraValue( p->ControlType);
@@ -549,27 +561,27 @@ PanelSpinEditText* CameraZWO::createSpinEdit( int x, int y, ASI_CONTROL_CAPS* p,
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::createControlID( int x, int y, ASI_CONTROL_CAPS* p )	
 {
-    //logf_thread( (char*)"Ajout de '%s'", str );
+	//logf_thread( (char*)"Ajout de '%s'", str );
 
 	panelControl->add( new PanelTextOmbre( (char*)p->Name,  	   PanelText::NORMAL_FONT, x, y ) );
 
-    Control* pControl = new Control(NULL);
-    
-    
-    if (pControl)       {
-        PanelSpinEditText*	pSET	= createSpinEdit(x, y, p, pControl );
-        PanelCheckBox*		pCheck	= NULL;
+	Control* pControl = new Control(NULL);
+	
+	
+	if (pControl)       {
+		PanelSpinEditText*	pSET	= createSpinEdit(x, y, p, pControl );
+		PanelCheckBox*		pCheck	= NULL;
 
-        if ( p->IsAutoSupported == ASI_TRUE )	pCheck = createCheckBox(x, y, p, pControl );
+		if ( p->IsAutoSupported == ASI_TRUE )	pCheck = createCheckBox(x, y, p, pControl );
 
-	    logf_thread( (char*)"Ajout de '%s'  %.2f>%.2f %s  %.2f", 
-	    		p->Name, (float)p->MinValue, (float)p->MaxValue, 
-	    		( p->IsWritable ? (char*)"R/W" : (char*)"R" ), 
-	    		(float)pControl->getValue() );
+		logf_thread( (char*)"Ajout de '%s'  %.2f>%.2f %s  %.2f", 
+				p->Name, (float)p->MinValue, (float)p->MaxValue, 
+				( p->IsWritable ? (char*)"R/W" : (char*)"R" ), 
+				(float)pControl->getValue() );
 
 		char str1[256];
 		snprintf( (char*)str1, sizeof(str1), "%.0ld~%.0ld", 
-		          (long)p->MinValue, (long)p->MaxValue );
+				  (long)p->MinValue, (long)p->MaxValue );
 
 		PanelText* pp = new PanelText( (char*)"  ", PanelText::NORMAL_FONT, x + 170, y );
 		pp->razTabSize();
@@ -583,79 +595,79 @@ void CameraZWO::createControlID( int x, int y, ASI_CONTROL_CAPS* p )
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::CreateControl()	{
-    logf_thread((char*)"CameraZWO::CreateControl() --------------- %s", name.c_str() );
-    log_tab(true);
-    
-    if ( getFd() == -1 )
-    {
-        logf_thread((char*)"Le materiel n'est pas encore ouvert");
-    }
+	logf_thread((char*)"CameraZWO::CreateControl() --------------- %s", name.c_str() );
+	log_tab(true);
+	
+	if ( getFd() == -1 )
+	{
+		logf_thread((char*)"Le materiel n'est pas encore ouvert");
+	}
 
-    panelControl = new PanelWindow();
-    //panelControl->setDisplayGL(displayGLnuit_cb);
-    panelControl->setExtraString( "Control::" + string(getDevName()) );
-    panelControl->setBackground((char*)"images/background.tga");
-    panelControl->loadSkin( PanelWindow::YELLOW );
+	panelControl = new PanelWindow();
+	//panelControl->setDisplayGL(displayGLnuit_cb);
+	panelControl->setExtraString( "Control::" + string(getDevName()) );
+	panelControl->setBackground((char*)"images/background.tga");
+	panelControl->loadSkin( PanelWindow::YELLOW );
 	panelControl->setBorderSize(6);
 	panelControl->setResizable(false);
 
 	WindowsManager& wm = WindowsManager::getInstance();
 	int wsc = wm.getWidth();
 	int hsc = wm.getHeight();
-    
-    
-    int dx = 360;
-    int dy = 150;
-    int x = 20;
-    int y = 20;
+	
+	
+	int dx = 360;
+	int dy = 150;
+	int x = 20;
+	int y = 20;
 
-    panelControl->setPosAndSize( x, y, dx, dy);
-    
-    ///home/rene/programmes/opengl/video/essai
-    wm.add(panelControl);
-    
-    dy = addControl();
-    resizeControlFirst(wsc, hsc, dx, dy);
+	panelControl->setPosAndSize( x, y, dx, dy);
+	
+	///home/rene/programmes/opengl/video/essai
+	wm.add(panelControl);
+	
+	dy = addControl();
+	resizeControlFirst(wsc, hsc, dx, dy);
 
 	VarManager& var = VarManager::getInstance();
 	string s;
 	s = name + string("_Control_X");
-    if ( var.existe(s) 	)			vPosCtrl.x = var.geti(s);
-    else							var.set( s, panelControl->getPosX() );
-    x = var.geti(s);
-    
-	s = name + string("_Control_Y");
-    if ( var.existe(s) 	)			vPosCtrl.y = var.geti(s);
-    else							var.set( s, panelControl->getPosY() );
-    y = var.geti(s);
-
-    panelControl->setPos( x, y );
-    
+	if ( var.existe(s) 	)			vPosCtrl.x = var.geti(s);
+	else							var.set( s, panelControl->getPosX() );
+	x = var.geti(s);
 	
-    log_tab(false);
-    logf_thread((char*)"CameraZWO::CreateControl() --------------- %s", name.c_str() );
-    panelControl->setVisible(false);
-    //logf((char*)"panelControl  %d,%d %dx%d\n", x, y, dx, dy);   
+	s = name + string("_Control_Y");
+	if ( var.existe(s) 	)			vPosCtrl.y = var.geti(s);
+	else							var.set( s, panelControl->getPosY() );
+	y = var.geti(s);
+
+	panelControl->setPos( x, y );
+	
+	
+	log_tab(false);
+	logf_thread((char*)"CameraZWO::CreateControl() --------------- %s", name.c_str() );
+	panelControl->setVisible(false);
+	//logf((char*)"panelControl  %d,%d %dx%d\n", x, y, dx, dy);   
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::CreatePreview()	{
-    logf_thread((char*)"CameraZWO::CreatePreview ------------- %s", name.c_str() );
-    log_tab(true);
+	logf_thread((char*)"CameraZWO::CreatePreview ------------- %s", name.c_str() );
+	log_tab(true);
 
 	WindowsManager& wm = WindowsManager::getInstance();
 
 	//panelCamera = new PanelSimple();
 	panelCamera = new PanelCamera(this);
-    panelCamera->setExtraString( "PanelCamera View");
-    panelCamera->setExtraString( name.c_str() );
+	panelCamera->setExtraString( "PanelCamera View");
+	panelCamera->setExtraString( name.c_str() );
 
 	//int wsc = wm.getWidth();
 	//int hsc = wm.getHeight();
 	int wsc = width;
 	int hsc = height;
-    logf_thread((char*)"wsc=%d hsc=%d", wsc, hsc);
+	logf_thread((char*)"wsc=%d hsc=%d", wsc, hsc);
 	iconSizePreview(wsc, hsc);
 	//panelCamera->setBackground( (char*)"frame-0.raw");
 	
@@ -673,21 +685,21 @@ void CameraZWO::CreatePreview()	{
 	panelCamera->add( pPanelName );
 
 	//panelCamera->setCanMove(false);
- 	wm.add( panelCamera );
+	 wm.add( panelCamera );
 
-    logf_thread((char*)"name    %s ", name.c_str() );
-    //logf_thread((char*)"    devname %s ", getDevName() );
-    logf_thread((char*)"%d,%d %dx%d", 0, 0, getWidth(), getHeight());
+	logf_thread((char*)"name    %s ", name.c_str() );
+	//logf_thread((char*)"    devname %s ", getDevName() );
+	logf_thread((char*)"%d,%d %dx%d", 0, 0, getWidth(), getHeight());
 
-    log_tab(false);
-    logf_thread((char*)"CameraZWO::CreatePreview ------------- %s", name.c_str() );
+	log_tab(false);
+	logf_thread((char*)"CameraZWO::CreatePreview ------------- %s", name.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::iconSizePreview(int width, int height)	{
-    logf_thread( (char*) "CameraZWO::iconSizePreview(%d, %d) %s", width, height, (char*)getDevName() );
-    log_tab(true);
+	logf_thread( (char*) "CameraZWO::iconSizePreview(%d, %d) %s", width, height, (char*)getDevName() );
+	log_tab(true);
 	WindowsManager& wm = WindowsManager::getInstance();
 
 	int wsc = wm.getWidth();
@@ -696,55 +708,55 @@ void CameraZWO::iconSizePreview(int width, int height)	{
 	bFullScreen	= false;
 	bIconized	= true;
 
-    if ( vCameraSize.x == -1 )
-    {
-        //vCameraSize.x = getWidth();
-        //vCameraSize.y = getHeight();
-        vCameraSize.x = width;
-        vCameraSize.y = height;
-        logf_thread( (char*)"vCameraSize.x=%d vCameraSize.y=%d", vCameraSize.x, vCameraSize.y);
-    }
+	if ( vCameraSize.x == -1 )
+	{
+		//vCameraSize.x = getWidth();
+		//vCameraSize.y = getHeight();
+		vCameraSize.x = width;
+		vCameraSize.y = height;
+		logf_thread( (char*)"vCameraSize.x=%d vCameraSize.y=%d", vCameraSize.x, vCameraSize.y);
+	}
 
 
 	
 	float rsc = (float)wsc/(float)hsc;
 	float rpv = (float)vCameraSize.x/(float)vCameraSize.y;
 
-    int modX, modY;
-    float zoom;
-    
+	int modX, modY;
+	float zoom;
+	
 	if ( rsc > rpv )    {
-	    zoom = (float)hsc/(float)vCameraSize.y;
+		zoom = (float)hsc/(float)vCameraSize.y;
 
-	    dxCam = zoom * (float)vCameraSize.x;
-	    dyCam = zoom * (float)vCameraSize.y;
+		dxCam = zoom * (float)vCameraSize.x;
+		dyCam = zoom * (float)vCameraSize.y;
 
-	    xCam = modX = (wsc - dxCam) / 2;
-	    yCam = modY = 0;
+		xCam = modX = (wsc - dxCam) / 2;
+		yCam = modY = 0;
 	} 
 	else                {
-	    zoom = (float)wsc/(float)vCameraSize.x;
+		zoom = (float)wsc/(float)vCameraSize.x;
 
-	    dxCam = zoom * (float)vCameraSize.x;
-	    dyCam = zoom * (float)vCameraSize.y;
+		dxCam = zoom * (float)vCameraSize.x;
+		dyCam = zoom * (float)vCameraSize.y;
 
-	    xCam = modX = 0;
-	    yCam = modY = (hsc - dyCam) / 2;
+		xCam = modX = 0;
+		yCam = modY = (hsc - dyCam) / 2;
 	} 
 
-    
-    dxCam /= 8;
-    dyCam /= 8;
-    
-    /*
-    dxCam = width;
-    dyCam = height;
-    
-    xCam = (wm.getWidth() - width ) / 2;
-    yCam = (wm.getHeight() - height ) / 2;
+	
+	dxCam /= 8;
+	dyCam /= 8;
+	
+	/*
+	dxCam = width;
+	dyCam = height;
+	
+	xCam = (wm.getWidth() - width ) / 2;
+	yCam = (wm.getHeight() - height ) / 2;
 	*/
-    logf_thread( (char*) "Screen  : %dx%d", wsc, hsc);
-    logf_thread( (char*) "Preview : %d,%d %dx%d", xCam, yCam, dxCam, dyCam);
+	logf_thread( (char*) "Screen  : %dx%d", wsc, hsc);
+	logf_thread( (char*) "Preview : %d,%d %dx%d", xCam, yCam, dxCam, dyCam);
 
 	
 	panelCamera->setPosAndSize( xCam, yCam, dxCam, dyCam);
@@ -753,13 +765,13 @@ void CameraZWO::iconSizePreview(int width, int height)	{
 	
 	if ( panelControl != NULL )			panelControl->setVisible(false);
 	//panelCamera->setDisplayGL(displayGLCamera_cb);
-    log_tab(false);
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::fullSizePreview(int width, int height)	{
-    logf((char*) "CameraZWO::fullSizePreview(%d, %d) %s ", width, height, (char*)getName().c_str() );
+	logf((char*) "CameraZWO::fullSizePreview(%d, %d) %s ", width, height, (char*)getName().c_str() );
 	WindowsManager& wm = WindowsManager::getInstance();
 	
 	bFullScreen	= true;
@@ -767,47 +779,47 @@ void CameraZWO::fullSizePreview(int width, int height)	{
 
 	int wsc = width;
 	int hsc = height;
-    //logf((char*) "Screen (%d, %d)", wsc, hsc);
+	//logf((char*) "Screen (%d, %d)", wsc, hsc);
 
 
-    if ( vCameraSize.x == -1 )
-    {
-        vCameraSize.x = getWidth();
-        vCameraSize.y = getHeight();
-        logf((char*)"|  vCameraSize.x=%d vCameraSize.y=%d", vCameraSize.x, vCameraSize.y);
-    }
+	if ( vCameraSize.x == -1 )
+	{
+		vCameraSize.x = getWidth();
+		vCameraSize.y = getHeight();
+		logf((char*)"|  vCameraSize.x=%d vCameraSize.y=%d", vCameraSize.x, vCameraSize.y);
+	}
 
 
 	
 	float rsc = (float)wsc/(float)hsc;
 	float rpv = (float)vCameraSize.x/(float)vCameraSize.y;
 
-    int modX, modY;
-    float zoom;
-    
+	int modX, modY;
+	float zoom;
+	
 
 	if ( rsc > rpv )    {
-	    zoom = (float)hsc/(float)vCameraSize.y;
+		zoom = (float)hsc/(float)vCameraSize.y;
 
-	    dxCam = zoom * (float)vCameraSize.x;
-	    dyCam = zoom * (float)vCameraSize.y;
+		dxCam = zoom * (float)vCameraSize.x;
+		dyCam = zoom * (float)vCameraSize.y;
 
-	    xCam = modX = (wsc - dxCam) / 2;
-	    yCam = modY = 0;
+		xCam = modX = (wsc - dxCam) / 2;
+		yCam = modY = 0;
 	} 
 	else                {
-	    zoom = (float)wsc/(float)vCameraSize.x;
+		zoom = (float)wsc/(float)vCameraSize.x;
 
-	    dxCam = zoom * (float)vCameraSize.x;
-	    dyCam = zoom * (float)vCameraSize.y;
+		dxCam = zoom * (float)vCameraSize.x;
+		dyCam = zoom * (float)vCameraSize.y;
 
-	    xCam = modX = 0;
-	    yCam = modY = (hsc - dyCam) / 2;
+		xCam = modX = 0;
+		yCam = modY = (hsc - dyCam) / 2;
 	} 
 
 
-    logf((char*) "|  Screen  : %dx%d", wsc, hsc);
-    logf((char*) "|  Preview : %d,%d %dx%d", xCam, yCam, dxCam, dyCam);
+	logf((char*) "|  Screen  : %dx%d", wsc, hsc);
+	logf((char*) "|  Preview : %d,%d %dx%d", xCam, yCam, dxCam, dyCam);
 
 	panelCamera->setPosAndSize( xCam, yCam, dxCam, dyCam);
 	panelCamera->raz_ech_usr();
@@ -820,15 +832,15 @@ void CameraZWO::fullSizePreview(int width, int height)	{
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::testMove()	{
-    //logf((char*) "CameraZWO::testMove() %s", (char*)getName().c_str() );
-    //logf((char*) "CameraZWO::testMove()" );
-    
-    if ( panelControl )
-    {
-    	if ( panelControl->getHaveMove() )
-    	{
-    		logf((char*) "|   %s have move", (char*)getName().c_str() );
-    		
+	//logf((char*) "CameraZWO::testMove() %s", (char*)getName().c_str() );
+	//logf((char*) "CameraZWO::testMove()" );
+	
+	if ( panelControl )
+	{
+		if ( panelControl->getHaveMove() )
+		{
+			logf((char*) "|   %s have move", (char*)getName().c_str() );
+			
 			VarManager& var = VarManager::getInstance();
 			string s;
 			s = name + string("_Control_X");
@@ -836,10 +848,10 @@ void CameraZWO::testMove()	{
 			
 			s = name + string("_Control_Y");
 			var.set( s, panelControl->getPosY() );
-    	}
-    	
-    	panelControl->resetHaveMove();
-    }
+		}
+		
+		panelControl->resetHaveMove();
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -848,9 +860,9 @@ void CameraZWO::testMove()	{
 //
 void charge_camera()
 {
-    write_image();
+	write_image();
 
-    //*pCharging = true;
+	//*pCharging = true;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -859,72 +871,72 @@ void CameraZWO::change_background(void)
 {
 	if ( iCharging == -1 )			return;
 
-    //log((char*)"START CameraZWO::change_background()");
-    if ( vCameraSize.x == -1 )
-    {
-        vCameraSize.x = getWidth();
-        vCameraSize.y = getHeight();
-        vCameraSize = get_vCameraSize();
+	//log((char*)"START CameraZWO::change_background()");
+	if ( vCameraSize.x == -1 )
+	{
+		vCameraSize.x = getWidth();
+		vCameraSize.y = getHeight();
+		vCameraSize = get_vCameraSize();
 
-        //logf((char*)" vCameraSize.x=%d vCameraSize.y=%d", vCameraSize.x, vCameraSize.y);
-    }
-    //bFreePtr = false;
-    if ( bCharging && iCharging != -1 )
-    {
-        //log((char*)"START CameraZWO::change_background()");
-        panelCamera->deleteBackground();
-        try
-        {
-            //panelCamera->setBackground( getBuffer(), vCameraSize.x, vCameraSize.y, 3);
-            
-            readBgr.ptr = NULL;
+		//logf((char*)" vCameraSize.x=%d vCameraSize.y=%d", vCameraSize.x, vCameraSize.y);
+	}
+	//bFreePtr = false;
+	if ( bCharging && iCharging != -1 )
+	{
+		//log((char*)"START CameraZWO::change_background()");
+		panelCamera->deleteBackground();
+		try
+		{
+			//panelCamera->setBackground( getBuffer(), vCameraSize.x, vCameraSize.y, 3);
+			
+			readBgr.ptr = NULL;
 
-            int i = iCharging;
-            switch( i )
-            {
-            case 0 : { readBgr.ptr = pImgBuf0; break; }
-            case 1 : { readBgr.ptr = pImgBuf1; break; }
-           	}
+			int i = iCharging;
+			switch( i )
+			{
+			case 0 : { readBgr.ptr = pImgBuf0; break; }
+			case 1 : { readBgr.ptr = pImgBuf1; break; }
+			   }
 
-            readBgr.w   = width;
-            readBgr.h   = height;
-            readBgr.d   = 3;
-             
-            panelCamera->setBackground( readBgr.ptr, readBgr.w, readBgr.h, readBgr.d);
-            panelCamera->setRB( &readBgr);
-            
-            //logf((char*)" %s : %ld", getName().c_str(), getBuffer() );
-            //if (bSuivi)    suivi();
-            
-        }
-        catch(std::exception const& e)
-        {
-            log((char*)"[ ERROR ] --- CameraZWO::change_background()");
-            cerr << "ERREUR : " << e.what() << endl;
-        }
+			readBgr.w   = width;
+			readBgr.h   = height;
+			readBgr.d   = 3;
+			 
+			panelCamera->setBackground( readBgr.ptr, readBgr.w, readBgr.h, readBgr.d);
+			panelCamera->setRB( &readBgr);
+			
+			//logf((char*)" %s : %ld", getName().c_str(), getBuffer() );
+			//if (bSuivi)    suivi();
+			
+		}
+		catch(std::exception const& e)
+		{
+			log((char*)"[ ERROR ] --- CameraZWO::change_background()");
+			cerr << "ERREUR : " << e.what() << endl;
+		}
 
-        //pCamFilename->changeText( (char*)getDevName() );
+		//pCamFilename->changeText( (char*)getDevName() );
 
-        //pCharging = &bCharging;
-        //startThread = true;
-        
-        float t = Timer::getInstance().getCurrentTime();
-        if ( previousTime != -1 )
-        {
-            if ( ++nb_images >= 10 )
-            {
-                hz = 10.0 / (t - previousTime);
-                previousTime = t;
-                nb_images = 0;
-            }
-            //logf((char*)"CameraZWO::change_background()   Hz=%.0f %s", hz, getName().c_str() );
-        }
-        else
-            previousTime = t;
-        
-        bCharging = false;
-     }
-    //log((char*)"END   CameraZWO::change_background()");
+		//pCharging = &bCharging;
+		//startThread = true;
+		
+		float t = Timer::getInstance().getCurrentTime();
+		if ( previousTime != -1 )
+		{
+			if ( ++nb_images >= 10 )
+			{
+				hz = 10.0 / (t - previousTime);
+				previousTime = t;
+				nb_images = 0;
+			}
+			//logf((char*)"CameraZWO::change_background()   Hz=%.0f %s", hz, getName().c_str() );
+		}
+		else
+			previousTime = t;
+		
+		bCharging = false;
+	 }
+	//log((char*)"END   CameraZWO::change_background()");
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -934,8 +946,8 @@ void CameraZWO::change_background(void)
 bool CameraZWO::keyboard(char key)
 {
 //return false;
-    //std::cout << (int)key << std::endl;
-    logf( (char*)"CameraZWO::keyboard( %d )", (int)key );
+	//std::cout << (int)key << std::endl;
+	logf( (char*)"CameraZWO::keyboard( %d )", (int)key );
 	Control* pControl;
 	
 	//if ( !panelControl->getVisible() )       return false;
@@ -958,37 +970,37 @@ bool CameraZWO::keyboard(char key)
 			enregistre();
 		}
 		break;
-	    
-    case 'H':
-	    logf( (char*)"key = 'H'" );
-	    video();
-	    break;
-	    
-    case 'j':
-        logf( (char*)"File browser" );
-		    FileBrowser::getInstance().setCallBack(this); 
-		    FileBrowser::getInstance().setFiltre(".cam");
-		    FileBrowser::getInstance().setFilename("");
-		    FileBrowser::getInstance().setExtra(FB_CALLBACK_KEY_s);
-		    FileBrowser::getInstance().setNewline(true);
-		    FileBrowser::getInstance().change_dir(sSauveDir);
-		    FileBrowser::getInstance().affiche();
-        break;
+		
+	case 'H':
+		logf( (char*)"key = 'H'" );
+		video();
+		break;
+		
+	case 'j':
+		logf( (char*)"File browser" );
+			FileBrowser::getInstance().setCallBack(this); 
+			FileBrowser::getInstance().setFiltre(".cam");
+			FileBrowser::getInstance().setFilename("");
+			FileBrowser::getInstance().setExtra(FB_CALLBACK_KEY_s);
+			FileBrowser::getInstance().setNewline(true);
+			FileBrowser::getInstance().change_dir(sSauveDir);
+			FileBrowser::getInstance().affiche();
+		break;
 
-    case 'J':  // '-'
-        logf( (char*)"File browser" );
-        FileBrowser::getInstance().setCallBack(this); 
-        FileBrowser::getInstance().setFiltre(".cam");
-        FileBrowser::getInstance().setFilename("");
-        FileBrowser::getInstance().setExtra(FB_CALLBACK_KEY_S);
-        FileBrowser::getInstance().setNewline(true);
-        FileBrowser::getInstance().change_dir(sSauveDir);
-        FileBrowser::getInstance().affiche();
-        return false;
-        break;
+	case 'J':  // '-'
+		logf( (char*)"File browser" );
+		FileBrowser::getInstance().setCallBack(this); 
+		FileBrowser::getInstance().setFiltre(".cam");
+		FileBrowser::getInstance().setFilename("");
+		FileBrowser::getInstance().setExtra(FB_CALLBACK_KEY_S);
+		FileBrowser::getInstance().setNewline(true);
+		FileBrowser::getInstance().change_dir(sSauveDir);
+		FileBrowser::getInstance().affiche();
+		return false;
+		break;
 
-    default:
-        return false;        
+	default:
+		return false;        
 	}
 	return true;
 }
@@ -997,18 +1009,18 @@ bool CameraZWO::keyboard(char key)
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::setVisible(bool b)
 {
-    //log((char*)"CameraZWO::setVisible()");
-    panelCamera->setVisible( b );
-    if ( bPanelControl )	panelControl->setVisible( b );
-    //log((char*)"CameraZWO::setVisible()");
-    //panelControl->setVisible( b );
+	//log((char*)"CameraZWO::setVisible()");
+	panelCamera->setVisible( b );
+	if ( bPanelControl )	panelControl->setVisible( b );
+	//log((char*)"CameraZWO::setVisible()");
+	//panelControl->setVisible( b );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::setControlVisible(bool b)
 {
-    panelControl->setVisible( b );
+	panelControl->setVisible( b );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1033,24 +1045,24 @@ void CameraZWO::togglePanel()
 //--------------------------------------------------------------------------------------------------------------------
 GLubyte* CameraZWO::getPtr()
 {
-    return (GLubyte*)getBuffer();
+	return (GLubyte*)getBuffer();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::recentreSuivi()
 {
-    if ( panelCamera!=NULL )		panelCamera->recentreSuivi();
-    else
-    	logf( (char*)"Pas de panel preview !!");
+	if ( panelCamera!=NULL )		panelCamera->recentreSuivi();
+	else
+		logf( (char*)"Pas de panel preview !!");
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::setColor( long color )
 {
-    if ( panelCamera )		panelCamera->setColor( color );
-    if ( panelControl )		panelControl->setColor( color );
+	if ( panelCamera )		panelCamera->setColor( color );
+	if ( panelControl )		panelControl->setColor( color );
 	if ( pCamFilename )		pCamFilename->setColor(color);
 	if ( pNbStars )			pNbStars->setColor(color);
 }
@@ -1063,8 +1075,8 @@ void CameraZWO::setColor( long color )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::compareStar()
 {
-   	log( (char*)"CameraZWO::compareStar()");
-   	log_tab(true);
+	   log( (char*)"CameraZWO::compareStar()");
+	   log_tab(true);
 
 	starCompare.setStars(  panelCamera->getStars() );
 	starCompare.setVizier( &vizier);
@@ -1073,7 +1085,7 @@ void CameraZWO::compareStar()
 
 	double d = starCompare.compute_delta();
 	panelCamera->getStars()->set_delta( d );
-   	log_tab(false);
+	   log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1084,7 +1096,7 @@ void CameraZWO::compareStar()
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::saveCompareStar()
 {
-   	log( (char*)"PanelCapture::saveCompareStar()");
+	   log( (char*)"PanelCapture::saveCompareStar()");
 
 	starCompare.setStars(  panelCamera->getStars() );
 	starCompare.setVizier( &vizier);
@@ -1146,8 +1158,8 @@ void CameraZWO::print_info( ASI_CAMERA_INFO* pASI_camera_info )
 	while( name.find(" ") != string::npos )			name.replace( name.find(" "), 1, "_");
 
 
+	//setName( name );
 	setName( name );
-	setDevName( pASI_camera_info->Name );
 	
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1310,8 +1322,14 @@ void CameraZWO::print_images_spported( ASI_IMG_TYPE* p )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraZWO::init_zwo( int n )
+void CameraZWO::init_zwo( string& dev )
 {
+
+	int iNb = ASIGetNumOfConnectedCameras();
+	int n = iNb -1;	
+	
+	setDevName( dev );
+	
 	if ( n >= 0 )
 	{
 		iCamID = n;
@@ -1329,7 +1347,7 @@ void CameraZWO::init_zwo( int n )
 		{
 			logf_thread( (char*)"[ ERREUR ] ASIOpenCamera error");
 			iCamID = -1;
-		    log_tab(false);
+			log_tab(false);
 			return;
 		}
 		logf_thread( (char*)"OpenCamera OK");
@@ -1361,7 +1379,13 @@ void CameraZWO::close_zwo()
 {
 	if ( iCamID == -1 )	return;
 	
+	logf( (char*)"Fermeture de la camera ZWO no : %d", iCamID );
 	// Fermeture Camera
+	// 1. Stopper impérativement la capture vidéo et/ou l'exposition avant de fermer
+	ASIStopVideoCapture(iCamID);
+	ASIStopExposure(iCamID);
+
+	// 2. Fermeture propre de la caméra
 	ASICloseCamera(iCamID);
 
 	iCamID = -1;
@@ -1394,7 +1418,7 @@ void CameraZWO::coloriage( unsigned char* p )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::thread_capture_image()
 {
-    logf_thread( (char*)"[ THREAD ] \"%s\" start thread_capture_image ", name.c_str() );
+	logf_thread( (char*)"[ THREAD ] \"%s\" start thread_capture_image ", name.c_str() );
 
 	ASI_EXPOSURE_STATUS status;
 	int iDropped = 0;
@@ -1441,7 +1465,7 @@ void CameraZWO::thread_capture_image()
 	//pImgBuf0 = NULL;
 		
 
-    logf_thread( (char*)"[ THREAD ] \"%s\" stop thread_capture_image ", name.c_str() );
+	logf_thread( (char*)"[ THREAD ] \"%s\" stop thread_capture_image ", name.c_str() );
 	bThreadCaptureImage = false;
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1449,7 +1473,7 @@ void CameraZWO::thread_capture_image()
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::thread_capture_video()
 {
-    logf_thread( (char*)"[ THREAD ] \"%s\" start thread_capture_video ", name.c_str() );
+	logf_thread( (char*)"[ THREAD ] \"%s\" start thread_capture_video ", name.c_str() );
 	ASI_EXPOSURE_STATUS status;
 	int iDropped = 0;
 
@@ -1458,18 +1482,22 @@ void CameraZWO::thread_capture_video()
 	
 	status = ASI_EXP_WORKING;
 
+	bThreadCaptureVideo = true;
 	//----------------------------------------------------------------------------	
 	
 	while( !bStopThreadVideo )
 	{
+		//logf_thread( (char*)"thread_capture_video" );
 		if ( bPause )	{ usleep(250); continue; }
-		while( bCharging  );
+		while( bCharging && bStopThreadVideo == false )  usleep(250);
+		
+		if ( bStopThreadVideo )		break;
 		
 		iCharging = (++iCharging) % 2;
 		
 		int i = iCharging;
 		// ASICamera.h    line 657
-	    int iTimeOut = expo*2+500;
+		int iTimeOut = (expo/1000) *2+500;
 
 		switch(i)	{
 		case 0 :	
@@ -1492,7 +1520,6 @@ void CameraZWO::thread_capture_video()
 		{
 			string s = filename;
 			new_filename_png(s);
-			//logf_thread( (char*)s.c_str() );
 			s = dirname + s;
 			if ( s.find(".png") == string::npos )		s = s + ".png";
 			
@@ -1521,8 +1548,8 @@ void CameraZWO::thread_capture_video()
 		
 	
 
-    logf_thread( (char*)"[ THREAD ] \"%s\" stop thread_capture_video ", name.c_str() );
-	bThreadCaptureVideo = false;
+	logf_thread( (char*)"[ THREAD ] \"%s\" stop thread_capture_video ", name.c_str() );
+	bThreadCaptureVideo  = false;
 }
 /*
 //--------------------------------------------------------------------------------------------------------------------
@@ -1538,7 +1565,7 @@ void CameraZWO::enregistre_name()
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::changeValueDoubleExpo( double val, PanelSpinEditText *pSpin )
 {
-    //logf( (char*)"CameraZWO::changeValueDouble(%lf, %s)", val, pSpin->getExtraString().c_str() );
+	//logf( (char*)"CameraZWO::changeValueDouble(%lf, %s)", val, pSpin->getExtraString().c_str() );
 
 	expo_val = val;
 	
@@ -1558,7 +1585,7 @@ void CameraZWO::changeValueDoubleExpo( double val, PanelSpinEditText *pSpin )
 	case SEC:		expo *= 1000000;		break;
 	}
 	
-    //logf( (char*)"|  exposure = %ld", expo );
+	//logf( (char*)"|  exposure = %ld", expo );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1574,14 +1601,14 @@ void CameraZWO::changeValueDoubleClickExpo( double val, PanelSpinEditText *p )
 	case MILI:		expo *= 1000;			break;
 	case SEC:		expo *= 1000000;		break;
 	}
-    logf( (char*)"|  exposure = %ld", expo );
+	logf( (char*)"|  exposure = %ld", expo );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::change_unite( bool bPlus, PanelSpinEditText* pSpin )
 {
-    logf_thread( (char*)"CameraZWO::change_unite(%s, %s)", BOOL2STR(bPlus), pSpin->getExtraString().c_str() );
+	logf_thread( (char*)"CameraZWO::change_unite(%s, %s)", BOOL2STR(bPlus), pSpin->getExtraString().c_str() );
 
 	int i = expo_unite;
 	if( bPlus )			i++;
@@ -1612,7 +1639,7 @@ void CameraZWO::change_unite( bool bPlus, PanelSpinEditText* pSpin )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::init_unite( long val )
 {
-    logf_thread( (char*)"CameraZWO::init_unite(%ld)", val );
+	logf_thread( (char*)"CameraZWO::init_unite(%ld)", val );
 
 
 	if ( val >= 1000000 )
@@ -1636,10 +1663,10 @@ void CameraZWO::init_unite( long val )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::expo2str( string & res )
 {
-    logf_thread( (char*)"CameraZWO::expo2str()" );
+	logf_thread( (char*)"CameraZWO::expo2str()" );
 
 	char* pUnite;    
-   	//expo_unite = (UNITE)i;
+	   //expo_unite = (UNITE)i;
 	switch( expo_unite )
 	{
 	case MICRO:
@@ -1668,7 +1695,7 @@ void CameraZWO::expo2str( string & res )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::gain2str( string & res )
 {
-    logf_thread( (char*)"CameraZWO::gain2str()" );
+	logf_thread( (char*)"CameraZWO::gain2str()" );
 
 	char val[20];
 	snprintf( val, sizeof(val), "%ld", gain );
@@ -1681,7 +1708,7 @@ void CameraZWO::gain2str( string & res )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::wb_r2str( string & res )
 {
-    logf_thread( (char*)"CameraZWO::wb_r2str()" );
+	logf_thread( (char*)"CameraZWO::wb_r2str()" );
 
 	char val[20];
 	snprintf( val, sizeof(val), "%ld", wb_r );
@@ -1694,7 +1721,7 @@ void CameraZWO::wb_r2str( string & res )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::wb_b2str( string & res )
 {
-    logf_thread( (char*)"CameraZWO::wb_b2str()" );
+	logf_thread( (char*)"CameraZWO::wb_b2str()" );
 
 	char val[20];
 	snprintf( val, sizeof(val), "%ld", wb_b );
@@ -1707,7 +1734,7 @@ void CameraZWO::wb_b2str( string & res )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::bin2str( string & res )
 {
-    logf_thread( (char*)"CameraZWO::bin2str()" );
+	logf_thread( (char*)"CameraZWO::bin2str()" );
 
 	char val[20];
 	snprintf( val, sizeof(val), "%ld", bin );
@@ -1720,7 +1747,7 @@ void CameraZWO::bin2str( string & res )
 //--------------------------------------------------------------------------------------------------------------------
 void CameraZWO::flip2str( string & res )
 {
-    logf_thread( (char*)"CameraZWO::flip2str()" );
+	logf_thread( (char*)"CameraZWO::flip2str()" );
 
 	
 	res = string( str_flip( (ASI_FLIP_STATUS)flip ) );
@@ -1756,8 +1783,8 @@ void CameraZWO::enregistre()
 
 	bStopThreadImage = false;
 	bThreadCaptureImage = true;
-    thread tCap = std::thread(&CameraZWO::thread_capture_image, this); 
-    tCap.detach();
+	th_enregistre = std::thread(&CameraZWO::thread_capture_image, this); 
+	th_enregistre.detach();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1790,9 +1817,8 @@ void CameraZWO::video()
 	ASISetControlValue(iCamID, ASI_FLIP, 			flip, ASI_FALSE);
 
 	bStopThreadVideo = false;
-	bThreadCaptureVideo = true;
-    thread tCap = std::thread(&CameraZWO::thread_capture_video, this); 
-    tCap.detach();
+	th_video = std::thread(&CameraZWO::thread_capture_video, this); 
+	th_video.detach();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1909,44 +1935,44 @@ int CameraZWO::writeImage(char* filename, int width, int height, unsigned char *
 	png_infop	info_ptr	= NULL;
 	png_bytep	row			= NULL;
    
-      // Open file for writing (binary mode)
+	  // Open file for writing (binary mode)
    fp = fopen(filename, "wb");
    if (fp == NULL) {
-      fprintf(stderr, "Could not open file %s for writing\n", filename);
-      code = 1;
-      goto finalise;
+	  fprintf(stderr, "Could not open file %s for writing\n", filename);
+	  code = 1;
+	  goto finalise;
    }
 
    // Initialize write structure
    png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
    if (png_ptr == NULL) {
-      fprintf(stderr, "Could not allocate write struct\n");
-      code = 1;
-      goto finalise;
+	  fprintf(stderr, "Could not allocate write struct\n");
+	  code = 1;
+	  goto finalise;
    }
 
    // Initialize info structure
    info_ptr = png_create_info_struct(png_ptr);
    if (info_ptr == NULL) {
-      fprintf(stderr, "Could not allocate info struct\n");
-      code = 1;
-      goto finalise;
+	  fprintf(stderr, "Could not allocate info struct\n");
+	  code = 1;
+	  goto finalise;
    }
 
 
    // Setup Exception handling
    if (setjmp(png_jmpbuf(png_ptr))) {
-      fprintf(stderr, "Error during png creation\n");
-      code = 1;
-      goto finalise;
+	  fprintf(stderr, "Error during png creation\n");
+	  code = 1;
+	  goto finalise;
    }
 
    png_init_io(png_ptr, fp);
 
    // Write header (8 bit colour depth)
    png_set_IHDR(png_ptr, info_ptr, width, height,
-         8, PNG_COLOR_TYPE_RGB, PNG_INTERLACE_NONE,
-         PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
+		 8, PNG_COLOR_TYPE_RGB, PNG_INTERLACE_NONE,
+		 PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
 
 
 	// Donnée EXIF
@@ -1954,11 +1980,11 @@ int CameraZWO::writeImage(char* filename, int width, int height, unsigned char *
 
    // Set title
    if (title != NULL) {
-      png_text title_text;
-      title_text.compression = PNG_TEXT_COMPRESSION_NONE;
-      title_text.key = (char*)"Title";
-      title_text.text = title;
-      png_set_text(png_ptr, info_ptr, &title_text, 1);
+	  png_text title_text;
+	  title_text.compression = PNG_TEXT_COMPRESSION_NONE;
+	  title_text.key = (char*)"Title";
+	  title_text.text = title;
+	  png_set_text(png_ptr, info_ptr, &title_text, 1);
    }
 
    png_write_info(png_ptr, info_ptr);
@@ -1967,7 +1993,7 @@ int CameraZWO::writeImage(char* filename, int width, int height, unsigned char *
    //row = (png_bytep) malloc(3 * width * sizeof(png_byte));
 
    // Write image data
-   	int x, y;
+	   int x, y;
 	for (y=0 ; y<height ; y++) {
 		long offset = y * width * 3;
 		png_write_row(png_ptr, buffer + offset);

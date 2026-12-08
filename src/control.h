@@ -26,41 +26,41 @@ class CameraV4L;
 class Control
 {
 private:
-    int             id;
-    int             min;
-    int             max;
-    int             step;
-    int             def;
-    int             value;
-    int             extraValue;
-    void*			pSpinEditText = NULL;
-    string          name;
-    
-    CameraV4L*		dev;
-    PanelText*      pt;    
-    
+	int             id;
+	int             min;
+	int             max;
+	int             step;
+	int             def;
+	int             value;
+	int             extraValue;
+	void*			pSpinEditText = NULL;
+	string          name;
+	
+	CameraV4L*		dev;
+	PanelText*      pt;    
+	
 public:
-    Control(CameraV4L * p);
-    void            init( struct v4l2_queryctrl* queryctrl);
-    bool            find(string);
-    void            plus();
-    void            moins();
-    void            setValue(int);
-    void            printValue();
-    
-    inline void     setPanelText( PanelText* p)         { pt = p; }
-    inline int      getExtraValue()                     { return extraValue; }
-    inline void     setExtraValue(int n)				{ extraValue = n; }
+	Control(CameraV4L * p);
+	void            init( struct v4l2_queryctrl* queryctrl);
+	bool            find(string);
+	void            plus();
+	void            moins();
+	void            setValue(int);
+	void            printValue();
+	
+	inline void     setPanelText( PanelText* p)         { pt = p; }
+	inline int      getExtraValue()                     { return extraValue; }
+	inline void     setExtraValue(int n)				{ extraValue = n; }
 	inline void*	getSpinEditText()					{ return pSpinEditText; }
 	inline void		setSpinEditText(void * p)			{ pSpinEditText = p; }
 
-    inline int      getValue()                          { return value; }
-    inline int      getId()                             { return id; }
-    inline string&  getName()                           { return name; }
-    inline int      getMin()                            { return min; }
-    inline int      getMax()                            { return max; }
-    inline int      getStep()                           { return step; }
-    
+	inline int      getValue()                          { return value; }
+	inline int      getId()                             { return id; }
+	inline string&  getName()                           { return name; }
+	inline int      getMin()                            { return min; }
+	inline int      getMax()                            { return max; }
+	inline int      getStep()                           { return step; }
+	
 };
 
 #endif

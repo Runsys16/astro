@@ -27,20 +27,20 @@ using namespace std;
 //----------------------------------------------------------------------------------------------
 enum pin_mode 
 {
-    HAUT,
-    DROITE,
-    BAS,
-    GAUCHE
+	HAUT,
+	DROITE,
+	BAS,
+	GAUCHE
 };
 //----------------------------------------------------------------------------------------------
 struct coord_line
 {
-    vec2		p1;
-    vec2		p2;
-    pin_mode	pin;
-    PanelText*	pTextCoord;
-    bool		bContinue;
-    bool		bBreak;
+	vec2		p1;
+	vec2		p2;
+	pin_mode	pin;
+	PanelText*	pTextCoord;
+	bool		bContinue;
+	bool		bBreak;
 };
 //----------------------------------------------------------------------------------------------
 class PanelCapture : public PanelSimple, public Convert
@@ -59,89 +59,89 @@ protected:
 
 	bool				bEchGeo;
 	double				ech;
-    double              ech_geo;
-    double              ech_user;
-    double              dx;
-    double              dy;
+	double              ech_geo;
+	double              ech_user;
+	double              dx;
+	double              dy;
 
-    bool                bHaveMove;
-    bool				bAffCatalogPosition;
-    
-    int                 xm_old;
-    int                 ym_old;
-    
-    rb_t *              pReadBgr;
-    
-    Capture*            pCapture;
+	bool                bHaveMove;
+	bool				bAffCatalogPosition;
+	
+	int                 xm_old;
+	int                 ym_old;
+	
+	rb_t *              pReadBgr;
+	
+	Capture*            pCapture;
 
-    StarCompare			starCompare;
-    Stars               stars;
-    Catalog*            pVizier;
-    int					idxVizierMouseOver;
+	StarCompare			starCompare;
+	Stars               stars;
+	Catalog*            pVizier;
+	int					idxVizierMouseOver;
 //    FindStar*			pFindStar;
-    
-    PanelSimple*		pBandeau0;
-    PanelSimple*		pBandeau1;
+	
+	PanelSimple*		pBandeau0;
+	PanelSimple*		pBandeau1;
 
-    PanelDebug*			pInfoVizier;
-    PanelSimple*		pTelescope;
-    PanelWindow*		pMouseCoord;
-    PanelText*			pColor;
-    PanelText*			pCoord;
-    PanelText*			pJ2000_1;
-    PanelText*			pJ2000_2;
-    PanelText*			pJ2000_alpha;
-    PanelText*			pJ2000_delta;
-    
-    vector<coord_line>	tAD;
-    vector<coord_line>	tDE;
-    
-    vec2				vAD;
-    vec2				vDE;
-    double				dAngleAD;
-    double				dAngleDE;
-    double				dTimeAnim;
-    
-    double				dDebug5s;
-    int					nbNonAff;
-    bool				bFits;
-    int					maxAD;
-    int					maxDC;
+	PanelDebug*			pInfoVizier;
+	PanelSimple*		pTelescope;
+	PanelWindow*		pMouseCoord;
+	PanelText*			pColor;
+	PanelText*			pCoord;
+	PanelText*			pJ2000_1;
+	PanelText*			pJ2000_2;
+	PanelText*			pJ2000_alpha;
+	PanelText*			pJ2000_delta;
+	
+	vector<coord_line>	tAD;
+	vector<coord_line>	tDE;
+	
+	vec2				vAD;
+	vec2				vDE;
+	double				dAngleAD;
+	double				dAngleDE;
+	double				dTimeAnim;
+	
+	double				dDebug5s;
+	int					nbNonAff;
+	bool				bFits;
+	int					maxAD;
+	int					maxDC;
 
 public:
 						PanelCapture( rb_t *, Capture* );
 						~PanelCapture();    
-    		void		init();
-    
-    virtual void		update_stars();
-    		void		updateEchelle();
-    		void		updateEchelleGeo();
-    		void		updateEchelleGeo(bool);
-    		void		updateEchelleGeo2(bool);
-    		
-    		void		updatePosInfoVizier();
-    		void		updateInfoVizier();
-    		void		updateVizier();
-    virtual void		updatePos();
+			void		init();
+	
+	virtual void		update_stars();
+			void		updateEchelle();
+			void		updateEchelleGeo();
+			void		updateEchelleGeo(bool);
+			void		updateEchelleGeo2(bool);
+			
+			void		updatePosInfoVizier();
+			void		updateInfoVizier();
+			void		updateVizier();
+	virtual void		updatePos();
 
-    		void		glCercleAnimation(int, int, int, int, int);
+			void		glCercleAnimation(int, int, int, int, int);
 			void		glCroix( int,  int,  int,  int );
-    		void		glCercle(int, int, int);
-    		void		glLine(vec2, vec2);
-    		void		displayTelescope();
-    		void		displayCatalogMouseOver();
-    		void		displayMovePropre( StarCatalog*  );
-    		void		displayCatalog();
-    		void		displayAxe();
+			void		glCercle(int, int, int);
+			void		glLine(vec2, vec2);
+			void		displayTelescope();
+			void		displayCatalogMouseOver();
+			void		displayMovePropre( StarCatalog*  );
+			void		displayCatalog();
+			void		displayAxe();
 virtual void			displayGL();
 
 virtual void			idle(float);
 
 virtual void			wheelUp( int, int);
 virtual void			wheelDown( int, int);
-    		void		updatePosMouseCoord();
-    		
-    		void		find_star_mouse_over();
+			void		updatePosMouseCoord();
+			
+			void		find_star_mouse_over();
 virtual void			passiveMotionFunc(int, int);
 
 virtual void			clickLeft( int, int);
@@ -155,19 +155,19 @@ virtual void			clickMiddle( int, int);
 virtual void			motionMiddle( int, int);
 virtual void			releaseMiddle( int, int);
 
-    void                findAllStars();
-    void                deleteAllStars();
-    void                addStar(int,int);
-    void                clip(int&, int&);
+	void                findAllStars();
+	void                deleteAllStars();
+	void                addStar(int,int);
+	void                clip(int&, int&);
 
 	void				compareStar();
 	void				saveCompareStar();
 
 
-    void                setCentre();
-    void                setEchelle(double f);
-    void                setCentX(double f);
-    void                setCentY(double f);
+	void                setCentre();
+	void                setEchelle(double f);
+	void                setCentX(double f);
+	void                setCentY(double f);
 
 // Fonction class converts
 virtual void			screen_2_tex( vec2& );
@@ -179,20 +179,20 @@ virtual void			panel_2_screen( vec2& );
 virtual double			get_echelle()									{ return ech; }
 
 
-    void				parent_2_J2000( vec2& );
+	void				parent_2_J2000( vec2& );
 	void				parent_2_str_ad_str_dc(vec2&, char*, char*, int );
 	char*				J2000_2_str_ad(vec2&, char*, int );
 	char*				J2000_2_str_dc(vec2&, char*, int );
 	void				J2000_2_str_ad_str_dc(vec2&, char*, char*, int );
-    void				J2000_2_parent( vec2& );
+	void				J2000_2_parent( vec2& );
 
 	void				print_echelle_coordonnees();
-    void                printObjet();
-    void				findGaiaDR3();
-    void				findGaiaDR3_end();
-    void				eraseGaiaDR3();
-    void				sendStellarium( int, int );
-    
+	void                printObjet();
+	void				findGaiaDR3();
+	void				findGaiaDR3_end();
+	void				eraseGaiaDR3();
+	void				sendStellarium( int, int );
+	
 	void             	setInfoSouris(bool);
 	void				iconize();
 	void				restaure();

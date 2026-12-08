@@ -6,7 +6,7 @@
 //--------------------------------------------------------------------------------------------------------------------
 StarCompare::StarCompare()
 {
-    logf_thread( (char*)"Constructeur StarCompare()" );
+	logf_thread( (char*)"Constructeur StarCompare()" );
 	init(NULL, NULL);
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -14,7 +14,7 @@ StarCompare::StarCompare()
 //--------------------------------------------------------------------------------------------------------------------
 StarCompare::StarCompare( Stars* pS, Catalog* pC )
 {
-    logf_thread( (char*)"Constructeur StarCompare()" );
+	logf_thread( (char*)"Constructeur StarCompare()" );
 	init(pS, pC);
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -22,9 +22,9 @@ StarCompare::StarCompare( Stars* pS, Catalog* pC )
 //--------------------------------------------------------------------------------------------------------------------
 StarCompare::~StarCompare()
 {
-    logf_thread( (char*)"Destructeur StarCompare()" );
-    
-    tStar.clear();
+	logf_thread( (char*)"Destructeur StarCompare()" );
+	
+	tStar.clear();
 	tVizi.clear();
 	cmpViziStar.clear();
 }
@@ -33,11 +33,11 @@ StarCompare::~StarCompare()
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::init( Stars* pS, Catalog* pC )
 {
-    //logf( (char*)"StarCompare::init()" );
-    pStars  = pS;
-    pVizier = pC;
-    
-    magMax = 20.0;
+	//logf( (char*)"StarCompare::init()" );
+	pStars  = pS;
+	pVizier = pC;
+	
+	magMax = 20.0;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -49,46 +49,46 @@ void StarCompare::init( Stars* pS, Catalog* pC )
 //-----------------------------------------------------------
 int StarCompare::findVizier(vec2& vStar)
 {
-   	int			n		= pVizier->size();
-   	int			idx		= -1;
-   	double		min		= 9999999.0;
-   	
+	   int			n		= pVizier->size();
+	   int			idx		= -1;
+	   double		min		= 9999999.0;
+	   
 	log_tab(true);
 	
 	//logf( (char*)"Pour %d etoiles vizier", n );
 	//--------------------------
 	// Pour tt les etoiles de vizier
-   	for( int i=0; i<n; i++ )
-   	{
-   		//--------------------------
-   		// recupere l'etoile vizier
-   		vec2 vVizier;
-   		pVizier->get(i)->getTex(vVizier);
-   		//--------------------------
-   		// hors ecran ?  ( panelCamera  => idle() =>  updateVizizePos() )
-   		if (vVizier.x == -1.0 )		continue;
-   		//--------------------------
-   		// calcul de la distance a l'etoile Star
-   		//screen2tex( vVizier );
-   		vec2 v = vVizier - vStar;
-   		double l = v.length();
+	   for( int i=0; i<n; i++ )
+	   {
+		   //--------------------------
+		   // recupere l'etoile vizier
+		   vec2 vVizier;
+		   pVizier->get(i)->getTex(vVizier);
+		   //--------------------------
+		   // hors ecran ?  ( panelCamera  => idle() =>  updateVizizePos() )
+		   if (vVizier.x == -1.0 )		continue;
+		   //--------------------------
+		   // calcul de la distance a l'etoile Star
+		   //screen2tex( vVizier );
+		   vec2 v = vVizier - vStar;
+		   double l = v.length();
 
 		#ifdef RECHERCHE_VIZIER
-   		logf( (char*)"Etoile[%02d]  (%0.2f, %0.2f) = %0.2f/%0.2f", i, (float)vVizier.x, (float)vVizier.y, (float)l, (float)min );
-   		#endif
-   		//--------------------------
+		   logf( (char*)"Etoile[%02d]  (%0.2f, %0.2f) = %0.2f/%0.2f", i, (float)vVizier.x, (float)vVizier.y, (float)l, (float)min );
+		   #endif
+		   //--------------------------
 		// distance inferieur à min
 		if ( l < min )		{
 			min = l;
 			idx = i;
 		}   		
-   	}
+	   }
 	log_tab(false);
 
 	//--------------------------
 	// distance inferieur à 20
-   	if ( min > _MIN )		idx = -1;
-   	return idx;
+	   if ( min > _MIN )		idx = -1;
+	   return idx;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -111,7 +111,7 @@ double StarCompare::getDst(vec2& vStar, int idx )
 	vec2 v = vVizier - vStar;
 	double l = v.length();
 
-   	return l;
+	   return l;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -123,7 +123,7 @@ void StarCompare::replace(string & str)
 	for (int i = 0; i < str.size(); i++)
 	{
 		if (str[i] == '.') {
-		    str[i] = ',';
+			str[i] = ',';
 		}
 	}
 }
@@ -135,13 +135,13 @@ void StarCompare::replace(string & str)
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::compareStar( bool bSave )
 {
-   	logf( (char*)"StarCompare::compareStar(%s)", BOOL2STR(bSave) );
-   	log_tab(true);
+	   logf( (char*)"StarCompare::compareStar(%s)", BOOL2STR(bSave) );
+	   log_tab(true);
 
-    ofstream fichier;
-    
-    if ( bSave )
-    {
+	ofstream fichier;
+	
+	if ( bSave )
+	{
 		string sFilename = "/home/rene/.astropilot/gnuplot/etoiles-mag.csv";
 		fichier.open(sFilename);
 		if ( !fichier ) 
@@ -153,32 +153,32 @@ void StarCompare::compareStar( bool bSave )
 	}
 	
 	
-   	magMax = -100.0;
-   	magMin =  100.0;
+	   magMax = -100.0;
+	   magMin =  100.0;
 
-   	lumMax = -1000000.0;
-   	lumMin =  1000000.0;
-   	
-   	tStar.clear();
-   	tVizi.clear();
+	   lumMax = -1000000.0;
+	   lumMin =  1000000.0;
+	   
+	   tStar.clear();
+	   tVizi.clear();
 	cmpViziStar.clear();
 
-   	int n = pStars->size();
+	   int n = pStars->size();
 	//--------------------------
 	// Pour tt les etoiles star
-   	for( int i=0; i<n; i++ )
-   	{
-   		//--------------------------
-   		// recupere l'etoile star
-   		vec2 v;
-   		pStars->get(i)->getPos(v);
-   		if ( v == vec2(0.0,0.0) )		 continue;
-   		//--------------------------
-   		// comparaison avec vizier idx != -1 != echec
+	   for( int i=0; i<n; i++ )
+	   {
+		   //--------------------------
+		   // recupere l'etoile star
+		   vec2 v;
+		   pStars->get(i)->getPos(v);
+		   if ( v == vec2(0.0,0.0) )		 continue;
+		   //--------------------------
+		   // comparaison avec vizier idx != -1 != echec
 		#ifdef RECHERCHE_VIZIER
-   		logf( (char*)"Recherche Etoile[%02d]  (%04.2f, %04.2f)", i, v.x, v.y ); 
-   		#endif
-   		int idx = findVizier(v);
+		   logf( (char*)"Recherche Etoile[%02d]  (%04.2f, %04.2f)", i, v.x, v.y ); 
+		   #endif
+		   int idx = findVizier(v);
 
 		double pp = pStars->get(i)->getPonderation();
 		if ( pp <   100.0 )		  	continue;
@@ -188,11 +188,11 @@ void StarCompare::compareStar( bool bSave )
 		float l = 0.0;
 		if ( idx != -1 )	   			l = getDst(v, idx);
 
-   		if ( idx != -1 && l<5.0)
-   		{
+		   if ( idx != -1 && l<5.0)
+		   {
 		#ifdef RECHERCHE_VIZIER
-	   		logf( (char*)"Etoile[%02d]  (%04.2f, %04.2f) = %04.2f   \tidx = %02d/%02d   \t%.0f %.2f~%.2f  ", 
-	   				i, (float)v.x, (float)v.y, l, i, idx, (float)pStars->get(i)->getPonderation(), (float)pStars->get(i)->getMagnitude(), (float)pVizier->get(idx)->getMag() );
+			   logf( (char*)"Etoile[%02d]  (%04.2f, %04.2f) = %04.2f   \tidx = %02d/%02d   \t%.0f %.2f~%.2f  ", 
+					   i, (float)v.x, (float)v.y, l, i, idx, (float)pStars->get(i)->getPonderation(), (float)pStars->get(i)->getMagnitude(), (float)pVizier->get(idx)->getMag() );
 		#endif
 			//---------------------------------------------
 			// Calul le min et le max
@@ -210,10 +210,10 @@ void StarCompare::compareStar( bool bSave )
 			tStar.push_back( pStars->get(i) );
 			cmpViziStar.push_back( ivec2(idx, i) );
 			
-	   		if ( bSave  )
-	   		{
-		   		//--------------------------
-		   		// Ecriture dans le fichier
+			   if ( bSave  )
+			   {
+				   //--------------------------
+				   // Ecriture dans le fichier
 				string sout;
 				sout = to_string(  pStars->get(i)->getPonderation() );			//replace( sout );
 				fichier << sout <<";";
@@ -221,21 +221,21 @@ void StarCompare::compareStar( bool bSave )
 				fichier << sout <<";";
 				sout = to_string( pVizier->get(idx)->getMag() );				//replace( sout );
 				fichier << sout <<"\n";
-	   		}
-   		}
-   		/*
-   		//--------------------------
-   		// comparaison avec vizier idx = -1 = echec
-   		else
-   		{
-	   		if ( !bSave )
-	   		{	   			
-	   			logf( (char*)"Etoile[%02d]  (%04.2f, %04.2f) = %04.2f   \tidx = %02d", 
-	   				i, (float)v.x, (float)v.y, l, idx );
-	   		}
-   		}
-   		*/
-   	}
+			   }
+		   }
+		   /*
+		   //--------------------------
+		   // comparaison avec vizier idx = -1 = echec
+		   else
+		   {
+			   if ( !bSave )
+			   {	   			
+				   logf( (char*)"Etoile[%02d]  (%04.2f, %04.2f) = %04.2f   \tidx = %02d", 
+					   i, (float)v.x, (float)v.y, l, idx );
+			   }
+		   }
+		   */
+	   }
 
 	if ( bSave )		fichier.close();
 
@@ -247,7 +247,7 @@ void StarCompare::compareStar( bool bSave )
 	compute_moyenne();
 	compute_ecart_type();
 
-   	log_tab(false);
+	   log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -257,7 +257,7 @@ void StarCompare::compareStar( bool bSave )
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::compareStar()
 {
-   	log( (char*)"StarCompare::compareStar()");
+	   log( (char*)"StarCompare::compareStar()");
 	compareStar( false );
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -268,7 +268,7 @@ void StarCompare::compareStar()
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::saveCompareStar()
 {
-   	log( (char*)"StarCompare::saveCompareStar()");
+	   log( (char*)"StarCompare::saveCompareStar()");
 	compareStar( true );
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -277,7 +277,7 @@ void StarCompare::saveCompareStar()
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::reset_delta()
 {
-   	log( (char*)"StarCompare::reset_delta()");
+	   log( (char*)"StarCompare::reset_delta()");
 	int n = pStars->size();
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -287,11 +287,11 @@ void StarCompare::reset_delta()
 double StarCompare::compute_delta()
 {
 	if ( magMax == 0.0 )			return 0.0;
-   	log( (char*)"StarCompare::compute_delta()");
-   	int n = tVizi.size();
-   	double tot = 0.0;
-   	int err = 0;
-   	
+	   log( (char*)"StarCompare::compute_delta()");
+	   int n = tVizi.size();
+	   double tot = 0.0;
+	   int err = 0;
+	   
 	for( int i=0; i<n; i++ )
 	{
 		double mv = tVizi[i]->getMag();
@@ -366,7 +366,7 @@ int StarCompare::getTwinVizier(int ii)
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::compute_moyenne()
 {
-   	log( (char*)"StarCompare::compute_moyenne()");
+	   log( (char*)"StarCompare::compute_moyenne()");
 	dMoyen = 0.0;
 	 
 	for( int i=0; i<cmpViziStar.size(); i++ )
@@ -380,7 +380,7 @@ void StarCompare::compute_moyenne()
 
 	dMoyen /= (double)cmpViziStar.size();
 
-   	logf( (char*)"|  %0.2lf", dMoyen );
+	   logf( (char*)"|  %0.2lf", dMoyen );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -389,7 +389,7 @@ void StarCompare::compute_moyenne()
 //--------------------------------------------------------------------------------------------------------------------
 void StarCompare::compute_ecart_type()
 {
-   	log( (char*)"StarCompare::compute_ecart_type()");
+	   log( (char*)"StarCompare::compute_ecart_type()");
 	dEcart = 0.0;
 	 
 	for( int i=0; i<cmpViziStar.size(); i++ )
@@ -405,7 +405,7 @@ void StarCompare::compute_ecart_type()
 	dEcart /= (double)cmpViziStar.size();
 	dEcart = sqrt( dEcart );
 
-   	logf( (char*)"|  %0.2lf", dEcart );
+	   logf( (char*)"|  %0.2lf", dEcart );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

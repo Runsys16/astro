@@ -22,14 +22,14 @@
 void get_info_arduino()
 {
 	fTimerArduino = 9.0;
-    logf_thread ( (char*)"main.c::get_info_arduino() fTimer = %0.2f", fTimerArduino );
+	logf_thread ( (char*)"main.c::get_info_arduino() fTimer = %0.2f", fTimerArduino );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 double hms2rad(struct hms& HMS)
 {
-    return (HMS.h + HMS.m/60.0 + HMS.s/3600.0) / 12.0*M_PI;
+	return (HMS.h + HMS.m/60.0 + HMS.s/3600.0) / 12.0*M_PI;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -38,57 +38,57 @@ double dms2rad(struct dms& DMS)
 {
 	double signe = 1.0;
 	if ( DMS.d < 0.0 )		signe = -1.0;		
-    return signe*(abs(DMS.d) + DMS.m/60.0 + DMS.s/3600.0) / 180.0*M_PI;
+	return signe*(abs(DMS.d) + DMS.m/60.0 + DMS.s/3600.0) / 180.0*M_PI;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void rad2hms(double r, struct hms& HMS)
 {
-    double sign = 1.0;
-    double hDouze = 0.0;
-    if ( r<0.0 )
-    {
-        sign = -1.0;
-        //r *=-1.0;
-        hDouze = 24.0;
-    }
-    double h = hDouze + (r / M_PI * 12.0);
-    int H = h;
-    HMS.h = H;
-    
-    double m = (h-H) * 60.0;
-    //if ( h < 0.0 )  m *= -1.0;
-    int M = m;
-    HMS.m = M;
-    
-    double s = (m-M) * 60.0;
-    HMS.s = s;
-    
-    //HMS.h *= sign;
+	double sign = 1.0;
+	double hDouze = 0.0;
+	if ( r<0.0 )
+	{
+		sign = -1.0;
+		//r *=-1.0;
+		hDouze = 24.0;
+	}
+	double h = hDouze + (r / M_PI * 12.0);
+	int H = h;
+	HMS.h = H;
+	
+	double m = (h-H) * 60.0;
+	//if ( h < 0.0 )  m *= -1.0;
+	int M = m;
+	HMS.m = M;
+	
+	double s = (m-M) * 60.0;
+	HMS.s = s;
+	
+	//HMS.h *= sign;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void rad2dms(double v, struct dms& DMS)
 {
-    double sign = 1.0;
+	double sign = 1.0;
 
-    if ( v<0.0 )        sign = -1.0;
+	if ( v<0.0 )        sign = -1.0;
 
-    double d = abs(v) / M_PI * 180.0;
-    int D = d;
-    DMS.d = D;
-    
-    double m = (d-D) * 60.0;
-    //if ( d < 0.0 )  m *= -1.0;
-    int M = m;
-    DMS.m = M;
-    
-    double s = (m-M) * 60.0;
-    DMS.s = s;
+	double d = abs(v) / M_PI * 180.0;
+	int D = d;
+	DMS.d = D;
+	
+	double m = (d-D) * 60.0;
+	//if ( d < 0.0 )  m *= -1.0;
+	int M = m;
+	DMS.m = M;
+	
+	double s = (m-M) * 60.0;
+	DMS.s = s;
 
-    DMS.d *= sign;
+	DMS.d *= sign;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -97,56 +97,56 @@ char* deg2str_hms(double r, char* str, int len)
 {
 	struct hms 			HMS;
 	
-    if ( r<0.0 )	r = 360.0 + r;
-    
-    double h = (r / 360.0 * 24.0);
-    int H = h;
-    HMS.h = H;
-    
-    double m = (h-H) * 60.0;
-    int M = m;
-    HMS.m = M;
-    
-    double s = (m-M) * 60.0;
-    HMS.s = s;
-    
-    int is = floor(s);
-    int cs = floor( (s-(double)is)*100.0);
+	if ( r<0.0 )	r = 360.0 + r;
+	
+	double h = (r / 360.0 * 24.0);
+	int H = h;
+	HMS.h = H;
+	
+	double m = (h-H) * 60.0;
+	int M = m;
+	HMS.m = M;
+	
+	double s = (m-M) * 60.0;
+	HMS.s = s;
+	
+	int is = floor(s);
+	int cs = floor( (s-(double)is)*100.0);
 
 	snprintf( (char*)str, len, "%02.0lfh %02.0lfm %02d.%02ds", HMS.h, HMS.m, is, cs );
 
-    return str;
+	return str;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 char* deg2str_dms(double d, char* str, int len)
 {
- 	struct dms 			DMS;
- 	
-    double sign = 1.0;
+	 struct dms 			DMS;
+	 
+	double sign = 1.0;
 
-    if ( d<0.0 )
-    {
-        sign = -1.0;
-        d *=-1.0;
-    }
+	if ( d<0.0 )
+	{
+		sign = -1.0;
+		d *=-1.0;
+	}
 
-    int D = d;
-    DMS.d = D;
-    
-    double m = (d-D) * 60.0;
-    //if ( d < 0.0 )  m *= -1.0;
-    int M = m;
-    DMS.m = M;
-    
-    double s = (m-M) * 60.0;
-    DMS.s = s;
+	int D = d;
+	DMS.d = D;
+	
+	double m = (d-D) * 60.0;
+	//if ( d < 0.0 )  m *= -1.0;
+	int M = m;
+	DMS.m = M;
+	
+	double s = (m-M) * 60.0;
+	DMS.s = s;
 
-    DMS.d *= sign;
-    
-    int is = (int)floor(s);
-    int cs = (int)floor( (s-(double)is)*100.0);
+	DMS.d *= sign;
+	
+	int is = (int)floor(s);
+	int cs = (int)floor( (s-(double)is)*100.0);
 
 	snprintf( (char*)str, len, "%02.0lf° %02.0lf' %02d.%02d\"", DMS.d, DMS.m, is, cs );
 	return str;
@@ -171,8 +171,8 @@ void deg2hms(double v, struct hms& HMS)
 //--------------------------------------------------------------------------------------------------------------------
 void exit_handler()
 {
-    Serveur_mgr::getInstance().close_all();
-    LX200::getInstance().close_all();
+	Serveur_mgr::getInstance().close_all();
+	LX200::getInstance().close_all();
 
 	#ifndef TARGET_ARM
 		SYNSCAN::getInstance().close_all();
@@ -180,7 +180,7 @@ void exit_handler()
 		cout << "Nb Fenetre(s) ouverte(s) : " << wm.getChilds().size() << std::endl;
 	#endif
 
-    cout <<"exit_handler()"<< endl;
+	cout <<"exit_handler()"<< endl;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

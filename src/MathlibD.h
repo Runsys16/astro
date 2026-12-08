@@ -42,59 +42,67 @@
 
 //#include "Mathlib.h"
 
-#define EPSILON				0.000001f
+#define EPSILON				0.000001
 //#define M_PI				3.141592653589793238462643383279f		// PI
-#define M_PIDIV2			1.570796326794896619231321691639f		// PI / 2
-#define M_2PI				6.283185307179586476925286766559f		// 2 * PI
-#define M_PI2				9.869604401089358618834490999876f		// PI au carre
-#define M_PIDIV180			0.01745329251994329576923690768488f		// PI / 180
-#define M_180DIVPI			57.295779513082320876798154814105f		// 180 / PI
+#define M_PIDIV2			1.570796326794896619231321691639		// PI / 2
+#define M_2PI				6.283185307179586476925286766559		// 2 * PI
+#define M_PI2				9.869604401089358618834490999876		// PI au carre
+#define M_PIDIV180			0.01745329251994329576923690768488		// PI / 180
+#define M_180DIVPI			57.295779513082320876798154814105		// 180 / PI
 
-#define DegToRad(a)	(a)*=M_PIDIV180
-#define RadToDeg(a)	(a)*=M_180DIVPI
-#define degToRad(a)	(a)*=M_PIDIV180
-#define radToDeg(a)	(a)*=M_180DIVPI
 #define DEG2RAD(a)	((a)*M_PIDIV180)
 #define RAD2DEG(a)	((a)*M_180DIVPI)
 #define RADIANS(a)	((a)*M_PIDIV180)
 #define DEGRES(a)	((a)*M_180DIVPI)
 #define MAS2DEG(a)	((a)/(3600000.0))
 
+//---------------------------------------------------
 
 #define LUM(__r, __g, __b) (0.3333 * (double)__r + 0.5 * (double)__g  + 0.1667 * (double)__b)
 
+//---------------------------------------------------
 #define IVEC2_AFF(__v) __v.x, __v.y
 #define IVEC2_PRINTF "(%d, %d)"
 
+//---------------------------------------------------
 #define IVEC3_AFF(__v) __v.x, __v.y, __v.z
 #define IVEC3_PRINTF "(%d, %d, %d)"
 
+//---------------------------------------------------
 #define IVEC4_AFF(__v) __v.x, __v.y, __v.z, __v.w
 #define IVEC4_PRINTF "(%d, %d, %d, %d)"
 
+//---------------------------------------------------
 #define VEC2_AFF(__v) __v.x, __v.y
 #define VEC2_PRINTF "(%0.4lf, %0.4lf)"
 #define VEC2_PRINTFN(__n__) "(%0." #__n__ "lf, %0." #__n__ "lf)"
 
+//---------------------------------------------------
 #define VEC3_AFF(__v) __v.x, __v.y, __v.z
 #define VEC3_PRINTF "(%0.4lf, %0.4lf, %0.4lf)"
 #define VEC3_PRINTFN(__n__) "(%0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf)"
 
+//---------------------------------------------------
 #define VEC4_AFF(__v) __v.x, __v.y, __v.z, __v.w
 #define VEC4_PRINTF "(%0.4lf, %0.4lf, %0.4lf, %0.4lf)"
 #define VEC4_PRINTFN(__n__) "(%0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf)"
 
+//---------------------------------------------------
 #define MAT3_AFF(__m) __m.mat[0], __m.mat[1], __m.mat[2],  __m.mat[3], __m.mat[4], __m.mat[5],  __m.mat[6], __m.mat[7], __m.mat[8] 
 #define MAT3_PRINTF "(%0.4lf, %0.4lf, %0.4lf), (%0.4lf, %0.4lf, %0.4lf), (%0.4lf, %0.4lf, %0.4lf)"
 #define MAT3_PRINTFN(__n__) "(%0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf), (%0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf), (%0." #__n__ "lf, %0." #__n__ "lf, %0." #__n__ "lf) "
 
 
+//---------------------------------------------------
 const double INV_RAND_MAX = 1.0 / (RAND_MAX );
+
+//---------------------------------------------------
 inline double random(double max=1.0) { return max * rand() * INV_RAND_MAX; }
 inline double random(double min, double max) { return min + (max - min) * INV_RAND_MAX * rand(); }
 inline int random(int max=RAND_MAX) { return rand()%(max+1); }
 inline double clamp(double n, double min, double max)	{ return n>max?max:n<min?min:n; }
 
+//---------------------------------------------------
 class vec2;
 class vecf2;
 class vec3;
@@ -189,14 +197,14 @@ public:
 	this->y,this->x); }
 	double angle(const vec2 &v) { return (double)atan2(v.y-this->y,v.x-this->x); }
 
-    void to_str(char* s)
-    {
-    	sprintf( (char*)s,"(%lf, %lf)", x, y );
-    }
-    void to_str_exp(char* s)
-    {
-    	sprintf( (char*)s,"(%.8e, %.8e)", x, y );
-    }
+	void to_str(char* s)
+	{
+		sprintf( (char*)s,"(%lf, %lf)", x, y );
+	}
+	void to_str_exp(char* s)
+	{
+		sprintf( (char*)s,"(%.8e, %.8e)", x, y );
+	}
 
 	union {
 		struct {double x,y;};
@@ -288,10 +296,10 @@ public:
 	float angle(void) { return (float)atan2(this->y,this->x); }
 	float angle(const vecf2 &v) { return (float)atan2(v.y-this->y,v.x-this->x); }
 
-    void to_str(char* s)
-    {
-    	sprintf( (char*)s,"(%lf, %lf)", x, y );
-    }
+	void to_str(char* s)
+	{
+		sprintf( (char*)s,"(%lf, %lf)", x, y );
+	}
 
 	union {
 		struct {float x,y;};
@@ -627,9 +635,9 @@ public:
 		mat[1] = 0.0; mat[3] = 1.0;
 	}
 	void rotate(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		mat[0] = c; 	mat[2] = -s;
 		mat[1] = s;		mat[3] = c;	
 	}
@@ -641,7 +649,7 @@ public:
 		scale(v.x,v.y);
 	}
 
-    /*
+	/*
 	void orthonormalize(void) {
 		vec3 x(mat[0],mat[1],mat[2]);
 		vec3 y(mat[3],mat[4],mat[5]);
@@ -655,15 +663,15 @@ public:
 		mat[1] = x.y; mat[4] = y.y; mat[7] = z.y;
 		mat[2] = x.z; mat[5] = y.z; mat[8] = z.z;
 	}
-        */
-    void	to_str(char* s)
-    {
-    	sprintf( (char*)s, "(%lf, %lf, %lf, %lf)", mat[0], mat[1], mat[2], mat[3] );
-    }
-    void	to_str_exp(char* s)
-    {
-    	sprintf( (char*)s, "(%.8e, %.8e, %.8e, %.8e)", mat[0], mat[1], mat[2], mat[3] );
-    }
+		*/
+	void	to_str(char* s)
+	{
+		sprintf( (char*)s, "(%lf, %lf, %lf, %lf)", mat[0], mat[1], mat[2], mat[3] );
+	}
+	void	to_str_exp(char* s)
+	{
+		sprintf( (char*)s, "(%.8e, %.8e, %.8e, %.8e)", mat[0], mat[1], mat[2], mat[3] );
+	}
 	double mat[4];
 };
 
@@ -793,9 +801,8 @@ public:
 		rotate(v.x,v.y,v.z,angle);
 	}
 	void rotate(double x,double y,double z,double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		double l = sqrtf(x * x + y * y + z * z);
 		if(l < EPSILON) l = 1.0f;
 		else l = 1.0f / l;
@@ -814,25 +821,25 @@ public:
 		mat[2] = c1 * zx - ys;		mat[5] = c1 * yz + xs;		mat[8] = c1 * z * z + c;
 	}
 	void rotate_x(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		mat[0] = 1.0; mat[3] = 0.0; mat[6] = 0.0;
 		mat[1] = 0.0; mat[4] = c; mat[7] = -s;
 		mat[2] = 0.0; mat[5] = s; mat[8] = c;
 	}
 	void rotate_y(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		mat[0] = c; mat[3] = 0.0; mat[6] = s;
 		mat[1] = 0.0; mat[4] = 1.0; mat[7] = 0.0;
 		mat[2] = -s; mat[5] = 0.0; mat[8] = c;
 	}
 	void rotate_z(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		mat[0] = c; mat[3] = -s; mat[6] = 0.0;
 		mat[1] = s; mat[4] = c; mat[7] = 0.0;
 		mat[2] = 0.0; mat[5] = 0.0; mat[8] = 1.0;
@@ -1042,11 +1049,11 @@ public:
 // MATINVERSE BY FRANKOI
 void mat_inverse (double *in, double *out)
 {
-    double det, oneOverDet;
+	double det, oneOverDet;
 
   det = in[0] * ((in[5] * in[10]) - (in[6] * in[9]))
-    + in[1] * ((in[6] * in[8]) - (in[4] * in[10]))
-    + in[2] * ((in[4] * in[9]) - (in[5] * in[8]));
+	+ in[1] * ((in[6] * in[8]) - (in[4] * in[10]))
+	+ in[2] * ((in[4] * in[9]) - (in[5] * in[8]));
 
   oneOverDet = 1.0f / det;
 
@@ -1084,9 +1091,9 @@ void mat_inverse (double *in, double *out)
 		this->mat[3] = 0.0; this->mat[7] = 0.0; this->mat[11] = 0.0; this->mat[15] = 1.0;
 	}
 	void rotate(const vec3 &axis,double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		vec3 v = axis;
 		v.normalize();
 		double xx = v.x * v.x;
@@ -1107,27 +1114,27 @@ void mat_inverse (double *in, double *out)
 		rotate(vec3(x,y,z),angle);
 	}
 	void rotate_x(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		this->mat[0] = 1.0; this->mat[4] = 0.0; this->mat[8]  = 0.0; this->mat[12] = 0.0;
 		this->mat[1] = 0.0; this->mat[5] =  c;  this->mat[9]  = -s;  this->mat[13] = 0.0;
 		this->mat[2] = 0.0; this->mat[6] =  s;  this->mat[10] =  c;  this->mat[14] = 0.0;
 		this->mat[3] = 0.0; this->mat[7] = 0.0; this->mat[11] = 0.0; this->mat[15] = 1.0;
 	}
 	void rotate_y(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		this->mat[0] =  c;  this->mat[4] = 0.0; this->mat[8]  =  s;  this->mat[12] = 0.0;
 		this->mat[1] = 0.0; this->mat[5] = 1.0; this->mat[9]  = 0.0; this->mat[13] = 0.0;
 		this->mat[2] = -s;  this->mat[6] = 0.0; this->mat[10] =  c;  this->mat[14] = 0.0;
 		this->mat[3] = 0.0; this->mat[7] = 0.0; this->mat[11] = 0.0; this->mat[15] = 1.0;
 	}
 	void rotate_z(double angle) {
-		DegToRad(angle);
-		double c = (double)cos(angle);
-		double s = (double)sin(angle);
+		//DegToRad(angle);
+		double c = (double)cos( DEG2RAD(angle) );
+		double s = (double)sin( DEG2RAD(angle) );
 		this->mat[0] =  c;  this->mat[4] = -s;  this->mat[8]  = 0.0; this->mat[12] = 0.0;
 		this->mat[1] =  s;  this->mat[5] =  c;  this->mat[9]  = 0.0; this->mat[13] = 0.0;
 		this->mat[2] = 0.0; this->mat[6] = 0.0; this->mat[10] = 1.0; this->mat[14] = 0.0;
@@ -1271,8 +1278,8 @@ public:
 		double l = dir.length();
 		if(l != 0.0) {
 			l = 1.0f / l;
-			DegToRad(angle);
-			l *= (double)sin(angle * 0.5f);
+			//DegToRad(angle);
+			l *= (double)sin( DEG2RAD(angle) * 0.5f);
 			this->x = dir[0] * l;
 			this->y = dir[1] * l;
 			this->z = dir[2] * l;

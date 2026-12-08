@@ -30,13 +30,13 @@ class FindStar : public Notification, PanelButtonCallback
 //----------------------------------------------------------------------
 private:
 //---------------------------------------
-    GLubyte*			ptr;
-    rb_t*				pRB;
+	GLubyte*			ptr;
+	rb_t*				pRB;
 //---------------------------------------
-    Convert*			pConvert;
+	Convert*			pConvert;
 //---------------------------------------
-    PanelSimple*		pView;
-    PanelDebug*			pInfo;
+	PanelSimple*		pView;
+	PanelDebug*			pInfo;
 //---------------------------------------
 	PanelGraph*			pGraphDistri;
 	int					iGraphDistriLigne;

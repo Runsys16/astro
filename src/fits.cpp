@@ -9,47 +9,47 @@
 //--------------------------------------------------------------------------------------------------------------------
 Fits::Fits(string filename, PanelCapture* p)
 {
-    logf((char*)"Constructeur Fits::Fits() -------------" );
-    log_tab(true);
-    
-    readBgr.ptr = NULL;
-    _filename = filename;
-    pPanelCapture = p;
-    
-    bValid = false;
-    bFlip = true;
-    
-    bDebugPC = false;
-    bDebugCD = false;
-    nbPC = 0;
-    nbCD = 0;
+	logf((char*)"Constructeur Fits::Fits() -------------" );
+	log_tab(true);
+	
+	readBgr.ptr = NULL;
+	_filename = filename;
+	pPanelCapture = p;
+	
+	bValid = false;
+	bFlip = true;
+	
+	bDebugPC = false;
+	bDebugCD = false;
+	nbPC = 0;
+	nbCD = 0;
 
-    dCDELT1 =  1.0;
-    dCDELT2 =  1.0;
+	dCDELT1 =  1.0;
+	dCDELT2 =  1.0;
 
-    dCRPIX1 = -1.0;
-    dCRPIX2 = -1.0;
+	dCRPIX1 = -1.0;
+	dCRPIX2 = -1.0;
 
-    dCRVAL1 =  0.0;
-    dCRVAL2 =  0.0;
+	dCRVAL1 =  0.0;
+	dCRVAL2 =  0.0;
 
-    dCBLACK = -1.0;
-    dCWHITE = -1.0;
-    
-    dMIPS_HI = -9999999.0;
-    dMIPS_LO = -9999999.0;
+	dCBLACK = -1.0;
+	dCWHITE = -1.0;
+	
+	dMIPS_HI = -9999999.0;
+	dMIPS_LO = -9999999.0;
 
-    dDATAMAX = -1.0;
-    dDATAMIN = -1.0;
+	dDATAMAX = -1.0;
+	dDATAMIN = -1.0;
 
-    dCD1_1  = -1.0;
-    dCD1_2  = -1.0;
-    dCD2_1  = -1.0;
-    dCD2_2  = -1.0;
+	dCD1_1  = -1.0;
+	dCD1_2  = -1.0;
+	dCD2_1  = -1.0;
+	dCD2_2  = -1.0;
 
-    dBZERO  = -9999999.0;
-    dBSCALE = -9999999.0;
-    iOFFSET = -1;
+	dBZERO  = -9999999.0;
+	dBSCALE = -9999999.0;
+	iOFFSET = -1;
 
 	bCD = bPC = false;
 
@@ -59,8 +59,8 @@ Fits::Fits(string filename, PanelCapture* p)
 	mMat.identity();
 	mMatInv.identity();
 
-    dMin0 = dMin1 = dMin2 = dMin3 = 999999999999.9;
-    dMax0 = dMax1 = dMax2 = dMax3 = -999999999999.9;
+	dMin0 = dMin1 = dMin2 = dMin3 = 999999999999.9;
+	dMax0 = dMax1 = dMax2 = dMax3 = -999999999999.9;
 
 	pPanelCorrectionFits = NULL;
 	pPanelFits = NULL;
@@ -68,8 +68,8 @@ Fits::Fits(string filename, PanelCapture* p)
 	create_panel_fits();
 	//create_correction_fits();
 	//------------------------------------------------------------------------
-    log_tab(false);
-    logf((char*)"Constructeur Fits::Fits() -------END------" );
+	log_tab(false);
+	logf((char*)"Constructeur Fits::Fits() -------END------" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -77,27 +77,27 @@ Fits::Fits(string filename, PanelCapture* p)
 void Fits::create_correction_fits()
 {
 	//------------------------------------------------------------------------
-    VarManager& 		var	= VarManager::getInstance();
+	VarManager& 		var	= VarManager::getInstance();
 	WindowsManager&     wm  = WindowsManager::getInstance();
 
-    pPanelCorrectionFits = new PanelCorrectionFits();
-    pPanelCorrectionFits->setPos( 150, 150 );
-    
-    //pPanelCorrectionFits->getCDELT1()->set_val( dCDELT1 );
-    //pPanelCorrectionFits->getCDELT2()->set_val( dCDELT2 );
-    //pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&dCDELT1 );
-    //pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&dCDELT2 );
+	pPanelCorrectionFits = new PanelCorrectionFits();
+	pPanelCorrectionFits->setPos( 150, 150 );
+	
+	//pPanelCorrectionFits->getCDELT1()->set_val( dCDELT1 );
+	//pPanelCorrectionFits->getCDELT2()->set_val( dCDELT2 );
+	//pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&dCDELT1 );
+	//pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&dCDELT2 );
 
 
 	pPanelCorrectionFits->getCDELT1()->set_val( vCRPIX.x );
-    pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&(vCRPIX.x) );
-    
-    pPanelCorrectionFits->getCDELT2()->set_val( vCRPIX.y );
-    pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCRPIX.y) );
-    
+	pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&(vCRPIX.x) );
+	
+	pPanelCorrectionFits->getCDELT2()->set_val( vCRPIX.y );
+	pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCRPIX.y) );
+	
 	pPanelCorrectionFits->setVisible( var.getb("bAffFitsCorrection") );
 
-    wm.add( pPanelCorrectionFits );
+	wm.add( pPanelCorrectionFits );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -106,22 +106,22 @@ void Fits::create_panel_fits()
 {
 	WindowsManager&     wm  = WindowsManager::getInstance();
 
-    pPanelFits = new PanelFits();
-    pPanelFits->setPosAndSize( 10, 10, 650, 150 );
-    pPanelFits->setVisible( false );
+	pPanelFits = new PanelFits();
+	pPanelFits->setPosAndSize( 10, 10, 650, 150 );
+	pPanelFits->setVisible( false );
 
-    //wm.add( pPanelFits );
+	//wm.add( pPanelFits );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 Fits::~Fits()
 {
-    logf((char*)"Destructeur Fits::~Fits()" );
+	logf((char*)"Destructeur Fits::~Fits()" );
 
 	WindowsManager&     wm  = WindowsManager::getInstance();
-    //if ( readBgr.ptr != NULL )          free( readBgr.ptr );
-    //readBgr.ptr = NULL;
+	//if ( readBgr.ptr != NULL )          free( readBgr.ptr );
+	//readBgr.ptr = NULL;
 	if ( pPanelFits )
 	{
 		wm.sup(pPanelFits);
@@ -149,10 +149,10 @@ void Fits::chargeFits()
 			return;
 		}
 	}
-    
-    chargeTexture(n);
-    
-    sauveMatrice();
+	
+	chargeTexture(n);
+	
+	sauveMatrice();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -167,100 +167,100 @@ void Fits::chargeFits()
 //--------------------------------------------------------------------------------------------------------------------
 bool Fits::chargeHDU(int n)
 {
-    //_filename = filename;
+	//_filename = filename;
 
-    logf( (char*)"Fits::chargeHDU(%d)", n );
-    bool bRet = false;
+	logf( (char*)"Fits::chargeHDU(%d)", n );
+	bool bRet = false;
 
-    std::ifstream fichier;
-    fichier.open(_filename, std::ios_base::app);
+	std::ifstream fichier;
+	fichier.open(_filename, std::ios_base::app);
 
-    if ( !fichier ) 
-    {
-        logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)_filename.c_str() );
-        return true;
-    }
+	if ( !fichier ) 
+	{
+		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)_filename.c_str() );
+		return true;
+	}
 
-    fichier.seekg( 0, fichier.end );
-    int lenght = fichier.tellg();
-    fichier.seekg( (long)n*LENGTH_HDU, fichier.beg );
+	fichier.seekg( 0, fichier.end );
+	int lenght = fichier.tellg();
+	fichier.seekg( (long)n*LENGTH_HDU, fichier.beg );
 
-    char buffer[LENGTH_HDU];
-    fichier.read(buffer, LENGTH_HDU);
-    
-    for( int i=0; i<(LENGTH_HDU/80); i++ )
-    {
-        string k = "";	// key
-        string v = "";  // value
-        
+	char buffer[LENGTH_HDU];
+	fichier.read(buffer, LENGTH_HDU);
+	
+	for( int i=0; i<(LENGTH_HDU/80); i++ )
+	{
+		string k = "";	// key
+		string v = "";  // value
+		
 		//  Recuperation de la valeur keyword        
-        for( int j=0; j<8; j++ )
-        {
-            k = k + buffer[i*80+j];
-        }
-        
+		for( int j=0; j<8; j++ )
+		{
+			k = k + buffer[i*80+j];
+		}
+		
 		//  Recuperation de la valeur        
-        for( int j=9; j<80; j++ )
-        {
-            v = v + buffer[i*80+j];
-        }
+		for( int j=9; j<80; j++ )
+		{
+			v = v + buffer[i*80+j];
+		}
 
-        //logf( (char*)"Fits::chargeHDU()         '%s' : '%s'", (char*)k.c_str() ,(char*)v.c_str() );
-        
-             if ( k.find("BITPIX") == 0 )				readBITPIX(v);
-        else if ( k.find("NAXIS") == 0 )				readNAXIS( k, v );
-        else if ( k.find("CDELT" ) == 0 )				readCDELT( k, v );
-        else if ( k.find("CR") == 0 )					readCR( k, v );
-        else if ( k.find("CD") == 0 )					readCD( k, v );
-        else if ( k.find("PC") == 0 )					readPC( k, v );
-        
-        else if ( k.find("BZERO   ") == 0 )             dBZERO		= getDouble( v );
-        else if ( k.find("BSCALE  ") == 0 )             dBSCALE 	= getDouble( v );
-        else if ( k.find("OFFSET  ") == 0 )             iOFFSET		= getInt( v );
-        else if ( k.find("CWHITE  ") == 0 )				dCWHITE		= getDouble( v );
-        else if ( k.find("CBLACK  ") == 0 )				dCBLACK		= getDouble( v );
-        else if ( k.find("MIPS-HI ") == 0 )				dMIPS_HI	= getDouble( v );
-        else if ( k.find("MIPS-LO ") == 0 )				dMIPS_LO	= getDouble( v );
-        else if ( k.find("DATAMAX ") == 0 )				dDATAMAX	= getDouble( v );
-        else if ( k.find("DATAMIN ") == 0 )				dDATAMIN	= getDouble( v );
-        else if ( k.find("HISTORY ") == 0 )				
-        {
-        	k = "";
-	        for( int j=0; j<80; j++ )            k = k + buffer[i*80+j];
-	        v = "";
-        	//readHistory( k );
-        }
-        else if ( v.find("ASILive") != -1 )
-    	{ 
-    		log( (char*)"Image ASI" ); 
-    		bFlip = false; 
-    	}
-        else if ( v.find("oacapture") != -1 )
-    	{ 
-    		log( (char*)"Image oacapture" ); 
-    		bFlip = false; 
-    	}
-        
-        // Sauvegarde de la ligne
-        row r;
-        
-        r.key = k;
-        r.value = v;
-        datas.push_back( r );
-        
-        // Affichage de l'entete
-        // panelFits
-        pPanelFits->add_key_value( k, v);
-        
-        if ( bDebugPC ) 			debug_PC();
-        if ( bDebugCD ) 			debug_CD();
-        
-        // Fin d'entete HDU
-        if ( k.find("END") == 0 )       { bRet = true; break; }
-    }
+		//logf( (char*)"Fits::chargeHDU()         '%s' : '%s'", (char*)k.c_str() ,(char*)v.c_str() );
+		
+			 if ( k.find("BITPIX") == 0 )				readBITPIX(v);
+		else if ( k.find("NAXIS") == 0 )				readNAXIS( k, v );
+		else if ( k.find("CDELT" ) == 0 )				readCDELT( k, v );
+		else if ( k.find("CR") == 0 )					readCR( k, v );
+		else if ( k.find("CD") == 0 )					readCD( k, v );
+		else if ( k.find("PC") == 0 )					readPC( k, v );
+		
+		else if ( k.find("BZERO   ") == 0 )             dBZERO		= getDouble( v );
+		else if ( k.find("BSCALE  ") == 0 )             dBSCALE 	= getDouble( v );
+		else if ( k.find("OFFSET  ") == 0 )             iOFFSET		= getInt( v );
+		else if ( k.find("CWHITE  ") == 0 )				dCWHITE		= getDouble( v );
+		else if ( k.find("CBLACK  ") == 0 )				dCBLACK		= getDouble( v );
+		else if ( k.find("MIPS-HI ") == 0 )				dMIPS_HI	= getDouble( v );
+		else if ( k.find("MIPS-LO ") == 0 )				dMIPS_LO	= getDouble( v );
+		else if ( k.find("DATAMAX ") == 0 )				dDATAMAX	= getDouble( v );
+		else if ( k.find("DATAMIN ") == 0 )				dDATAMIN	= getDouble( v );
+		else if ( k.find("HISTORY ") == 0 )				
+		{
+			k = "";
+			for( int j=0; j<80; j++ )            k = k + buffer[i*80+j];
+			v = "";
+			//readHistory( k );
+		}
+		else if ( v.find("ASILive") != -1 )
+		{ 
+			log( (char*)"Image ASI" ); 
+			bFlip = false; 
+		}
+		else if ( v.find("oacapture") != -1 )
+		{ 
+			log( (char*)"Image oacapture" ); 
+			bFlip = false; 
+		}
+		
+		// Sauvegarde de la ligne
+		row r;
+		
+		r.key = k;
+		r.value = v;
+		datas.push_back( r );
+		
+		// Affichage de l'entete
+		// panelFits
+		pPanelFits->add_key_value( k, v);
+		
+		if ( bDebugPC ) 			debug_PC();
+		if ( bDebugCD ) 			debug_CD();
+		
+		// Fin d'entete HDU
+		if ( k.find("END") == 0 )       { bRet = true; break; }
+	}
 
-    fichier.close();
-    
+	fichier.close();
+	
 	if ( nBITPIX == -32 )			nBITPIX = 32;
 	
 	//--------------------------------------------------------------------
@@ -279,11 +279,11 @@ bool Fits::chargeHDU(int n)
 	vCDELT =  vec2( dCDELT1, dCDELT2 );
 
 	/*
-    pPanelCorrectionFits->getCDELT1()->set_val( vCDELT.x );
-    pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&(vCDELT.x) );
-    
-    pPanelCorrectionFits->getCDELT2()->set_val( vCDELT.y );
-    pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCDELT.y) );
+	pPanelCorrectionFits->getCDELT1()->set_val( vCDELT.x );
+	pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&(vCDELT.x) );
+	
+	pPanelCorrectionFits->getCDELT2()->set_val( vCDELT.y );
+	pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCDELT.y) );
 	*/
 	return bRet;
 }
@@ -292,23 +292,23 @@ bool Fits::chargeHDU(int n)
 //--------------------------------------------------------------------------------------------------------------------
 bool Fits::intersection( vec2&r, vec2& a, vec2& b, vec2& c, vec2& d )
 {
-    vec2 I = vec2(b.x - a.x, b.y - a.y);
-    vec2 J = vec2(d.x - c.x, d.y - c.y);
-    
-    float m = 0, k = 0, diviseur = I.x * J.y - I.y * J.x;
+	vec2 I = vec2(b.x - a.x, b.y - a.y);
+	vec2 J = vec2(d.x - c.x, d.y - c.y);
+	
+	float m = 0, k = 0, diviseur = I.x * J.y - I.y * J.x;
  
-    if(diviseur != 0)
-    {
-        m = (I.x * a.y - I.x * c.y - I.y * a.x + I.y * c.x ) / diviseur;
-        k = (J.x * a.y - J.x * c.y - J.y * a.x + J.y * c.x ) / diviseur;
-    }
-   	
-   	//vec2 rr = c + m * J;
-   	vec2 rr = a + k * I;
-   	r.x = rr.x;
-   	r.y = rr.y;
-   	
-   	if ( m>=a.x && m<=b.x) 			return true;
+	if(diviseur != 0)
+	{
+		m = (I.x * a.y - I.x * c.y - I.y * a.x + I.y * c.x ) / diviseur;
+		k = (J.x * a.y - J.x * c.y - J.y * a.x + J.y * c.x ) / diviseur;
+	}
+	   
+	   //vec2 rr = c + m * J;
+	   vec2 rr = a + k * I;
+	   r.x = rr.x;
+	   r.y = rr.y;
+	   
+	   if ( m>=a.x && m<=b.x) 			return true;
 	return false;
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -389,11 +389,11 @@ void Fits::normalizeEchelleMatrice()
 void Fits::sauveMatrice()
 {
 	/*
-    pPanelCorrectionFits->getCDELT1()->set_val( vCRPIX.x );
-    pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&(vCRPIX.x) );
-    
-    pPanelCorrectionFits->getCDELT2()->set_val( vCRPIX.y );
-    pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCRPIX.y) );
+	pPanelCorrectionFits->getCDELT1()->set_val( vCRPIX.x );
+	pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&(vCRPIX.x) );
+	
+	pPanelCorrectionFits->getCDELT2()->set_val( vCRPIX.y );
+	pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&(vCRPIX.y) );
 	*/
 	
 	//------------------------------------------------------------------------
@@ -420,29 +420,29 @@ void Fits::sauveMatrice()
 	mMatInv			= mMat.inverse();
 	//------------------------------------------------------------------------
 	char STR[255];
-    row r;
+	row r;
 
-    r.key = "mEchl";    mEchl.to_str(STR);		r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "mEchl";    mEchl.to_str(STR);		r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 	
-    r.key = "mPC";    	mPC.to_str(STR);			r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "mPC";    	mPC.to_str(STR);			r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 
-    r.key = "mCD";		mCD.to_str(STR);			r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "mCD";		mCD.to_str(STR);			r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 
-    r.key = "mMat";		mMat.to_str_exp(STR);			r.value = string( STR );
-    //r.key = "mMat";		mMat.to_str(STR);			r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "mMat";		mMat.to_str_exp(STR);			r.value = string( STR );
+	//r.key = "mMat";		mMat.to_str(STR);			r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 
-    r.key = "mMatInv";	mMatInv.to_str(STR);		r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "mMatInv";	mMatInv.to_str(STR);		r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 
-    r.key = "vCRPIX";	vCRPIX.to_str(STR);		r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "vCRPIX";	vCRPIX.to_str(STR);		r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 
-    r.key = "vCRVAL";	vCRVAL.to_str(STR);		r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
+	r.key = "vCRVAL";	vCRVAL.to_str(STR);		r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
 	//------------------------------------------------------------------------
 	vec2	hg = vec2(0.0, 0.0);
 	vec2	bd = vec2(nNAXISn[0], nNAXISn[1]);
@@ -452,24 +452,24 @@ void Fits::sauveMatrice()
 	double	d;
 
 	tex_2_J2000(v);//v = (mMat * (hg-vCRPIX)) + vCRVAL;
-    r.key = "Coord Ha-Ga";	v.to_str(STR);			r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
-    
+	r.key = "Coord Ha-Ga";	v.to_str(STR);			r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
+	
 	tex_2_J2000(w);//w = (mMat * (bd-vCRPIX)) + vCRVAL;  // + vec2(nNAXISn[0]/2.0, nNAXISn[1]/2.0);
-    r.key = "Coord Ba-Dr";	w.to_str(STR);			r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
-    
-    d = (v-w).length();
-    snprintf( STR, sizeof(STR), "R" ); 						r.key	= string( STR );
-    snprintf( STR, sizeof(STR), "rayon image = %lf", d );	r.value = string( STR );
-    pPanelFits->add_key_value( r.key, r.value );
-    
-    if ( bCD )
-    {
-    	//vCRPIX -= vec2(nNAXISn[0]/2, nNAXISn[1]/2);// / 2.0;
-    	//vCRPIX.y = nNAXISn[1] - vCRPIX.y;
-    }
-    
+	r.key = "Coord Ba-Dr";	w.to_str(STR);			r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
+	
+	d = (v-w).length();
+	snprintf( STR, sizeof(STR), "R" ); 						r.key	= string( STR );
+	snprintf( STR, sizeof(STR), "rayon image = %lf", d );	r.value = string( STR );
+	pPanelFits->add_key_value( r.key, r.value );
+	
+	if ( bCD )
+	{
+		//vCRPIX -= vec2(nNAXISn[0]/2, nNAXISn[1]/2);// / 2.0;
+		//vCRPIX.y = nNAXISn[1] - vCRPIX.y;
+	}
+	
 }
 //--------------------------------------------------------------------------------------------------------------------
 // Pour une image en 8eb par couleur
@@ -612,96 +612,96 @@ void Fits::read_RGB_32( float &C, uint32_t* pBuffer )
 void Fits::chargeTexture(int nHDU)
 {
 	//---------------------------------------------------
-    //nombre d'element d'un plan
-    // size_fit = size_gl = nNAXIS0 * nNAXIS1
+	//nombre d'element d'un plan
+	// size_fit = size_gl = nNAXIS0 * nNAXIS1
 	//---------------------------------------------------
-    // Nombre total d'elements 
+	// Nombre total d'elements 
 	// l_fit = l_gl = nNAXIS1 * nNAXIS2 * .... * nNAXISm 
 	//---------------------------------------------------
-    size_fit = size_gl = nNAXISn[0] * nNAXISn[1];
-    
+	size_fit = size_gl = nNAXISn[0] * nNAXISn[1];
+	
 	unsigned long l_fit = 1.0;		for (int i=0; i<nNAXIS; i++)	l_fit *= nNAXISn[i];
 	unsigned long l_gl  = 1.0;		for (int i=0; i<nNAXIS; i++)	l_gl  *= nNAXISn[i];
-    
-    logf( (char*)"Fits::chargeTexture()" ); 
-    log_tab(true);
-    logf( (char*)"Longueur des buffer : fits %ld, opengl  %ld", (long)l_fit*nBITPIX/8, (long)l_gl ); 
-    logf( (char*)"size_fits %ld, size_gl  %ld", (long)size_fit, (long)size_gl ); 
+	
+	logf( (char*)"Fits::chargeTexture()" ); 
+	log_tab(true);
+	logf( (char*)"Longueur des buffer : fits %ld, opengl  %ld", (long)l_fit*nBITPIX/8, (long)l_gl ); 
+	logf( (char*)"size_fits %ld, size_gl  %ld", (long)size_fit, (long)size_gl ); 
 	//---------------------------------------------------
 	// Mise en place la structure readBackground
 	// texture openGL
-    if ( l_fit>0 && l_gl>0 )      
-    {
-        bValid = true;
-        readBgr.w = nNAXISn[0];
-        readBgr.h = nNAXISn[1];
-        //readBgr.d = nNAXIS;
-        readBgr.d = 3;
-    }
+	if ( l_fit>0 && l_gl>0 )      
+	{
+		bValid = true;
+		readBgr.w = nNAXISn[0];
+		readBgr.h = nNAXISn[1];
+		//readBgr.d = nNAXIS;
+		readBgr.d = 3;
+	}
 	//---------------------------------------------------
 	// Allocation des buffer
-    GLubyte* 		pBuffer_gl     	= (GLubyte*)malloc( 3*size_gl );
-    uint8_t* 		pBuffer_8   	= NULL;
-    uint16_t* 		pBuffer_16  	= NULL;
-    uint32_t* 		pBuffer_32  	= NULL;
-    float* 			pBuffer_fit 	= NULL;
+	GLubyte* 		pBuffer_gl     	= (GLubyte*)malloc( 3*size_gl );
+	uint8_t* 		pBuffer_8   	= NULL;
+	uint16_t* 		pBuffer_16  	= NULL;
+	uint32_t* 		pBuffer_32  	= NULL;
+	float* 			pBuffer_fit 	= NULL;
 
 	if 		( nBITPIX == 32 )		pBuffer_32  = (uint32_t*)malloc( l_fit * sizeof(uint32_t) );
 	else if	( nBITPIX == 16 )		pBuffer_16  = (uint16_t*)malloc( l_fit * sizeof(uint16_t) );
 	else if	( nBITPIX == 8  )		pBuffer_8   = (uint8_t*) malloc( l_fit * sizeof(uint8_t)  );
-    else {
-        logf( (char*)"[ERROR] Nompbre de bits par pixel non pris en charge ..." );
-        log_tab(false);
-        return;
-    }
-    
+	else {
+		logf( (char*)"[ERROR] Nompbre de bits par pixel non pris en charge ..." );
+		log_tab(false);
+		return;
+	}
+	
 	pBuffer_fit  = (float*)malloc( l_fit * sizeof(float) );
 	//---------------------------------------------------
 	// traitement des erreurs d'allocation
-    if ( pBuffer_gl == NULL )	{
-        logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_gl" );
-        log_tab(false);
-        return;
-    }
-    if ( pBuffer_fit == NULL )	{
-        logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_fit" );
-        log_tab(false);
-        return;
-    }
-    if (   nBITPIX == 8 && pBuffer_8 == NULL ) 		{
-        logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_8" );
-        log_tab(false);
-        return;
-    }
-    if (   nBITPIX == 16 && pBuffer_16 == NULL ) 		{
-        logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_16" );
-        log_tab(false);
-        return;
-    }
+	if ( pBuffer_gl == NULL )	{
+		logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_gl" );
+		log_tab(false);
+		return;
+	}
+	if ( pBuffer_fit == NULL )	{
+		logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_fit" );
+		log_tab(false);
+		return;
+	}
+	if (   nBITPIX == 8 && pBuffer_8 == NULL ) 		{
+		logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_8" );
+		log_tab(false);
+		return;
+	}
+	if (   nBITPIX == 16 && pBuffer_16 == NULL ) 		{
+		logf( (char*)"[ERROR] Impossible d\'alloue la memoire pBuffer_16" );
+		log_tab(false);
+		return;
+	}
 	//---------------------------------------------------
 	// Ouvrir le fichier
-    std::ifstream fichier;
-    fichier.open(_filename, std::ios_base::app);
+	std::ifstream fichier;
+	fichier.open(_filename, std::ios_base::app);
 	//---------------------------------------------------
 	// Erreur ?
-    if ( !fichier ) 		{
-        logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)_filename.c_str() );
-        log_tab(false);
-        return;
-    }
+	if ( !fichier ) 		{
+		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)_filename.c_str() );
+		log_tab(false);
+		return;
+	}
 	//---------------------------------------------------
-    // se placer apres l'entete HDU
-    fichier.seekg( LENGTH_HDU*nHDU, fichier.beg );
+	// se placer apres l'entete HDU
+	fichier.seekg( LENGTH_HDU*nHDU, fichier.beg );
 	//---------------------------------------------------
-    // lecture des plans memoires
+	// lecture des plans memoires
 	if 		( nBITPIX == 32 )		fichier.read( (char*)pBuffer_32, l_fit * sizeof(uint32_t) );
 	else if	( nBITPIX == 16 )		fichier.read( (char*)pBuffer_16, l_fit * sizeof(uint16_t) );
 	else if	( nBITPIX == 8  )		fichier.read( (char*)pBuffer_8,  l_fit * sizeof(uint8_t) );
-    fichier.close();    
+	fichier.close();    
 	//---------------------------------------------------
-    // Buffer sous la forme  NAXIS = 3   (3 plans)
-    //   NAXIS0     NAXIS1     NAXIS2        Buffer GL
-    // RRRRRRRRRR GGGGGGGGGG BBBBBBBBBB => RGBRGBRGB
+	// Buffer sous la forme  NAXIS = 3   (3 plans)
+	//   NAXIS0     NAXIS1     NAXIS2        Buffer GL
+	// RRRRRRRRRR GGGGGGGGGG BBBBBBBBBB => RGBRGBRGB
 
 	//---------------------------------------------------
 	// Pour tout les plans
@@ -709,74 +709,74 @@ void Fits::chargeTexture(int nHDU)
 	//
 	// remplissage du pointeur pBuffer_gl alias le pointeur readBackground
 	long			i_fit, i_gl;
-    long 			idx;
-    float			RR, GG, BB;
+	long 			idx;
+	float			RR, GG, BB;
 	
-    i_fit		= 0;
-    i_gl		= 0;
-    idx			= 0;
+	i_fit		= 0;
+	i_gl		= 0;
+	idx			= 0;
 	//---------------------------------------------------
 	// LECTURE DU FICHIER FIT  
 	//   Conversion  entier->float (0.0<Pix<1.0)
 	//	 Sauvegarde dans pBuffer_fit
 	//   Memoire panel capture readBgr.ptr = pBuffer_gl;
 	//---------------------------------------------------
-    for( long i_gl=0; i_gl<nNAXISn[0]*nNAXISn[1]; i_gl++ )    {
+	for( long i_gl=0; i_gl<nNAXISn[0]*nNAXISn[1]; i_gl++ )    {
 
-        if ( nBITPIX == 32 )			
-        {
-            if ( nNAXIS == 1 )	{
-            	read_RGB_32( RR, pBuffer_32 + 0*size_fit + i_fit );
-			    GG = BB = RR;
-            }
-            else
-            if ( nNAXIS == 3 )	{
-            	read_RGB_32( RR, pBuffer_32 + 0*size_fit + i_fit );
-            	read_RGB_32( GG, pBuffer_32 + 1*size_fit + i_fit );
-            	read_RGB_32( BB, pBuffer_32 + 2*size_fit + i_fit );
-            }
+		if ( nBITPIX == 32 )			
+		{
+			if ( nNAXIS == 1 )	{
+				read_RGB_32( RR, pBuffer_32 + 0*size_fit + i_fit );
+				GG = BB = RR;
+			}
+			else
+			if ( nNAXIS == 3 )	{
+				read_RGB_32( RR, pBuffer_32 + 0*size_fit + i_fit );
+				read_RGB_32( GG, pBuffer_32 + 1*size_fit + i_fit );
+				read_RGB_32( BB, pBuffer_32 + 2*size_fit + i_fit );
+			}
 		}
-        else if ( nBITPIX == 16 )			
-        {
-            if ( nNAXIS == 1 )	{
-            	read_RGB_16( RR, pBuffer_16 + 0*size_fit + i_fit );
-			    GG = BB = RR;
-            }
-            else
-            if ( nNAXIS == 3 )	{
-            	read_RGB_16( RR, pBuffer_16 + 0*size_fit + i_fit );
-            	read_RGB_16( GG, pBuffer_16 + 1*size_fit + i_fit );
-            	read_RGB_16( BB, pBuffer_16 + 2*size_fit + i_fit );
-            	
-            	/*
-            	if ( RR < 0 )		RR = 1.0;
-            	if ( GG < 0 )		GG = 1.0;
-            	if ( BB < 0 )		BB = 1.0;
-            	*/
-            }
+		else if ( nBITPIX == 16 )			
+		{
+			if ( nNAXIS == 1 )	{
+				read_RGB_16( RR, pBuffer_16 + 0*size_fit + i_fit );
+				GG = BB = RR;
+			}
+			else
+			if ( nNAXIS == 3 )	{
+				read_RGB_16( RR, pBuffer_16 + 0*size_fit + i_fit );
+				read_RGB_16( GG, pBuffer_16 + 1*size_fit + i_fit );
+				read_RGB_16( BB, pBuffer_16 + 2*size_fit + i_fit );
+				
+				/*
+				if ( RR < 0 )		RR = 1.0;
+				if ( GG < 0 )		GG = 1.0;
+				if ( BB < 0 )		BB = 1.0;
+				*/
+			}
 		}
 		else  if ( nBITPIX == 8  )	
 		{
-            if ( nNAXIS == 1 )	{
-            	read_RGB_8( RR, pBuffer_8 + 0*size_fit + i_fit );
-			    GG = BB = RR;
-            }
-            else
-            if ( nNAXIS == 3 )	{
-            	read_RGB_8( RR, pBuffer_8 + 0*size_fit + i_fit );
-            	read_RGB_8( GG, pBuffer_8 + 1*size_fit + i_fit );
-            	read_RGB_8( BB, pBuffer_8 + 2*size_fit + i_fit );
-            }
-        }
+			if ( nNAXIS == 1 )	{
+				read_RGB_8( RR, pBuffer_8 + 0*size_fit + i_fit );
+				GG = BB = RR;
+			}
+			else
+			if ( nNAXIS == 3 )	{
+				read_RGB_8( RR, pBuffer_8 + 0*size_fit + i_fit );
+				read_RGB_8( GG, pBuffer_8 + 1*size_fit + i_fit );
+				read_RGB_8( BB, pBuffer_8 + 2*size_fit + i_fit );
+			}
+		}
 
-	    pBuffer_fit[idx + 0] = RR;
-	    pBuffer_fit[idx + 1] = GG;
-	    pBuffer_fit[idx + 2] = BB;
-	    
+		pBuffer_fit[idx + 0] = RR;
+		pBuffer_fit[idx + 1] = GG;
+		pBuffer_fit[idx + 2] = BB;
+		
 		idx += 3;
 		i_fit++;
 		//if ( nBITPIX == 16 )			i_fit++;
-    }
+	}
 	//---------------------------------------------------
 	// INIT TEXTURE OPENGL
 	// Transfert de pBuffer_fit => pBuffer_gl
@@ -785,11 +785,11 @@ void Fits::chargeTexture(int nHDU)
 		for( long x=0; x<nNAXISn[0]; x++ )	{
 			long idx_gl;
 			long idx_fit;
-		    if ( bFlip )
-		    {
+			if ( bFlip )
+			{
 				idx_gl		= (y * nNAXISn[0]) 	              + x;
 				idx_fit 	= ((nNAXISn[1]-1-y) * nNAXISn[0]) + x;
-	    	}
+			}
 			else
 			{
 				idx_gl		= (y * nNAXISn[0])  + x;
@@ -803,66 +803,66 @@ void Fits::chargeTexture(int nHDU)
 			pBuffer_gl[idx_gl + 1] = 255.0* pBuffer_fit[idx_fit + 1];
 			pBuffer_gl[idx_gl + 2] = 255.0* pBuffer_fit[idx_fit + 2];
 		}
-    }
-    //------------------------------------------------
+	}
+	//------------------------------------------------
 	// Liberation de la memoire
 	if		( nBITPIX == 32 )		free( pBuffer_32 );
 	else if	( nBITPIX == 16 )		free( pBuffer_16 );
 	else if	( nBITPIX == 8  )		free( pBuffer_8  );
 		
 	free( pBuffer_fit );
-    //------------------------------------------------
+	//------------------------------------------------
 	// Affectation de la texture du fond de fenetre 
 	readBgr.ptr = pBuffer_gl;
 	
 	string s0 = "Min, Max";
 	string s1 = "Min="+ to_string(dMin0) +" Max="+ to_string(dMax0) +" bFlip="+ string(BOOL2STR(bFlip)) ;
 	
-    pPanelFits->add_key_value( s0, s1 );
+	pPanelFits->add_key_value( s0, s1 );
 
-    log_tab(false);
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 int Fits::getInt(string value )
 {
-    return stoi( value );
+	return stoi( value );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 double Fits::getDouble(string value )
 {
-    std::string::size_type sz;
-    return stod( value, NULL );
+	std::string::size_type sz;
+	return stod( value, NULL );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Fits::readBITPIX( string value )
 {
-    nBITPIX = getInt(value);
+	nBITPIX = getInt(value);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Fits::readNAXIS( string key, string value )
 {
-    if ( key.find("NAXIS ") == 0 )          nNAXIS  = getInt( value );   
-    else {
-       nNAXISn.push_back( getInt(value) );   
-    }
+	if ( key.find("NAXIS ") == 0 )          nNAXIS  = getInt( value );   
+	else {
+	   nNAXISn.push_back( getInt(value) );   
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Fits::readCR( string key, string value )
 {
-            if ( key.find("CRVAL1") == 0 )          dCRVAL1  = getDouble( value );   
-    else    if ( key.find("CRVAL2") == 0 )          dCRVAL2  = getDouble( value );
-    else    if ( key.find("CRPIX1") == 0 )          dCRPIX1  = getDouble( value );
-    else    if ( key.find("CRPIX2") == 0 )          dCRPIX2  = getDouble( value );
+			if ( key.find("CRVAL1") == 0 )          dCRVAL1  = getDouble( value );   
+	else    if ( key.find("CRVAL2") == 0 )          dCRVAL2  = getDouble( value );
+	else    if ( key.find("CRPIX1") == 0 )          dCRPIX1  = getDouble( value );
+	else    if ( key.find("CRPIX2") == 0 )          dCRPIX2  = getDouble( value );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -870,25 +870,25 @@ void Fits::readCR( string key, string value )
 void Fits::readCDELT( string key, string value )
 {
 	bool	bOK = true;
-    if ( key.find("CDELT1") == 0 )	{
+	if ( key.find("CDELT1") == 0 )	{
 		dCDELT1  = getDouble( value );
 		//pPanelCorrectionFits->getCDELT1()->set_val( dCDELT1 );
 		//pPanelCorrectionFits->getCDELT1()->set_pVal( (double*)&dCDELT1 );
 	}
-    else    if ( key.find("CDELT2") == 0 )  {
+	else    if ( key.find("CDELT2") == 0 )  {
 		dCDELT2  = getDouble( value );
 		//pPanelCorrectionFits->getCDELT2()->set_val( dCDELT2 );
 		//pPanelCorrectionFits->getCDELT2()->set_pVal( (double*)&dCDELT2 );
 	}
-    else	bOK = false;
-    /*
-    if ( bOK )	{
+	else	bOK = false;
+	/*
+	if ( bOK )	{
 		mEchl = mat2( dCDELT1, 0.0, 0.0, dCDELT2 );
 		char STR[255];
 		mEchl.to_str(STR);
 		logf( (char*)"Coefficiens d\'echelle : %s", STR );
 	}
-    */
+	*/
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -896,15 +896,15 @@ void Fits::readCDELT( string key, string value )
 void Fits::readCD( string key, string value )
 {
 	bool	bOK = true;
-            if ( key.find("CD1_1") == 0 )           dCD1_1  = getDouble( value );   
-    else    if ( key.find("CD1_2") == 0 )           dCD1_2  = getDouble( value );
-    else    if ( key.find("CD2_1") == 0 )           dCD2_1  = getDouble( value );
-    else    if ( key.find("CD2_2") == 0 )           dCD2_2  = getDouble( value );
-    else	bOK = false;
-    
-    nbCD++;
-    
-    if ( bOK )	{
+			if ( key.find("CD1_1") == 0 )           dCD1_1  = getDouble( value );   
+	else    if ( key.find("CD1_2") == 0 )           dCD1_2  = getDouble( value );
+	else    if ( key.find("CD2_1") == 0 )           dCD2_1  = getDouble( value );
+	else    if ( key.find("CD2_2") == 0 )           dCD2_2  = getDouble( value );
+	else	bOK = false;
+	
+	nbCD++;
+	
+	if ( bOK )	{
 		mCD = mat2( dCD1_1, dCD2_1, dCD1_2, dCD2_2 );
 		bCD = true;
 	}
@@ -919,15 +919,15 @@ void Fits::readCD( string key, string value )
 void Fits::readPC( string key, string value )
 {
 	bool	bOK = true;
-            if ( key.find("PC1_1") == 0 )           dPC1_1  = getDouble( value );   
-    else    if ( key.find("PC1_2") == 0 )           dPC1_2  = getDouble( value );
-    else    if ( key.find("PC2_1") == 0 )           dPC2_1  = getDouble( value );
-    else    if ( key.find("PC2_2") == 0 )           dPC2_2  = getDouble( value );
-    else	bOK = false;
-    
-    nbPC++;
+			if ( key.find("PC1_1") == 0 )           dPC1_1  = getDouble( value );   
+	else    if ( key.find("PC1_2") == 0 )           dPC1_2  = getDouble( value );
+	else    if ( key.find("PC2_1") == 0 )           dPC2_1  = getDouble( value );
+	else    if ( key.find("PC2_2") == 0 )           dPC2_2  = getDouble( value );
+	else	bOK = false;
+	
+	nbPC++;
 
-    if ( bOK )	{
+	if ( bOK )	{
 		mPC = mat2( dPC1_1, dPC2_1, dPC1_2, dPC2_2 );
 		mEchl.identity();
 		bPC = true;
@@ -1010,73 +1010,73 @@ void Fits::debug_CD()
 //--------------------------------------------------------------------------------------------------------------------
 void Fits::afficheDic()
 {
-    logf( (char*)"Affichage des donnees FITS" );
+	logf( (char*)"Affichage des donnees FITS" );
 
-    int nb = datas.size();
-    for( int i=0; i<nb; i++ )
-    {
-        logf( (char*)" - %s\t: %s", (char*)datas[i].key.c_str(), (char*)datas[i].value.c_str() );
-    }
-    afficheDatas();
+	int nb = datas.size();
+	for( int i=0; i<nb; i++ )
+	{
+		logf( (char*)" - %s\t: %s", (char*)datas[i].key.c_str(), (char*)datas[i].value.c_str() );
+	}
+	afficheDatas();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 bool Fits::haveKey( string k )
 {
-    logf( (char*)"Affichage des donnees FITS" );
+	logf( (char*)"Affichage des donnees FITS" );
 
-    int nb = datas.size();
-    for( int i=0; i<nb; i++ )
-    {
-        if ( datas[i].key.find(k) == 0)		return true;
-    }
-    return false;
+	int nb = datas.size();
+	for( int i=0; i<nb; i++ )
+	{
+		if ( datas[i].key.find(k) == 0)		return true;
+	}
+	return false;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Fits::afficheDatas()
 {
-    logf( (char*)"Resultat parser" );
-    logf( (char*)" - nBITPIX %d", nBITPIX );    
-    logf( (char*)" - nNAXIS  %d", nNAXIS );    
+	logf( (char*)"Resultat parser" );
+	logf( (char*)" - nBITPIX %d", nBITPIX );    
+	logf( (char*)" - nNAXIS  %d", nNAXIS );    
 
-    logf( (char*)" - dCDELT1 %f", dCDELT1 );    
-    logf( (char*)" - dCDELT2 %f", dCDELT2 );    
+	logf( (char*)" - dCDELT1 %f", dCDELT1 );    
+	logf( (char*)" - dCDELT2 %f", dCDELT2 );    
 
-    logf( (char*)" - dCRPIX1 %f", dCRPIX1 );    
-    logf( (char*)" - dCRVAL1 %f", dCRVAL1 );    
+	logf( (char*)" - dCRPIX1 %f", dCRPIX1 );    
+	logf( (char*)" - dCRVAL1 %f", dCRVAL1 );    
 
-    logf( (char*)" - dCRPIX2 %f", dCRPIX2 );    
-    logf( (char*)" - dCRVAL2 %f", dCRVAL2 );    
+	logf( (char*)" - dCRPIX2 %f", dCRPIX2 );    
+	logf( (char*)" - dCRVAL2 %f", dCRVAL2 );    
 
-    logf( (char*)" - dCD1_1 %f", dCD1_1 );    
-    logf( (char*)" - dCD1_2 %f", dCD1_2 );    
+	logf( (char*)" - dCD1_1 %f", dCD1_1 );    
+	logf( (char*)" - dCD1_2 %f", dCD1_2 );    
 
-    logf( (char*)" - dCD2_1 %f", dCD2_1 );    
-    logf( (char*)" - dCD2_2 %f", dCD2_2 );
-    logf( (char*)" - dCD2_2 %f", dCD2_2 );
+	logf( (char*)" - dCD2_1 %f", dCD2_1 );    
+	logf( (char*)" - dCD2_2 %f", dCD2_2 );
+	logf( (char*)" - dCD2_2 %f", dCD2_2 );
 
-    logf( (char*)" - dBZERO %f", dBZERO );
-    logf( (char*)" - dBSCALE %f", dBSCALE );
+	logf( (char*)" - dBZERO %f", dBZERO );
+	logf( (char*)" - dBSCALE %f", dBSCALE );
 
-    logf( (char*)" - iOFFSET %d", iOFFSET );
+	logf( (char*)" - iOFFSET %d", iOFFSET );
 
-    logf( (char*)" - dMIPS_HI %f", dMIPS_HI );
-    logf( (char*)" - dMIPS_LO %f", dMIPS_LO );
+	logf( (char*)" - dMIPS_HI %f", dMIPS_HI );
+	logf( (char*)" - dMIPS_LO %f", dMIPS_LO );
 
-    logf( (char*)" - dCWHITE %f", dCWHITE );
-    logf( (char*)" - dCBLACK %f", dCBLACK );
+	logf( (char*)" - dCWHITE %f", dCWHITE );
+	logf( (char*)" - dCBLACK %f", dCBLACK );
 
-    logf( (char*)" - dDATAMIN %f", dDATAMIN );
-    logf( (char*)" - dDATAMAX %f", dDATAMAX );
+	logf( (char*)" - dDATAMIN %f", dDATAMIN );
+	logf( (char*)" - dDATAMAX %f", dDATAMAX );
 
-    logf( (char*)" - min0/max0 %f/%f", dMin0, dMax0 );
-    logf( (char*)" - min1/max1 %f/%f", dMin1, dMax1 );
-    logf( (char*)" - min2/max2 %f/%f", dMin2, dMax2 );
-    logf( (char*)" - min3/max3 %f/%f", dMin3, dMax3 );
-    logf( (char*)" - min4/max4 %f/%f", dMin4, dMax4 );
+	logf( (char*)" - min0/max0 %f/%f", dMin0, dMax0 );
+	logf( (char*)" - min1/max1 %f/%f", dMin1, dMax1 );
+	logf( (char*)" - min2/max2 %f/%f", dMin2, dMax2 );
+	logf( (char*)" - min3/max3 %f/%f", dMin3, dMax3 );
+	logf( (char*)" - min4/max4 %f/%f", dMin4, dMax4 );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1115,10 +1115,10 @@ void Fits::afficheInfoFits(bool b)
 //--------------------------------------------------------------------------------------------------------------------
 void Fits::getRB( struct readBackground* p )
 {
-    p->ptr = readBgr.ptr.load();
-    p->w   = readBgr.w.load();
-    p->h   = readBgr.h.load();
-    p->d   = readBgr.d.load();
+	p->ptr = readBgr.ptr.load();
+	p->w   = readBgr.w.load();
+	p->h   = readBgr.h.load();
+	p->d   = readBgr.d.load();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

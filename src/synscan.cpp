@@ -24,22 +24,22 @@
 //--------------------------------------------------------------------------------------------------------------------
 SYNSCAN::SYNSCAN()
 {
-    logf((char*)"----------- Constructeur SYNSCAN() -------------" );
-    listen_1 = true;
-    traite_1 = true;
-    
-    uPort_synscan		= 10004;
-    sock_synscan		= -1;
+	logf((char*)"----------- Constructeur SYNSCAN() -------------" );
+	listen_1 = true;
+	traite_1 = true;
+	
+	uPort_synscan		= 10004;
+	sock_synscan		= -1;
 
 #ifdef VAR_GLOBAL
 	VarManager& var = VarManager::getInstance();
 
 	string netIP = string( "192.168.1.220" );
 	LOAD_VARS( IP_SYNSCAN, netIP );
-    LOAD_VARI( uPort_synscan, 10004 );
+	LOAD_VARI( uPort_synscan, 10004 );
 #else	
 	IP_SYNSCAN		= "192.168.1.220";
-    uPort_synscan	= 10004;
+	uPort_synscan	= 10004;
 #endif
 	
 }
@@ -378,22 +378,22 @@ void SYNSCAN::traite_command( char* buffer, int n)
 //--------------------------------------------------------------------------------------------------------------------
 void SYNSCAN::traite_connexion_synscan()
 {
-    unsigned char buffer[255];
-    int n;
+	unsigned char buffer[255];
+	int n;
 
 	son( "/home/rene/.astropilot/sounds/login.wav" );
 
-    while( traite_1 )
-    {
-        n = read(sock_synscan, buffer, 255);
-        //logf_thread( (char*)"SYNSCAN::traite_connexion_synscan()" );
-        log_tab(true);
+	while( traite_1 )
+	{
+		n = read(sock_synscan, buffer, 255);
+		//logf_thread( (char*)"SYNSCAN::traite_connexion_synscan()" );
+		log_tab(true);
 
-        if (n <= 0)
-        {
-            logf_thread( (char*)"ERROR reading from socket (synscan)");
-            break;
-        }
+		if (n <= 0)
+		{
+			logf_thread( (char*)"ERROR reading from socket (synscan)");
+			break;
+		}
 
 		buffer[n] = 0;
 
@@ -406,21 +406,21 @@ void SYNSCAN::traite_connexion_synscan()
 		else
 			traite_command( (char*)buffer, n );
 
-       log_tab(false);
-    }
-    
-    logf_thread( (char*)"Deconnexion du sock_synscan %d", sock_synscan );
-    close(sock_synscan);
+	   log_tab(false);
+	}
+	
+	logf_thread( (char*)"Deconnexion du sock_synscan %d", sock_synscan );
+	close(sock_synscan);
 
 	son( "/home/rene/.astropilot/sounds/logout.wav" );
-    sock_synscan = -1;
+	sock_synscan = -1;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void SYNSCAN::thread_listen_synscan()
 {
-    logf_thread( (char*)"SYNSCAN::thread_listen_SYNSCAN()");
+	logf_thread( (char*)"SYNSCAN::thread_listen_SYNSCAN()");
 
 	struct sockaddr_in adresse;
 	socklen_t          longueur;
@@ -431,12 +431,12 @@ void SYNSCAN::thread_listen_synscan()
 		exit(EXIT_FAILURE);
 	}
 
-    int enable = 1;
-    if (setsockopt(sock_listen_synscan, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
-    {
-        perror("setsockopt(SO_REUSEADDR) failed");
+	int enable = 1;
+	if (setsockopt(sock_listen_synscan, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
+	{
+		perror("setsockopt(SO_REUSEADDR) failed");
 		exit(EXIT_FAILURE);
-    }
+	}
 	
 	memset(& adresse, 0, sizeof(struct sockaddr));
 	adresse.sin_family = AF_INET;
@@ -468,20 +468,20 @@ void SYNSCAN::thread_listen_synscan()
 	}
 
 
-    int option = 1;
-    if(setsockopt(sock_listen_synscan,SOL_SOCKET,(SO_REUSEPORT | SO_REUSEADDR),(char*)&option,sizeof(option)) < 0)
-    {
+	int option = 1;
+	if(setsockopt(sock_listen_synscan,SOL_SOCKET,(SO_REUSEPORT | SO_REUSEADDR),(char*)&option,sizeof(option)) < 0)
+	{
 		logf_thread( (char*) "[ERREUR] setsockopt (sock_listen_synscan)");
-        close(sock_listen_synscan);
+		close(sock_listen_synscan);
 		sock_listen_synscan = -1;
 		return;
 
-    }
+	}
 
 
-    logf_thread( (char*)"---------------------------------------------------------------");
+	logf_thread( (char*)"---------------------------------------------------------------");
 	logf_thread( (char*)"Ecoute sur IP = %s, Port = %u (Synscan)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port));
-    logf_thread( (char*)"---------------------------------------------------------------");
+	logf_thread( (char*)"---------------------------------------------------------------");
 
 	listen(sock_listen_synscan, 5);
 	logf_thread( (char*)"[Warning] %s", BOOL2STR(listen_1) );
@@ -495,9 +495,9 @@ void SYNSCAN::thread_listen_synscan()
 		{
 			close( sock_synscan );
 			char *some_addr;
-		    some_addr = inet_ntoa( adresse.sin_addr); // return the IP
-		    sIP_synscan = string(some_addr);
-		    
+			some_addr = inet_ntoa( adresse.sin_addr); // return the IP
+			sIP_synscan = string(some_addr);
+			
 			logf_thread( (char*)"[Warning] Synscan tentative de connection %s", some_addr );
 			continue;
 		}
@@ -505,8 +505,8 @@ void SYNSCAN::thread_listen_synscan()
 		sock_synscan = sock;
 		
 		char *some_addr;
-        some_addr = inet_ntoa( adresse.sin_addr); // return the IP
-	    sIP_synscan = string(some_addr);
+		some_addr = inet_ntoa( adresse.sin_addr); // return the IP
+		sIP_synscan = string(some_addr);
 
 		//sIP_init = string( some_addr );
 	
@@ -515,7 +515,7 @@ void SYNSCAN::thread_listen_synscan()
 
 		traite_connexion_synscan();
 	}
-    logf_thread( (char*)"Fermeture de sock_listen_synscan (%s:%u)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port) );
+	logf_thread( (char*)"Fermeture de sock_listen_synscan (%s:%u)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port) );
 	close(sock_listen_synscan);
 	sock_listen_synscan = -1;
 }
@@ -524,8 +524,8 @@ void SYNSCAN::thread_listen_synscan()
 //--------------------------------------------------------------------------------------------------------------------
 void SYNSCAN::start_synscan()
 {
-    th_synscan_listen = std::thread(&SYNSCAN::thread_listen_synscan, this);
-    th_synscan_listen.detach();
+	th_synscan_listen = std::thread(&SYNSCAN::thread_listen_synscan, this);
+	th_synscan_listen.detach();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -533,25 +533,25 @@ void SYNSCAN::start_synscan()
 void SYNSCAN::write_synscan(char* s)
 {
 #define LOG
-    if ( sock_synscan != -1 )
-    {
-        write( sock_synscan, s, 24 );
+	if ( sock_synscan != -1 )
+	{
+		write( sock_synscan, s, 24 );
 
-        #ifdef LOG
-        char t[25*4+80] = "";
-        
-      	strcpy( t, s );
-      	char* ptr = t + strlen(s);
-        
-        for (int i=0; i<strlen(s); i++ )	{
-        	sprintf( (char*)ptr, " %02X", (unsigned char)s[i] );
-        	ptr += 3;
-        
-        }
+		#ifdef LOG
+		char t[25*4+80] = "";
+		
+		  strcpy( t, s );
+		  char* ptr = t + strlen(s);
+		
+		for (int i=0; i<strlen(s); i++ )	{
+			sprintf( (char*)ptr, " %02X", (unsigned char)s[i] );
+			ptr += 3;
+		
+		}
 
-        logf_thread( (char*)"Envoid a SYNSCAN  %s", t );
-        #endif
-    }
+		logf_thread( (char*)"Envoid a SYNSCAN  %s", t );
+		#endif
+	}
 #undef LOG
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -560,18 +560,18 @@ void SYNSCAN::write_synscan(char* s)
 void SYNSCAN::to_hex( char* s, int len )
 {
 
-    if ( len > 30 )
-    {
-    	log_thread( (char*)"[Erreur] message trop long" );
-    	return;
-    }
-  	char* ptr = sHex;
-    
-    for (int i=0; i<len; i++ )	{
-    	sprintf( (char*)ptr, " %02X", (unsigned)s[i] );
-    	ptr += 3;
-    
-    }
+	if ( len > 30 )
+	{
+		log_thread( (char*)"[Erreur] message trop long" );
+		return;
+	}
+	  char* ptr = sHex;
+	
+	for (int i=0; i<len; i++ )	{
+		sprintf( (char*)ptr, " %02X", (unsigned)s[i] );
+		ptr += 3;
+	
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -586,18 +586,18 @@ void SYNSCAN::write_synscan(int socket, char* s, int len)
 void SYNSCAN::write_synscan(int socket, char* s, int len, bool bLog)
 {
 #define __LOG
-    if ( socket != -1 )
-    {
-        write( socket, s, len );
+	if ( socket != -1 )
+	{
+		write( socket, s, len );
 
-        #ifdef __LOG
-        if ( bLog )
-        {
+		#ifdef __LOG
+		if ( bLog )
+		{
 			to_hex(s, len);
-	        logf_thread( (char*)"      Envoi a SYNSCAN  %s", sHex );
-	    }
-        #endif
-    }
+			logf_thread( (char*)"      Envoi a SYNSCAN  %s", sHex );
+		}
+		#endif
+	}
 #undef __LOG
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -606,26 +606,26 @@ void SYNSCAN::write_synscan(int socket, char* s, int len, bool bLog)
 //--------------------------------------------------------------------------------------------------------------------
 void SYNSCAN::close_all()
 {
-    logf_thread( (char*)"Fermeture de tous les sockets ..." );
-    log_tab(true);
+	logf_thread( (char*)"Fermeture de tous les sockets ..." );
+	log_tab(true);
 
-    listen_1 = false;
-    traite_1 = false;
+	listen_1 = false;
+	traite_1 = false;
 
-    if ( sock_synscan!= -1 )                shutdown(sock_synscan, 2);
+	if ( sock_synscan!= -1 )                shutdown(sock_synscan, 2);
 
-    
-    if ( sock_listen_synscan!= -1 )                  shutdown(sock_listen_synscan, 2);
+	
+	if ( sock_listen_synscan!= -1 )                  shutdown(sock_listen_synscan, 2);
 
-    logf_thread( (char*)"sock_listen_synscan=%d sock_listen_synscan=%d", sock_listen_synscan, sock_listen_synscan );
-    log_tab(false);
+	logf_thread( (char*)"sock_listen_synscan=%d sock_listen_synscan=%d", sock_listen_synscan, sock_listen_synscan );
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void SYNSCAN::print_list()
 {
-    //logf( (char*)"---- SYNSCAN::print_list()" );
+	//logf( (char*)"---- SYNSCAN::print_list()" );
 
 	if ( sock_listen_synscan == -1 )		logf( (char*)"  SYNSCAN\timpossible d'ouvrir : %s", IP_SYNSCAN.c_str() );
 	else if ( sock_synscan != -1 )			logf( (char*)"  SYNSCAN\t connexion de \t: %s", sIP_synscan.c_str() );

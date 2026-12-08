@@ -31,54 +31,54 @@ class ButtonCallBack;
 class FileBrowser
 {
 protected:
-    PanelWindow*                pW;
-    PanelDir*                   panelDir;
-    PanelFile*                  panelFile;
-    PanelSimple*                panelInverseDir;
-    PanelSimple*                panelInverseFile;
-    PanelSimple*				pH0;
-    PanelSimple*				pH1;
-    PanelSimple*				pH2;
-    PanelSimple*				pV0;
-    
-    ButtonOK*                   panelOK;
-    ButtonQUIT*                 panelQuit;
+	PanelWindow*                pW;
+	PanelDir*                   panelDir;
+	PanelFile*                  panelFile;
+	PanelSimple*                panelInverseDir;
+	PanelSimple*                panelInverseFile;
+	PanelSimple*				pH0;
+	PanelSimple*				pH1;
+	PanelSimple*				pH2;
+	PanelSimple*				pV0;
+	
+	ButtonOK*                   panelOK;
+	ButtonQUIT*                 panelQuit;
 
-    PanelText*                  panelTitle;
-    PanelText*                  panelSTitle;
-    PanelEditText*              panelFilename;
-    PanelEditText*              panelDirName;
-    PanelText*                  panelDbug;
-    
-    vector<PanelText*>          lDirs;
-    vector<PanelText*>          lFile;
-    
-    vector<string>              tDirNames;
-    vector<string>              tFileNames;
-    
-    string                      workingDir;
-    string                      currentDir;
-    string                      filtre;
+	PanelText*                  panelTitle;
+	PanelText*                  panelSTitle;
+	PanelEditText*              panelFilename;
+	PanelEditText*              panelDirName;
+	PanelText*                  panelDbug;
+	
+	vector<PanelText*>          lDirs;
+	vector<PanelText*>          lFile;
+	
+	vector<string>              tDirNames;
+	vector<string>              tFileNames;
+	
+	string                      workingDir;
+	string                      currentDir;
+	string                      filtre;
  
-    int                         x, y, dx, dy;
+	int                         x, y, dx, dy;
 
-    int                         dirScroll;
-    int                         fileScroll;
-    
-    bool                        bNewline;
-    unsigned long               color;
-    
-    PanelText*					pOldDir;
-    PanelText*					pOldFile;
-    
+	int                         dirScroll;
+	int                         fileScroll;
+	
+	bool                        bNewline;
+	unsigned long               color;
+	
+	PanelText*					pOldDir;
+	PanelText*					pOldFile;
+	
 
 private :
 	static FileBrowser* s_pInstance;	// Instance de la classe
 
 	FileBrowser(FileBrowser&);
 	void operator =(FileBrowser&);
-    
-    
+	
+	
 public :
 	inline static FileBrowser& getInstance() {
 		if (!FileBrowser::s_pInstance)
@@ -92,43 +92,43 @@ public :
 		s_pInstance = 0;
 	}
 
-    FileBrowser();
+	FileBrowser();
 
 	bool						existe_remonte_dir();
 
-    void                        explore_dir();
-    void                        change_dir( int );
-    void                        change_dir( string );
-    
-    bool                        isInsideDir(int, int);
-    bool                        isInsideFile(int, int);
+	void                        explore_dir();
+	void                        change_dir( int );
+	void                        change_dir( string );
+	
+	bool                        isInsideDir(int, int);
+	bool                        isInsideFile(int, int);
 
-    vector<string>&             getDirNames()                       { return tDirNames; }
-    vector<string>&             getFilesNames()                     { return tFileNames; }
-    
-    
-    void                        addImage( string, PanelSimple*, int, int);
-    
-    void                        affiche();
-    void                        cache();
-    void                        supCallBacks();
-    bool                        keyboard(char key, int x, int y);
-    
-    void                        scrollDir( int );
-    void                        scrollFile( int );
+	vector<string>&             getDirNames()                       { return tDirNames; }
+	vector<string>&             getFilesNames()                     { return tFileNames; }
+	
+	
+	void                        addImage( string, PanelSimple*, int, int);
+	
+	void                        affiche();
+	void                        cache();
+	void                        supCallBacks();
+	bool                        keyboard(char key, int x, int y);
+	
+	void                        scrollDir( int );
+	void                        scrollFile( int );
 
 	void						mouseOverDir(int, int);
 	void						mouseOverFile(int, int);
 
-    void                        setCallBackOK(ButtonCallBack* p);
-    void                        setCallBackQUIT(ButtonCallBack* p);
-    void                        setCallBack(ButtonCallBack* p);
-    void                        setExtra( int );
-    void                        setColor( unsigned long );
-    void                        setFocus();
-    void                        setFilename( string );
-    void                        setTitle( const string& );
-    void                        setSTitle( const string& );
+	void                        setCallBackOK(ButtonCallBack* p);
+	void                        setCallBackQUIT(ButtonCallBack* p);
+	void                        setCallBack(ButtonCallBack* p);
+	void                        setExtra( int );
+	void                        setColor( unsigned long );
+	void                        setFocus();
+	void                        setFilename( string );
+	void                        setTitle( const string& );
+	void                        setSTitle( const string& );
 	void						loadSkin( PanelWindow::SKIN s );
 
 inline bool                     getVisible()                        { return pW->getVisible(); }
@@ -150,18 +150,18 @@ inline void                     setNewline(bool b)                  { bNewline =
 class ButtonOK : public PanelButton
 {
 protected:
-    FileBrowser*                    pFB;
-    ButtonCallBack*                 pCallBack;
-    
-    
+	FileBrowser*                    pFB;
+	ButtonCallBack*                 pCallBack;
+	
+	
 public:
-    ButtonOK(FileBrowser*);
-    void                    setCallBack( ButtonCallBack*p )         { pCallBack = p; }            
+	ButtonOK(FileBrowser*);
+	void                    setCallBack( ButtonCallBack*p )         { pCallBack = p; }            
 	virtual void		    releaseLeft( int, int);
-    inline  void            setExtra( int ii )                      { pCallBack->setExtra(ii); }
-    inline  int             getExtra()                              { return pCallBack->getExtra(); }
+	inline  void            setExtra( int ii )                      { pCallBack->setExtra(ii); }
+	inline  int             getExtra()                              { return pCallBack->getExtra(); }
 
-    inline ButtonCallBack*  getCallback()                           { return pCallBack; }
+	inline ButtonCallBack*  getCallback()                           { return pCallBack; }
 };
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -169,17 +169,17 @@ public:
 class ButtonQUIT : public PanelButton
 {
 protected:
-    FileBrowser*                    pFB;
-    ButtonCallBack*                 pCallBack;
-    
+	FileBrowser*                    pFB;
+	ButtonCallBack*                 pCallBack;
+	
 public:
-    ButtonQUIT(FileBrowser*);
+	ButtonQUIT(FileBrowser*);
 
-    void                    setCallBack( ButtonCallBack*p )         { pCallBack = p; }            
+	void                    setCallBack( ButtonCallBack*p )         { pCallBack = p; }            
 	virtual void		    releaseLeft( int, int);
-    inline  void            setExtra( int ii )                      { pCallBack->setExtra(ii); }
-    inline  int             getExtra()                              { return pCallBack->getExtra(); }
-    inline ButtonCallBack*  getCallback()                           { return pCallBack; }
+	inline  void            setExtra( int ii )                      { pCallBack->setExtra(ii); }
+	inline  int             getExtra()                              { return pCallBack->getExtra(); }
+	inline ButtonCallBack*  getCallback()                           { return pCallBack; }
 };
 //--------------------------------------------------------------------------------------------------------------------
 //

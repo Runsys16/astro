@@ -67,7 +67,7 @@ string tHelp[] =
 //--------------------------------------------------------------------------------------------------------------------
 Console::Console()
 {
-    initMap();
+	initMap();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -88,7 +88,7 @@ void Console::initMap()
 	//CONSOLE_MAP_CMD("r",			cmd_null )
 	//CONSOLE_MAP_CMD("S",			cmd_null )
 	//CONSOLE_MAP_CMD("v",			cmd_null )
-    
+	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -96,68 +96,68 @@ void Console::initMap()
 void    Console::callback_cmd(std::string str)
 {
 
-    if ( str.length() == 0 )                        return;
+	if ( str.length() == 0 )                        return;
 
-    if (!commande( str ) )
-    {
-        Serial::getInstance().write_string( str.c_str() );
-        /*
-        string ardui = "DjpmMnrSvad";
-        for( int i=0; i<ardui.length(); i++ )
-        {
-            //logf( (char*)"%c != %c", str[0], ardui[i] );
-            if ( str[0] == ardui[i] )
-            {
-                Serial::getInstance().write_string( str.c_str() );
-                break;
-            }
-        }
-        */
-    }
+	if (!commande( str ) )
+	{
+		Serial::getInstance().write_string( str.c_str() );
+		/*
+		string ardui = "DjpmMnrSvad";
+		for( int i=0; i<ardui.length(); i++ )
+		{
+			//logf( (char*)"%c != %c", str[0], ardui[i] );
+			if ( str[0] == ardui[i] )
+			{
+				Serial::getInstance().write_string( str.c_str() );
+				break;
+			}
+		}
+		*/
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Console::cmd_null()
 {
-    //Serial::getInstance().write_string( str.c_str() );
-    logf( (char*)"Cmd : %s", option.c_str() );
+	//Serial::getInstance().write_string( str.c_str() );
+	logf( (char*)"Cmd : %s", option.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Console::cmd_help()
 {
-    PanelConsole*   pc = PanelConsoleSerial::getInstance().getConsole();
-    
-    for( int i=0; i<sizeof(tHelp); i++ )
-    {
-        if ( tHelp[i].find("END") != string::npos )     break;
+	PanelConsole*   pc = PanelConsoleSerial::getInstance().getConsole();
+	
+	for( int i=0; i<sizeof(tHelp); i++ )
+	{
+		if ( tHelp[i].find("END") != string::npos )     break;
 
-        pc->affiche( tHelp[i].c_str() );
-    }
-    
+		pc->affiche( tHelp[i].c_str() );
+	}
+	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Console::cmd_quit()
 {
-    exit(0);
+	exit(0);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Console::cmd_clear()
 {
-    PanelConsoleSerial::getInstance().getConsole()->clear();
+	PanelConsoleSerial::getInstance().getConsole()->clear();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 bool Console::commande( string cmd )
 {
-    PanelConsole*   pc = PanelConsoleSerial::getInstance().getConsole();
+	PanelConsole*   pc = PanelConsoleSerial::getInstance().getConsole();
 	// Split la fonciton si ';'	
 	if ( cmd.find(";") != string::npos ) {
 		int i = cmd.find(";");
@@ -167,7 +167,7 @@ bool Console::commande( string cmd )
 		
 		NewCmd = "" + cmd.substr(i+1,cmd.length());
 		pc->affiche( NewCmd.c_str() );
-        return commande( NewCmd );
+		return commande( NewCmd );
 	}
 		
 	//cout<<"Console::commande()   cmd=" << cmd.c_str() <<endl;
@@ -196,7 +196,7 @@ bool Console::commande( string cmd )
 		{
 			//pc->affiche( "commande inconnu .... \"" + str + "\"" );
 			return false;
-	    }
+		}
 	}
 	
 	return true;

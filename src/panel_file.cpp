@@ -6,35 +6,35 @@
 //--------------------------------------------------------------------------------------------------------------------
 PanelFile::PanelFile(FileBrowser* p)
 {
-    setExtraString( "PanelFile" );
-    pFB = p;
+	setExtraString( "PanelFile" );
+	pFB = p;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFile::wheelUp( int xm, int ym)
 {
-    logf( (char*)"PanelFile::wheelUp(%d, %d)", xm, ym );
-    pFB->scrollFile( 1 );
+	logf( (char*)"PanelFile::wheelUp(%d, %d)", xm, ym );
+	pFB->scrollFile( 1 );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFile::wheelDown( int xm, int ym)
 {
-    logf( (char*)"PanelFile::wheelDown(%d, %d)", xm, ym );
-    pFB->scrollFile( -1 );
+	logf( (char*)"PanelFile::wheelDown(%d, %d)", xm, ym );
+	pFB->scrollFile( -1 );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelFile::releaseLeft( int x, int y )
 {
-    logf( (char*)"PanelFile::releaseLeft(%d,%d)", x, y );
-    log_tab(true);
-    pFB->isInsideFile(x, y);
-    log_tab(false);
-    logf( (char*)"PanelFile::releaseLeft(%d,%d)", x, y );
+	logf( (char*)"PanelFile::releaseLeft(%d,%d)", x, y );
+	log_tab(true);
+	pFB->isInsideFile(x, y);
+	log_tab(false);
+	logf( (char*)"PanelFile::releaseLeft(%d,%d)", x, y );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

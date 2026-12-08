@@ -92,7 +92,7 @@ bool fct_tri(string iS, string jS)
 		logf( (char*)"%d", I[i] );
 	}
 	*/
-    return bRet;
+	return bRet;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -105,16 +105,16 @@ vector<string> explode(const string& s, const char& c)
 	for(int i=0; i<s.size(); i++)
 	{
 		if(s[i] != c)
-	    {
-		    buff = buff + s[i];
-		    //cout << buff << endl;
+		{
+			buff = buff + s[i];
+			//cout << buff << endl;
 		}
 
 		if(s[i] == c && buff != "")
 		{
-		    //cout << buff << endl;
-		    v.push_back(buff);
-		    buff = "";
+			//cout << buff << endl;
+			v.push_back(buff);
+			buff = "";
 		}
 	}
 	if(buff != "") v.push_back(buff);
@@ -126,25 +126,25 @@ vector<string> explode(const string& s, const char& c)
 //--------------------------------------------------------------------------------------------------------------------
 FileBrowser::FileBrowser()
 {
-    logf( (char*)"----------- Constructeur filebrowser() -----------" );
+	logf( (char*)"----------- Constructeur filebrowser() -----------" );
 
-    dirScroll  = 0;
-    fileScroll = 0;
+	dirScroll  = 0;
+	fileScroll = 0;
 
-    workingDir = "/home/rene/programmes/";
-    workingDir = "/home/rene/programmes/opengl/";
-    //workingDir = "/home/rene/Documents/astronomie/logiciel/script/image/atmp/2019-06-30/";
-    filtre     = "";
-    
-    currentDir = string(workingDir);
+	workingDir = "/home/rene/programmes/";
+	workingDir = "/home/rene/programmes/opengl/";
+	//workingDir = "/home/rene/Documents/astronomie/logiciel/script/image/atmp/2019-06-30/";
+	filtre     = "";
+	
+	currentDir = string(workingDir);
 
-    pW              = new PanelWindow();
+	pW              = new PanelWindow();
 	//panelDirName    = new PanelText( (char*)workingDir.c_str(),		PanelText::NORMAL_FONT, 20, 10 );
-    panelDir        = new PanelDir(this);
-    panelFile       = new PanelFile(this);
-    panelOK         = new ButtonOK(this);
-    panelQuit       = new ButtonQUIT(this);
-    panelFilename   = new PanelEditText();
+	panelDir        = new PanelDir(this);
+	panelFile       = new PanelFile(this);
+	panelOK         = new ButtonOK(this);
+	panelQuit       = new ButtonQUIT(this);
+	panelFilename   = new PanelEditText();
 	panelDirName    = new PanelEditText();
 	int	size = DY-2;	
 	panelTitle = new PanelText( 	(char*)"FILE BROWSER.", (char*)_ARIAL_BLACK ,        0, y, size, 0xFFffFFff, true );
@@ -152,27 +152,27 @@ FileBrowser::FileBrowser()
 	//panelSTitle		= new PanelText( (char*)"FILE BROWSER",		PanelText::NORMAL_FONT, 5, 0 );
 
 	panelDirName->changeText( (char*)workingDir.c_str() );//		PanelText::NORMAL_FONT, 20, 10 );
-    
-    panelFilename->changeText( "" );
-    
-    dx = 700;
-    dy = 600;
-    x = (getScreenDX()-dx)/2;
-    y = (getScreenDY()-dy)/2;
-    
-    //int dyDirFile = dy - 5*DY - 3*DY;
-    int dyDirFile = dy - 10*DY;
-    
-    pW->setPosAndSize(x, y, dx, dy);
-    pW->setDisplayGL(displayGLnuit_cb);
-    pW->setExtraString( "FileBrowser" );
+	
+	panelFilename->changeText( "" );
+	
+	dx = 700;
+	dy = 600;
+	x = (getScreenDX()-dx)/2;
+	y = (getScreenDY()-dy)/2;
+	
+	//int dyDirFile = dy - 5*DY - 3*DY;
+	int dyDirFile = dy - 10*DY;
+	
+	pW->setPosAndSize(x, y, dx, dy);
+	pW->setDisplayGL(displayGLnuit_cb);
+	pW->setExtraString( "FileBrowser" );
 
-    pW->setBackground( (char*)"images/background.tga" );
-    cache();
-    
+	pW->setBackground( (char*)"images/background.tga" );
+	cache();
+	
 	pW->add(panelDirName);
-    pW->add(panelDir);
-    pW->add(panelFile);
+	pW->add(panelDir);
+	pW->add(panelFile);
 	pW->add(panelOK);
 	pW->add(panelQuit);
 	pW->add(panelFilename);
@@ -184,63 +184,63 @@ FileBrowser::FileBrowser()
 
 	panelFilename->setBackgroundInverse( (char*)"images/blanc.png" );
 	panelDirName->setBackgroundInverse( (char*)"images/blanc.png" );
-    
+	
 
-    
-    panelTitle->setPosAndSize( 0, 0*DY + DY/2, dx, DY);
-    panelTitle->setAlign(PanelText::CENTER); 
+	
+	panelTitle->setPosAndSize( 0, 0*DY + DY/2, dx, DY);
+	panelTitle->setAlign(PanelText::CENTER); 
 
-    panelSTitle->setPosAndSize( 0, 2*DY, dx, DY);
-    panelSTitle->setAlign(PanelText::CENTER); 
-    
-    panelFilename->setPosAndSize( 80, 4*DY,   dx, DY);
-    panelDirName->setPosAndSize(  80, 5*DY,   dx, DY);
+	panelSTitle->setPosAndSize( 0, 2*DY, dx, DY);
+	panelSTitle->setAlign(PanelText::CENTER); 
+	
+	panelFilename->setPosAndSize( 80, 4*DY,   dx, DY);
+	panelDirName->setPosAndSize(  80, 5*DY,   dx, DY);
 
-    panelDir->setPosAndSize(    0, 7*DY,    150, dyDirFile );
-    panelFile->setPosAndSize( 150+10, 7*DY, dx-150-10, dyDirFile);
+	panelDir->setPosAndSize(    0, 7*DY,    150, dyDirFile );
+	panelFile->setPosAndSize( 150+10, 7*DY, dx-150-10, dyDirFile);
 
-    panelOK->setPosAndSize(     (dx)/3-54/2, dy-2*DY, 54, 20);
-    panelQuit->setPosAndSize( 2*(dx)/3-54/2, dy-2*DY, 54, 20);
-    
+	panelOK->setPosAndSize(     (dx)/3-54/2, dy-2*DY, 54, 20);
+	panelQuit->setPosAndSize( 2*(dx)/3-54/2, dy-2*DY, 54, 20);
+	
 
-    panelDir->setScissor(true);
-    panelFile->setScissor(true);
-    
-    panelFilename->setExtraString( "FB::Filename" );
-    panelDirName->setExtraString( "FB::Dirname" );
-    
-    panelOK->setUp(   (char*)"images/ok_over.tga" );
-    panelOK->setDown( (char*)"images/ok_down.tga" );
-    panelOK->setOver( (char*)"images/ok_down.tga" );
+	panelDir->setScissor(true);
+	panelFile->setScissor(true);
+	
+	panelFilename->setExtraString( "FB::Filename" );
+	panelDirName->setExtraString( "FB::Dirname" );
+	
+	panelOK->setUp(   (char*)"images/ok_over.tga" );
+	panelOK->setDown( (char*)"images/ok_down.tga" );
+	panelOK->setOver( (char*)"images/ok_down.tga" );
 
-    panelQuit->setUp(   (char*)"images/quit_over.tga" );
-    panelQuit->setDown( (char*)"images/quit_down.tga" );
-    panelQuit->setOver( (char*)"images/quit_down.tga" );
+	panelQuit->setUp(   (char*)"images/quit_over.tga" );
+	panelQuit->setDown( (char*)"images/quit_down.tga" );
+	panelQuit->setOver( (char*)"images/quit_down.tga" );
 
 
 	panelInverseFile = new PanelSimple();
 	panelInverseFile->setBackground( (char*)"images/blanc.png" );
-    
+	
 	panelInverseDir = new PanelSimple();
 	panelInverseDir->setBackground( (char*)"images/blanc.png" );
 	
-    WindowsManager& wm = WindowsManager::getInstance();
-    wm.add( pW );
-    wm.sup_call_back_keyboard( panelFilename );
+	WindowsManager& wm = WindowsManager::getInstance();
+	wm.add( pW );
+	wm.sup_call_back_keyboard( panelFilename );
 
-    explore_dir();
+	explore_dir();
 
-    bNewline = false;
-    pOldDir = NULL;
-    pOldFile = NULL;
+	bNewline = false;
+	pOldDir = NULL;
+	pOldFile = NULL;
 
 
-    /*
-    pW->loadSkinPath( "images/astro" );
-    pW->loadSkin( PanelWindow::RED );
-    pW->loadSkin( PanelWindow::STD );
-    */
-    pW->loadSkin( PanelWindow::BLUE );
+	/*
+	pW->loadSkinPath( "images/astro" );
+	pW->loadSkin( PanelWindow::RED );
+	pW->loadSkin( PanelWindow::STD );
+	*/
+	pW->loadSkin( PanelWindow::BLUE );
 	pW->setBorderSize(8);
 	pW->setBorderSize(6);
 
@@ -318,9 +318,9 @@ void FileBrowser::explore_dir()
 	logf( (char*)"FileBrowser::explore_dir()" );
 	log_tab(true);
 
-    struct dirent *lecture;
-    DIR *rep;
-    PanelText *     pT;
+	struct dirent *lecture;
+	DIR *rep;
+	PanelText *     pT;
 
 	//-------------------------------------------
 	// Si le repertoire n'existe pas 
@@ -330,76 +330,76 @@ void FileBrowser::explore_dir()
 	if ( !existe_remonte_dir() )			{ log_tab(false); return; }
 	//
 	//
-    rep = opendir( (char*)workingDir.c_str() );
-    panelDirName->changeText( string(workingDir) );
-    if ( rep==NULL )        {
-    	logf( (char*)"[Erreur]Repertoire inexistant : \"%s\"", workingDir.c_str() );
-    	workingDir = "/home/rene/";
-    	panelQuit->releaseLeft(0, 0);
+	rep = opendir( (char*)workingDir.c_str() );
+	panelDirName->changeText( string(workingDir) );
+	if ( rep==NULL )        {
+		logf( (char*)"[Erreur]Repertoire inexistant : \"%s\"", workingDir.c_str() );
+		workingDir = "/home/rene/";
+		panelQuit->releaseLeft(0, 0);
 		log_tab(false);
-	    return;
-    }
+		return;
+	}
 
-    int xd, yd, xf, yf;
-    xd = xf = 8+16;
-    yd = yf = 0;
-    
-    while ((lecture = readdir(rep))) {
+	int xd, yd, xf, yf;
+	xd = xf = 8+16;
+	yd = yf = 0;
+	
+	while ((lecture = readdir(rep))) {
 
-        string s;
-        int found;
-        s = lecture->d_name;
-        //if ( s[0] == '.' )      continue;
-         
-        if ( lecture->d_type == 8 )
-        {
-            if ( filtre == "" || s.find(filtre)!=string::npos )
-                tFileNames.push_back( s );
-        }
-        else
-        {
-            tDirNames.push_back( s );
-        }
-    }
+		string s;
+		int found;
+		s = lecture->d_name;
+		//if ( s[0] == '.' )      continue;
+		 
+		if ( lecture->d_type == 8 )
+		{
+			if ( filtre == "" || s.find(filtre)!=string::npos )
+				tFileNames.push_back( s );
+		}
+		else
+		{
+			tDirNames.push_back( s );
+		}
+	}
 
-    closedir(rep);
-    
-    int n;
-    n = tFileNames.size();
-    sort( tFileNames.begin(), tFileNames.end(), fct_tri );
-    sort( tDirNames.begin(), tDirNames.end(), fct_tri );
-    
-    //logf( (char*)"------ tFileNames -------"  );
-    dy = panelFile->getPosDY();
+	closedir(rep);
+	
+	int n;
+	n = tFileNames.size();
+	sort( tFileNames.begin(), tFileNames.end(), fct_tri );
+	sort( tDirNames.begin(), tDirNames.end(), fct_tri );
+	
+	//logf( (char*)"------ tFileNames -------"  );
+	dy = panelFile->getPosDY();
 
 	panelDir->add( panelInverseDir );
 	panelFile->add( panelInverseFile );
 	panelInverseDir->setVisible(false);
 	panelInverseFile->setVisible(false);
-     
-    for( int i=0; i<tFileNames.size(); i++ )
-    {
+	 
+	for( int i=0; i<tFileNames.size(); i++ )
+	{
 		#ifdef DEBUG_LIST
-		    logf( (char*)"%s", (char*)tFileNames[i].c_str() );
+			logf( (char*)"%s", (char*)tFileNames[i].c_str() );
 		#endif
-        pT = new PanelText( (char*)tFileNames[i].c_str(),		PanelText::NORMAL_FONT, xf, yf );
-        pT->setMaxSize(DXFile-25);
-        pT->buildString();
-        pT->setAffShort(true);
-        panelFile->add( pT );
-        addImage( "images/file.png", panelFile, xf-4-16, yf );
-        
-        yf += DY;
-        if ( yf >= dy )      { xf += DXFile; yf = 0; }
-    }
-            
-    for( int i=0; i<tDirNames.size(); i++ )
-    {
-        pT = new PanelText( (char*)tDirNames[i].c_str(),		PanelText::NORMAL_FONT, xd, yd );
-        panelDir->add( pT );
-        addImage( "images/dir.png", panelDir, 4, yd );
-        yd += DY;
-    }
+		pT = new PanelText( (char*)tFileNames[i].c_str(),		PanelText::NORMAL_FONT, xf, yf );
+		pT->setMaxSize(DXFile-25);
+		pT->buildString();
+		pT->setAffShort(true);
+		panelFile->add( pT );
+		addImage( "images/file.png", panelFile, xf-4-16, yf );
+		
+		yf += DY;
+		if ( yf >= dy )      { xf += DXFile; yf = 0; }
+	}
+			
+	for( int i=0; i<tDirNames.size(); i++ )
+	{
+		pT = new PanelText( (char*)tDirNames[i].c_str(),		PanelText::NORMAL_FONT, xd, yd );
+		panelDir->add( pT );
+		addImage( "images/dir.png", panelDir, 4, yd );
+		yd += DY;
+	}
 
 	log_tab(false);
 }
@@ -412,40 +412,40 @@ void FileBrowser::change_dir( int n )
 	#endif
 	logf( (char*)"FileBrowser::change_dir( %d )  '%s'", n, (char*)tDirNames[n].c_str() );
 	log_tab(true);
-    
-    string dirname = tDirNames[n];
-    
-    if ( tDirNames[n].size() ==2 && tDirNames[n][0] == '.' && tDirNames[n][1] == '.' )
-    {
-        string s = tDirNames[n];
-        
-        vector<string> split = explode(workingDir, '/');
+	
+	string dirname = tDirNames[n];
+	
+	if ( tDirNames[n].size() ==2 && tDirNames[n][0] == '.' && tDirNames[n][1] == '.' )
+	{
+		string s = tDirNames[n];
+		
+		vector<string> split = explode(workingDir, '/');
 
-        dirname = "";
-        for( int i=0; i<split.size()-1; i++ ) { dirname = dirname + "/" + split[i]; }
-        dirname = dirname + "/";
-        
-    }
-    else
-        dirname = workingDir + dirname + "/";
-    
-    logf( (char*)"FileBrowser::change_dir() nouveau repertoire '%s'", (char*)dirname.c_str() );
+		dirname = "";
+		for( int i=0; i<split.size()-1; i++ ) { dirname = dirname + "/" + split[i]; }
+		dirname = dirname + "/";
+		
+	}
+	else
+		dirname = workingDir + dirname + "/";
+	
+	logf( (char*)"FileBrowser::change_dir() nouveau repertoire '%s'", (char*)dirname.c_str() );
 
-    //-----------------------------------------    
-       
-    panelDir->deleteChilds();
-    panelFile->deleteChilds();
-    
-    //-----------------------------------------    
+	//-----------------------------------------    
+	   
+	panelDir->deleteChilds();
+	panelFile->deleteChilds();
+	
+	//-----------------------------------------    
 
-    tDirNames.clear();
-    tFileNames.clear();
-    
-    dirScroll = fileScroll = 0;
-        
-    logf( (char*)"Explore %s", (char*)dirname.c_str() );
-    workingDir = dirname;
-    explore_dir(  );
+	tDirNames.clear();
+	tFileNames.clear();
+	
+	dirScroll = fileScroll = 0;
+		
+	logf( (char*)"Explore %s", (char*)dirname.c_str() );
+	workingDir = dirname;
+	explore_dir(  );
 	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -453,152 +453,152 @@ void FileBrowser::change_dir( int n )
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::change_dir( string dirname )
 {
-    logf( (char*)"FileBrowser::change_dir('%s')", (char*)dirname.c_str() );
+	logf( (char*)"FileBrowser::change_dir('%s')", (char*)dirname.c_str() );
 
-    //-----------------------------------------    
-       
-    panelDir->deleteChilds();
-    panelFile->deleteChilds();
-    
-    //-----------------------------------------    
+	//-----------------------------------------    
+	   
+	panelDir->deleteChilds();
+	panelFile->deleteChilds();
+	
+	//-----------------------------------------    
 
-    tDirNames.clear();
-    tFileNames.clear();
-        
-    dirScroll = fileScroll = 0;
+	tDirNames.clear();
+	tFileNames.clear();
+		
+	dirScroll = fileScroll = 0;
 
-    logf( (char*)" Explore %s", (char*)dirname.c_str() );
-    workingDir = dirname;
-    explore_dir(  );
+	logf( (char*)" Explore %s", (char*)dirname.c_str() );
+	workingDir = dirname;
+	explore_dir(  );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 bool FileBrowser::isInsideDir( int x, int y )
 {
-    logf( (char*)"FileBrowser::isInsideDir(%d, %d)", x, y );
-    log_tab(true);
+	logf( (char*)"FileBrowser::isInsideDir(%d, %d)", x, y );
+	log_tab(true);
 
-    int Y = panelDir->Screen2y(y);
-    int n = Y / DY;
-    
-    if ( n >= tDirNames.size() )
-    {
-        logf( (char*)"NOK" );
-        log_tab(false);
-        logf( (char*)"FileBrowser::isInsideDir(%d, %d)", x, y );
-        return false;
-    }
+	int Y = panelDir->Screen2y(y);
+	int n = Y / DY;
+	
+	if ( n >= tDirNames.size() )
+	{
+		logf( (char*)"NOK" );
+		log_tab(false);
+		logf( (char*)"FileBrowser::isInsideDir(%d, %d)", x, y );
+		return false;
+	}
 
-    n -= dirScroll;
-    logf( (char*)"Choix rep : %d  (scroll=%d)", n, dirScroll );
-    logf( (char*)"OK %s ", (char*)tDirNames[n].c_str() );
-    
-    change_dir( n );        
-    
-    dirScroll = 0;
+	n -= dirScroll;
+	logf( (char*)"Choix rep : %d  (scroll=%d)", n, dirScroll );
+	logf( (char*)"OK %s ", (char*)tDirNames[n].c_str() );
+	
+	change_dir( n );        
+	
+	dirScroll = 0;
 
-    log_tab(false);
-    logf( (char*)"FileBrowser::isInsideDir(%d, %d)", x, y );
-    return true;
+	log_tab(false);
+	logf( (char*)"FileBrowser::isInsideDir(%d, %d)", x, y );
+	return true;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 bool FileBrowser::isInsideFile( int x, int y )
 {
-    logf( (char*)"FileBrowser::isInsideFile(%d, %d)", x, y );
-    log_tab(true);
+	logf( (char*)"FileBrowser::isInsideFile(%d, %d)", x, y );
+	log_tab(true);
 
-    int Y = panelFile->Screen2y(y) / DY;
-    int X = panelFile->Screen2x(x) / DXFile; 
-    
-    int m = panelFile->getPosDY() / DY;
-    int n = m*X + Y;
-    n -= fileScroll;
+	int Y = panelFile->Screen2y(y) / DY;
+	int X = panelFile->Screen2x(x) / DXFile; 
+	
+	int m = panelFile->getPosDY() / DY;
+	int n = m*X + Y;
+	n -= fileScroll;
 
-    logf( (char*)"--- X=%d Y=%d m=%d n=%d/%d", X, Y, m, n, tFileNames.size() );
-    
-    if ( n >= tFileNames.size() )
-    {
-        logf( (char*)"NOK X=%d Y=%d m=%d n=%d", X, Y, m, n );
-        logf( (char*)"FileScroll = %d", fileScroll );
-        log_tab(false);
-        logf( (char*)"FileBrowser::isInsideFile()" );
-        return false;
-    }
-    //logf( (char*)"OK %s ", (char*)tFileNames[n].c_str() );
-    
-    panelFilename->changeText( string(tFileNames[n]) );
-    
-    if ( panelOK->getCallback() == NULL ){
-        charge_image( workingDir, tFileNames[n] );
-    }
-    else
-    {
-        string s = getWorkingDir() + getFilename();
-        if (panelOK->getExtra() != 10)      panelOK->getCallback()->callback( true, 0, (char*)s.c_str() );
-    }
+	logf( (char*)"--- X=%d Y=%d m=%d n=%d/%d", X, Y, m, n, tFileNames.size() );
+	
+	if ( n >= tFileNames.size() )
+	{
+		logf( (char*)"NOK X=%d Y=%d m=%d n=%d", X, Y, m, n );
+		logf( (char*)"FileScroll = %d", fileScroll );
+		log_tab(false);
+		logf( (char*)"FileBrowser::isInsideFile()" );
+		return false;
+	}
+	//logf( (char*)"OK %s ", (char*)tFileNames[n].c_str() );
+	
+	panelFilename->changeText( string(tFileNames[n]) );
+	
+	if ( panelOK->getCallback() == NULL ){
+		charge_image( workingDir, tFileNames[n] );
+	}
+	else
+	{
+		string s = getWorkingDir() + getFilename();
+		if (panelOK->getExtra() != 10)      panelOK->getCallback()->callback( true, 0, (char*)s.c_str() );
+	}
 
-    //charge_image( workingDir, tFileNames[n] );
-    WindowsManager::getInstance().onTop(pW);
-    
-    log_tab(false);
-    logf( (char*)"FileBrowser::isInsideFile()" );
-    return true;
+	//charge_image( workingDir, tFileNames[n] );
+	WindowsManager::getInstance().onTop(pW);
+	
+	log_tab(false);
+	logf( (char*)"FileBrowser::isInsideFile()" );
+	return true;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::addImage( string s, PanelSimple* p, int x, int y)
 {
-    PanelSimple* pImage = new PanelSimple();
+	PanelSimple* pImage = new PanelSimple();
 
-    pImage->setPosAndSize( x, y, 16, 16 );
-    pImage->setBackground( (char*)s.c_str() );
-    p->add(pImage);
+	pImage->setPosAndSize( x, y, 16, 16 );
+	pImage->setBackground( (char*)s.c_str() );
+	p->add(pImage);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::affiche()
 {
-    WindowsManager& wm = WindowsManager::getInstance();
+	WindowsManager& wm = WindowsManager::getInstance();
 
-    pW->setVisible(true);
-    wm.onTop( pW );
-    wm.changeCapture( panelFilename );
+	pW->setVisible(true);
+	wm.onTop( pW );
+	wm.changeCapture( panelFilename );
 
-    if ( !wm.is_call_back_keyboard( panelFilename ) )
-    {
-        logf( (char*)"FileBrowser::affiche() Ajout callback keyboard" );
-        wm.changeFocus( panelFilename );
-        wm.call_back_keyboard( panelFilename );
-        wm.startKeyboard();
-    }
+	if ( !wm.is_call_back_keyboard( panelFilename ) )
+	{
+		logf( (char*)"FileBrowser::affiche() Ajout callback keyboard" );
+		wm.changeFocus( panelFilename );
+		wm.call_back_keyboard( panelFilename );
+		wm.startKeyboard();
+	}
 
-    //setColor(color);
+	//setColor(color);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::cache()
 {
-    WindowsManager& wm = WindowsManager::getInstance();
+	WindowsManager& wm = WindowsManager::getInstance();
 
-    pW->setVisible(false);
+	pW->setVisible(false);
 
-    while ( wm.is_call_back_keyboard(panelFilename) )
-        wm.sup_call_back_keyboard( panelFilename );
+	while ( wm.is_call_back_keyboard(panelFilename) )
+		wm.sup_call_back_keyboard( panelFilename );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::supCallBacks()
 {
-    WindowsManager& wm = WindowsManager::getInstance();
+	WindowsManager& wm = WindowsManager::getInstance();
 
-    while( wm.is_call_back_keyboard( panelFilename ) )      wm.sup_call_back_keyboard( panelFilename );
+	while( wm.is_call_back_keyboard( panelFilename ) )      wm.sup_call_back_keyboard( panelFilename );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -608,149 +608,149 @@ bool FileBrowser::keyboard(char key, int x, int y)
 	logf( (char*)"FileBrowser::keyboard( %d-%c, %d, %d)", (int)key, key, x, y );
 	log_tab( true );
    
-    WindowsManager& wm = WindowsManager::getInstance();
-    //wm.changeFocus( panelFilename );
-    Panel* p = wm.getFocus();
-    
-    
-    if ( p != NULL )        logf( (char*)"Focus : %d - %s", p->getID(), p->getExtraString().c_str() );
+	WindowsManager& wm = WindowsManager::getInstance();
+	//wm.changeFocus( panelFilename );
+	Panel* p = wm.getFocus();
+	
+	
+	if ( p != NULL )        logf( (char*)"Focus : %d - %s", p->getID(), p->getExtraString().c_str() );
 
-    
-    if ( p == panelFilename   )
-    {
-	    logf( (char*)"supCallBacks %s", p->getExtraString().c_str() );
-        supCallBacks();
-        wm.call_back_keyboard( p );
-    }
-        
+	
+	if ( p == panelFilename   )
+	{
+		logf( (char*)"supCallBacks %s", p->getExtraString().c_str() );
+		supCallBacks();
+		wm.call_back_keyboard( p );
+	}
+		
 
-    wm.startKeyboard();
+	wm.startKeyboard();
 
-    if (   0 <= key &&  key <  'z' )                wm.keyboardFunc( key, x, y);
-    
-    
+	if (   0 <= key &&  key <  'z' )                wm.keyboardFunc( key, x, y);
+	
+	
 	switch(key){ 
 	
 	case 27:
-	    {
-            log( (char*)"Echappe" );
-            cache();
+		{
+			log( (char*)"Echappe" );
+			cache();
 			log_tab( false );
-        return false;
-	    }
-	    break;
+		return false;
+		}
+		break;
 	case 13:
-	    {
-            logf( (char*)"FileBrowser::keyboard() KEY RETRUN ***" );
-            if ( bNewline )
-            {
-                string s = getWorkingDir() + getFilename();
-                logf( (char*)"  %s", (char*)s.c_str() );
+		{
+			logf( (char*)"FileBrowser::keyboard() KEY RETRUN ***" );
+			if ( bNewline )
+			{
+				string s = getWorkingDir() + getFilename();
+				logf( (char*)"  %s", (char*)s.c_str() );
 
-                if ( panelOK->getCallback() != NULL )
-                {
-                    logf( (char*)"  callback NON null extra : %d", panelOK->getCallback()->getExtra() );
+				if ( panelOK->getCallback() != NULL )
+				{
+					logf( (char*)"  callback NON null extra : %d", panelOK->getCallback()->getExtra() );
 
-                    switch(panelOK->getCallback()->getExtra())
-                    {
-                    case 0:
-                    {
-                        panelOK->getCallback()->callback( true, 1, (char*)s.c_str() );
-                    }
-                    break;
-                    case 10:
-                    {
-                        panelOK->getCallback()->callback( true, 10, (char*)s.c_str() );
-                        logf( (char*)"  Extra %d", panelOK->getCallback()->getExtra() ); 
-                    }    
-                    break;
-                    case 11:
-                    {
-                        panelOK->getCallback()->callback( true, 11, (char*)s.c_str() );
-                        logf( (char*)"  Extra %d", panelOK->getCallback()->getExtra() ); 
-                    }    
-                    break;
-                    case 12:
-                    {
-                        panelOK->getCallback()->callback( true, 12, (char*)s.c_str() );
-                        logf( (char*)"  Extra %d", panelOK->getCallback()->getExtra() );
-                        cache();
-                    }    
-                    break;
-                    }
-                }
-                else
-                {
-                    logf( (char*)"  callback null " );
-                }
-                
-                //if ( panelOK->getCallback() != NULL &&  panelOK->getCallback()->getExtra() == 10)       
-                //    panelOK->getCallback()->callback( true, 1, (char*)s.c_str() );
-            }
-            else
-            {
-                logf( (char*)"Retour chariot non pris en compte bNewline=%s", BOOL2STR(bNewline) ); 
-            }
-            //cb_ok_release_left(0,0);
-            
-	    }
-	    break;
-    /*
+					switch(panelOK->getCallback()->getExtra())
+					{
+					case 0:
+					{
+						panelOK->getCallback()->callback( true, 1, (char*)s.c_str() );
+					}
+					break;
+					case 10:
+					{
+						panelOK->getCallback()->callback( true, 10, (char*)s.c_str() );
+						logf( (char*)"  Extra %d", panelOK->getCallback()->getExtra() ); 
+					}    
+					break;
+					case 11:
+					{
+						panelOK->getCallback()->callback( true, 11, (char*)s.c_str() );
+						logf( (char*)"  Extra %d", panelOK->getCallback()->getExtra() ); 
+					}    
+					break;
+					case 12:
+					{
+						panelOK->getCallback()->callback( true, 12, (char*)s.c_str() );
+						logf( (char*)"  Extra %d", panelOK->getCallback()->getExtra() );
+						cache();
+					}    
+					break;
+					}
+				}
+				else
+				{
+					logf( (char*)"  callback null " );
+				}
+				
+				//if ( panelOK->getCallback() != NULL &&  panelOK->getCallback()->getExtra() == 10)       
+				//    panelOK->getCallback()->callback( true, 1, (char*)s.c_str() );
+			}
+			else
+			{
+				logf( (char*)"Retour chariot non pris en compte bNewline=%s", BOOL2STR(bNewline) ); 
+			}
+			//cb_ok_release_left(0,0);
+			
+		}
+		break;
+	/*
 	case 'a':
-	    {
-            scrollDir( 1 );
-	    }
-	    break;
+		{
+			scrollDir( 1 );
+		}
+		break;
 
 	case 'A':
-	    {
-            scrollDir( -1 );
-	    }
-	    break;
+		{
+			scrollDir( -1 );
+		}
+		break;
 
 	case 'b':
-	    {
-            scrollFile( 1 );
-	    }
-	    break;
+		{
+			scrollFile( 1 );
+		}
+		break;
 
 	case 'B':
-	    {
-            scrollFile( -1 );
-	    }
-	    break;
-    */
-    default:
-        {
-            logf((char*)" - Pas de traitement" );
-        }
-        break;
+		{
+			scrollFile( -1 );
+		}
+		break;
+	*/
+	default:
+		{
+			logf((char*)" - Pas de traitement" );
+		}
+		break;
 	}
 
 	log_tab( false );
 
-    return true;
+	return true;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::scrollDir( int n )
 {
-    if ( n!=1 && n!=-1 )            return;
-    
-    dirScroll += n;
-    if( dirScroll > 0)	{
-    	dirScroll = 0;
-    	return;
-    }
-    vector<Panel*>& childs = panelDir->getChilds();
-    for ( int i=0; i<childs.size(); i++ )
-    {
-        int x = childs[i]->getPosX();
-        int y = childs[i]->getPosY() + n * DY;
-        childs[i]->setPos( x, y );
-    }
-    //logf( (char*)"FileBrowser::scrollDir( %d )   dirScoll = %d", n, dirScroll );
+	if ( n!=1 && n!=-1 )            return;
+	
+	dirScroll += n;
+	if( dirScroll > 0)	{
+		dirScroll = 0;
+		return;
+	}
+	vector<Panel*>& childs = panelDir->getChilds();
+	for ( int i=0; i<childs.size(); i++ )
+	{
+		int x = childs[i]->getPosX();
+		int y = childs[i]->getPosY() + n * DY;
+		childs[i]->setPos( x, y );
+	}
+	//logf( (char*)"FileBrowser::scrollDir( %d )   dirScoll = %d", n, dirScroll );
 
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -758,34 +758,34 @@ void FileBrowser::scrollDir( int n )
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::scrollFile( int n )
 {
-    if ( n!=1 && n!=-1 )            return;
-    
-    fileScroll += n;
-    if( fileScroll > 0)	{
-    	fileScroll = 0;
-    	return;
-    }
+	if ( n!=1 && n!=-1 )            return;
+	
+	fileScroll += n;
+	if( fileScroll > 0)	{
+		fileScroll = 0;
+		return;
+	}
 
-    vector<Panel*>& childs = panelFile->getChilds();
-    int max =  panelFile->getPosDY() / DY - 1;
+	vector<Panel*>& childs = panelFile->getChilds();
+	int max =  panelFile->getPosDY() / DY - 1;
 
-    for ( int i=0; i<childs.size(); i++ )
-    {
-        int x = childs[i]->getPosX();
-        int y = childs[i]->getPosY() + n * DY;
-        if ( y < 0 )
-        {
-            y = max * DY;
-            x -= DXFile;
-        }
-        if ( y > (max*DY) )
-        {
-            y = 0;
-            x += DXFile;
-        }
-        
-        childs[i]->setPos( x, y );
-    }
+	for ( int i=0; i<childs.size(); i++ )
+	{
+		int x = childs[i]->getPosX();
+		int y = childs[i]->getPosY() + n * DY;
+		if ( y < 0 )
+		{
+			y = max * DY;
+			x -= DXFile;
+		}
+		if ( y > (max*DY) )
+		{
+			y = 0;
+			x += DXFile;
+		}
+		
+		childs[i]->setPos( x, y );
+	}
 	
 	//logf( (char*)"FileBrowser::scrollFile(%d) fileScrol=%d", n, fileScroll );
 }
@@ -794,23 +794,23 @@ void FileBrowser::scrollFile( int n )
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::mouseOverDir(int x, int y)
 {
-    vector<PanelText*>& childs = (vector<PanelText*>&)panelDir->getChilds();
+	vector<PanelText*>& childs = (vector<PanelText*>&)panelDir->getChilds();
 	
 	int i;
-    for ( i=0; i<childs.size(); i++ )
-    {
-    	if ( typeid(*(childs[i])) != typeid(PanelText) ) {
-    		continue;
-    	}
+	for ( i=0; i<childs.size(); i++ )
+	{
+		if ( typeid(*(childs[i])) != typeid(PanelText) ) {
+			continue;
+		}
 
-    	PanelText* pChild = childs[i];
+		PanelText* pChild = childs[i];
 
-        int X  = pChild->getPosX();
-        int Y  = pChild->getPosY();
-        int dX = panelDir->getDX();
-        int dY = DY;//pChild->getDY();
-        
-        if (	0<=x && x<(X+dX)
+		int X  = pChild->getPosX();
+		int Y  = pChild->getPosY();
+		int dX = panelDir->getDX();
+		int dY = DY;//pChild->getDY();
+		
+		if (	0<=x && x<(X+dX)
 			&&	Y<=y && y<(Y+dY) )
 		{
 			if (	pOldDir != pChild )
@@ -836,17 +836,17 @@ void FileBrowser::mouseOverDir(int x, int y)
 				return;
 			}
 			break;
-	    }
+		}
 		else
 		if ( pChild )					pChild->setColor( 0xFFffFFFF );
-    }
+	}
 	if ( i==childs.size() )
 	{
 		if ( pOldDir )			pOldDir->setColor( 0x000000FF );
 		panelInverseDir->setVisible(false);
 		pOldDir = NULL;
 	}
-    
+	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -854,24 +854,24 @@ void FileBrowser::mouseOverDir(int x, int y)
 void FileBrowser::mouseOverFile(int x, int y)
 {
 	//logf( (char*)"FileBrowser::isMouseOver(%d,%d)", x, y );
-    vector<Panel*>& childs = panelFile->getChilds();
+	vector<Panel*>& childs = panelFile->getChilds();
 
 	int i;
-    for ( i=0; i<childs.size(); i++ )
-    {
-    	if ( typeid(*(childs[i])) != typeid(PanelText) ) {
-    		continue;
-    	}
-    	
-    	PanelText* pChild = (PanelText*)childs[i];
-    	
-        int X  = pChild->getPosX();
-        int Y  = pChild->getPosY();
-        int dX = pChild->getDX();        if ( dX > DXFile )	dX = DXFile;
-        int dY = DY;					//pChild->getDY();
+	for ( i=0; i<childs.size(); i++ )
+	{
+		if ( typeid(*(childs[i])) != typeid(PanelText) ) {
+			continue;
+		}
+		
+		PanelText* pChild = (PanelText*)childs[i];
+		
+		int X  = pChild->getPosX();
+		int Y  = pChild->getPosY();
+		int dX = pChild->getDX();        if ( dX > DXFile )	dX = DXFile;
+		int dY = DY;					//pChild->getDY();
 		//printf( "%d-%d %dx%d\n", Y, Y, dX, dY );
-        
-        if (	X<=x && x<(X+dX)
+		
+		if (	X<=x && x<(X+dX)
 			&&	Y<=y && y<(Y+dY) )
 		{
 			if( pOldFile!=pChild )
@@ -914,10 +914,10 @@ void FileBrowser::mouseOverFile(int x, int y)
 				break;
 			}
 			break;
-	    }
+		}
 		else
 		if ( pChild )					pChild->setColor( 0xFFffFFFF );
-    }
+	}
 
 	//logf( (char*)"FileBrowser::mouseOverFile(%d, %d) resultat %d/%d", x, y, i, childs.size() );
 	if ( i == childs.size() )
@@ -936,61 +936,61 @@ void FileBrowser::mouseOverFile(int x, int y)
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setCallBackOK(ButtonCallBack* p)
 {
-    panelOK->setCallBack(p);
+	panelOK->setCallBack(p);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setCallBackQUIT(ButtonCallBack* p)
 {
-    panelQuit->setCallBack(p);
+	panelQuit->setCallBack(p);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setCallBack(ButtonCallBack* p)
 {
-    panelOK->setCallBack(p);
-    panelQuit->setCallBack(p);
+	panelOK->setCallBack(p);
+	panelQuit->setCallBack(p);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setExtra( int ii)
 {
-    panelOK->setExtra( ii );
-    panelQuit->setExtra( ii );
+	panelOK->setExtra( ii );
+	panelQuit->setExtra( ii );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setColor( unsigned long c)
 {
-    logf( (char*)"FileBrowser::setColor(%08X), c " );
-    
-    color = c;
-    pW->setColor( color );
-    panelDir->setColor( color );
-    panelFile->setColor( color );
-    panelDirName->setColor(color);
-    panelFilename->setColor(color);
+	logf( (char*)"FileBrowser::setColor(%08X), c " );
+	
+	color = c;
+	pW->setColor( color );
+	panelDir->setColor( color );
+	panelFile->setColor( color );
+	panelDirName->setColor(color);
+	panelFilename->setColor(color);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setFocus()
 {
-    logf( (char*)"FileBrowser::setFocus()" );
-    
-    WindowsManager& wm = WindowsManager::getInstance();
-    wm.changeFocus( panelFilename );
+	logf( (char*)"FileBrowser::setFocus()" );
+	
+	WindowsManager& wm = WindowsManager::getInstance();
+	wm.changeFocus( panelFilename );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void FileBrowser::setFilename( string s )
 {
-    panelFilename->changeText( s );
+	panelFilename->changeText( s );
 	panelFilename->resetCursor();
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1029,32 +1029,32 @@ void FileBrowser::loadSkin( PanelWindow::SKIN s )
 //--------------------------------------------------------------------------------------------------------------------
 ButtonOK::ButtonOK( FileBrowser* p )
 {
-    pFB = p;
-    pCallBack = NULL;
+	pFB = p;
+	pCallBack = NULL;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void ButtonOK::releaseLeft( int xm, int ym )
 {
-    logf( (char*)"ButtonOK::releaseLeft(xm, ym) " );
-    
-    string s = pFB->getWorkingDir() + pFB->getFilename();
-    logf( (char*)"  extra: %d '%s'", getExtra(), (char*)s.c_str() );
-    
-    if ( pCallBack == NULL )                logf( (char*)"  callback null " );
-    else                                    logf( (char*)"  callback NON null " );
+	logf( (char*)"ButtonOK::releaseLeft(xm, ym) " );
+	
+	string s = pFB->getWorkingDir() + pFB->getFilename();
+	logf( (char*)"  extra: %d '%s'", getExtra(), (char*)s.c_str() );
+	
+	if ( pCallBack == NULL )                logf( (char*)"  callback null " );
+	else                                    logf( (char*)"  callback NON null " );
 
-    
-    logf( (char*)"  Extra %d", getExtra() );
+	
+	logf( (char*)"  Extra %d", getExtra() );
 
-    if ( pCallBack == NULL )                setCurrentDirectory( s );
-    else {
-    	pCallBack->callback( true, getExtra(), (char*)s.c_str() );
-    }
+	if ( pCallBack == NULL )                setCurrentDirectory( s );
+	else {
+		pCallBack->callback( true, getExtra(), (char*)s.c_str() );
+	}
 
 
-    pFB->cache();
+	pFB->cache();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1063,18 +1063,18 @@ void ButtonOK::releaseLeft( int xm, int ym )
 //--------------------------------------------------------------------------------------------------------------------
 ButtonQUIT::ButtonQUIT( FileBrowser* p )
 {
-    pFB = p;
+	pFB = p;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void ButtonQUIT::releaseLeft( int xm, int ym )
 {
-    logf( (char*)"ButtonQUIT::releaseLeft(%d, %d)", xm, ym );
-    
-    if ( pCallBack != NULL )                pCallBack->callback( false, -1, (char*)"" );
+	logf( (char*)"ButtonQUIT::releaseLeft(%d, %d)", xm, ym );
+	
+	if ( pCallBack != NULL )                pCallBack->callback( false, -1, (char*)"" );
 
-    pFB->cache();
+	pFB->cache();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

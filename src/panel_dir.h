@@ -17,10 +17,10 @@ class FileBrowser;
 class PanelDir : public PanelSimple
 {
 protected:
-    FileBrowser*                    pFB;
-    
+	FileBrowser*                    pFB;
+	
 public:
-    PanelDir(FileBrowser*);
+	PanelDir(FileBrowser*);
 
 	virtual void		wheelUp( int, int);
 	virtual void		wheelDown( int, int);

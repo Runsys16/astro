@@ -34,7 +34,7 @@ private:
 	unsigned char*				new_exif_data	= nullptr;
 	unsigned int				new_exif_len	= 0;
 
-    vector<unsigned char>		out_jpeg;
+	vector<unsigned char>		out_jpeg;
 
 
 public:

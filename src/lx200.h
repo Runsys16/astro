@@ -50,45 +50,45 @@ using namespace std;
 SINGLETON_BEGIN( LX200 )
 
 protected:
-    std::thread                 th_lx200_listen;
+	std::thread                 th_lx200_listen;
 
-    int                         sock_lx200;
-    int                         sock_listen_lx200;
-    unsigned					uPort_lx200;
-    
-    double						dRA;
-    double						dDC;
+	int                         sock_lx200;
+	int                         sock_listen_lx200;
+	unsigned					uPort_lx200;
+	
+	double						dRA;
+	double						dDC;
 
-    bool                        bListen;
-    bool                        bLx200;
-    
-    string						IP_LX200;
-    string						sIP_lx200;
-    
+	bool                        bListen;
+	bool                        bLx200;
+	
+	string						IP_LX200;
+	string						sIP_lx200;
+	
 #ifndef TARGET_ARM
 #ifdef PANEL_LX200_DEBUG
-    PanelDebug					panel_debug;
+	PanelDebug					panel_debug;
 #endif
 #endif
 public:
-							    LX200();
-    
-    void                        traite_command_G( char*, int);
-    void                        traite_command_M( char*, int);
-    void                        traite_command_Q( char*, int);
-    void                        traite_command_R( char*, int);
-    void                        traite_command_S( char*, int);
-    void                        traite_connexion_lx200();
-    void                        thread_listen_lx200();
-    void                        start_lx200();
+								LX200();
+	
+	void                        traite_command_G( char*, int);
+	void                        traite_command_M( char*, int);
+	void                        traite_command_Q( char*, int);
+	void                        traite_command_R( char*, int);
+	void                        traite_command_S( char*, int);
+	void                        traite_connexion_lx200();
+	void                        thread_listen_lx200();
+	void                        start_lx200();
    
-    void                        write_lx200( char* s);
-    void                        write_lx200( int, char* s, int);
-    void                        write_lx200( int, char* s, int, bool );
-    
-    void                        close_all();
+	void                        write_lx200( char* s);
+	void                        write_lx200( int, char* s, int);
+	void                        write_lx200( int, char* s, int, bool );
+	
+	void                        close_all();
 
-    void                        print_list();
+	void                        print_list();
 
 inline bool                     is_connect()						{ return sock_lx200 != -1; }
 
@@ -98,8 +98,8 @@ inline PanelDebug*				getPanel()							{ return &panel_debug; }
 	void						setColor( uint32_t );
 #endif
 #endif    
-    
-    
+	
+	
 SINGLETON_END()
 
 #endif

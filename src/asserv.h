@@ -20,20 +20,20 @@ private:
 	vec3							vAD;
 	vec3							vDC;
 	
-    ivec2							vDeplaceDepuis;
+	ivec2							vDeplaceDepuis;
 	vec2							vRefSuivi;
 
 	float							fTimeCpt;
 	double							dEcart;
 	
 public:
-    Asservissement();
-    ~Asservissement();
-    
-    void                            init();
-    void                            load_var( string& name );
-    void							commande( int&, int&);
-    void							commande( vec3& V );
+	Asservissement();
+	~Asservissement();
+	
+	void                            init();
+	void                            load_var( string& name );
+	void							commande( int&, int&);
+	void							commande( vec3& V );
 
 	void							compute_matrix();
 	void							print_ecart();

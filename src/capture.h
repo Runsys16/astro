@@ -24,88 +24,88 @@ class Capture : public PanelWindow, PanelButtonCallback, Notification
 {
 protected:
 	int							ID;
-    bool                        bNewBackground;
-    bool                        bFirst;
-    bool                        bIconized;
-    bool                        bFullScreen;
-    bool                        bFits;
-    bool						bAfficheInfoFits;
-    bool						bAfficheInfoSouris;
-    bool						bAfficheGrille;
-    bool						bAfficheCorrectionFits;
-    bool						bAfficheGraph;
-    bool						bTraiteReleaseLeft;
-    
-    sPos						sPosSvg;
-    
-    vector<string>              filenames;
-    string                      filename;
-    string                      dirname;
-    string                      basename;
-    
-    bool						bAffGraph;
+	bool                        bNewBackground;
+	bool                        bFirst;
+	bool                        bIconized;
+	bool                        bFullScreen;
+	bool                        bFits;
+	bool						bAfficheInfoFits;
+	bool						bAfficheInfoSouris;
+	bool						bAfficheGrille;
+	bool						bAfficheCorrectionFits;
+	bool						bAfficheGraph;
+	bool						bTraiteReleaseLeft;
+	
+	sPos						sPosSvg;
+	
+	vector<string>              filenames;
+	string                      filename;
+	string                      dirname;
+	string                      basename;
+	
+	bool						bAffGraph;
 
 	FindStar*					pFindStar;
-    PanelGraph*					pGraph;
-    sPos						sPosGraph;
-    PanelDebug*					pInfoGraph;
-    PanelCapture*               panelCapture;
-    PanelText*                  pTitre;
-    PanelText*                  pNbStars;
-    PanelText*                  pNbVizier;
+	PanelGraph*					pGraph;
+	sPos						sPosGraph;
+	PanelDebug*					pInfoGraph;
+	PanelCapture*               panelCapture;
+	PanelText*                  pTitre;
+	PanelText*                  pNbStars;
+	PanelText*                  pNbVizier;
 
-    PanelSimple*                pFermer;
-    PanelSimple*                pIconiser;
-    PanelSimple*                pMaximiser;
+	PanelSimple*                pFermer;
+	PanelSimple*                pIconiser;
+	PanelSimple*                pMaximiser;
 
-    
-    struct readBackground       readBgr;
-    Fits *                      fits;
+	
+	struct readBackground       readBgr;
+	Fits *                      fits;
 
 public :
-    Capture();
-    Capture(string);
-    Capture(string, string);
-    ~Capture();
-    
-    void						init();
-    void						charge( string, string );
-    void						charge_vars_findstar();
+	Capture();
+	Capture(string);
+	Capture(string, string);
+	~Capture();
+	
+	void						init();
+	void						charge( string, string );
+	void						charge_vars_findstar();
 	void						charge_vars_graph();
-    
-    void                        pooling();
-    
-    virtual void                update();
-    virtual void                updatePos();
-    		void                updatePosIcones();
+	
+	void                        pooling();
+	
+	virtual void                update();
+	virtual void                updatePos();
+			void                updatePosIcones();
 
-    virtual void                clickLeft( int, int);
-    virtual void                releaseLeft( int, int);
+	virtual void                clickLeft( int, int);
+	virtual void                releaseLeft( int, int);
 
-    virtual void                callback(void *p);
+	virtual void                callback(void *p);
 
-    void                        create_icones();
-    void                        create_preview();
-    
-    void                        resize(int,int);
-    void                        resize(int,int,int,int);
-    void                        fullscreen();
-    void						iconize(int, int, int, int);
+	void                        create_icones();
+	void                        create_preview();
+	
+	void                        resize(int,int);
+	void                        resize(int,int,int,int);
+	void                        fullscreen();
+	void						iconize(int, int, int, int);
 	void                     	iconize();
 	void						restaure();
 
-    void                        on_top();
-    void                        addStar(int,int);
+	void                        on_top();
+	void                        addStar(int,int);
 
-    void                        show();
-    void                        hide();
-    
-    void                        setColor(long);
+	void                        show();
+	void                        hide();
+	
+	void                        setColor(long);
 
-    void                        afficheFitsDic();
-    void                        afficheFits();
-    void                        afficheInfoFits();
-    void                        afficheInfoFits(bool);
+	void                        afficheFitsDic();
+	void                        afficheFits();
+	void                        afficheInfoFits();
+	void                        afficheInfoFits(bool);
 
 	void						export_stars();
 	void						export_vizier();
@@ -135,7 +135,7 @@ virtual void					notifie( unsigned, void* );
 
 virtual int						getInfo()									{ return ID; }
 virtual int						getTypePanel()								{ return TYPE_CAPTURE; }
-    
+	
 inline bool	 					getAffGraph()                               { return bAfficheGraph; }
 inline rb_t *                   getRB()                                     { return &readBgr; }
 

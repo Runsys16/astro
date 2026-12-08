@@ -34,9 +34,9 @@ protected:
 	ConsoleFonctionMap				FonctionMap;
 
 public:
-    Console();
-    
-    void                            initMap();
+	Console();
+	
+	void                            initMap();
 	virtual void					callback_cmd(std::string);
 	
 	void                            cmd_null();

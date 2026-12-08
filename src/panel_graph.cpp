@@ -11,7 +11,7 @@
 //--------------------------------------------------------------------------------------------------------------------
 PanelGraph::~PanelGraph()
 {
-    logf( (char*)"Destructeur  PanelGraph::~PanelGraph()" );
+	logf( (char*)"Destructeur  PanelGraph::~PanelGraph()" );
 
 	sup( pTitre );
 	delete pTitre;
@@ -36,16 +36,16 @@ PanelGraph::~PanelGraph()
 //--------------------------------------------------------------------------------------------------------------------
 PanelGraph::PanelGraph()
 {
-    logf( (char*)"Constructeur  PanelGraph::PanelGraph()" );
-    log_tab(true);
-    
+	logf( (char*)"Constructeur  PanelGraph::PanelGraph()" );
+	log_tab(true);
+	
 	WindowsManager&     wm  = WindowsManager::getInstance();
-    VarManager&         var = VarManager::getInstance();
+	VarManager&         var = VarManager::getInstance();
 
-    init_var();
-    setSize( 1000, 400 );
+	init_var();
+	setSize( 1000, 400 );
 
-    setBackground((char*)"images/background.tga");
+	setBackground((char*)"images/background.tga");
 	pTitre = new PanelText( (char*)"",  PanelText::NORMAL_FONT, 10, 5  );
 	pTitre->setAlign( PanelText::CENTER );
 	add( pTitre );
@@ -58,22 +58,22 @@ PanelGraph::PanelGraph()
 	pButtonQUIT->setExtraString("ButtonQUIT (graph)");
 	add( pButtonQUIT );
 	pButtonQUIT->setPosAndSize( 100, 10, 16, 16 ); 
-    
-    setExtraString("PanelGraph");
+	
+	setExtraString("PanelGraph");
 
-    log_tab(false);
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::init_var()
 {
-    VarManager&         var = VarManager::getInstance();
-    
-    dXmin			=   500.0;
-    dXmax			= 55000.0;
-    dYmin			=     7.0;
-    dYmax			=    16.0;
+	VarManager&         var = VarManager::getInstance();
+	
+	dXmin			=   500.0;
+	dXmax			= 55000.0;
+	dYmin			=     7.0;
+	dYmax			=    16.0;
 
 	bLogX			= false;
 	bLogY			= false;
@@ -153,21 +153,21 @@ void PanelGraph::graph2panel( vec2& __v )
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::glCercle(int x, int y, int rayon)
 {
-    double step = 80.0/(double)rayon;
-    if ( step < 1.0 )           step = 1.0;
-    
-    //logf ( (char*)" rayon %d   step %0.2f", rayon, step );
-    
+	double step = 80.0/(double)rayon;
+	if ( step < 1.0 )           step = 1.0;
+	
+	//logf ( (char*)" rayon %d   step %0.2f", rayon, step );
+	
 	glBegin(GL_LINE_LOOP);
 
-        for( double i=0; i<=360.0; i+=step )
-        {
-            double fx = (double)x+ (double)rayon*cos(DEG2RAD(i)) + getPosX(); 
-            double fy = (double)y+ (double)rayon*sin(DEG2RAD(i)) + getPosY();
-            glVertex2i(fx,fy);
-        }
-        
-    glEnd();        
+		for( double i=0; i<=360.0; i+=step )
+		{
+			double fx = (double)x+ (double)rayon*cos(DEG2RAD(i)) + getPosX(); 
+			double fy = (double)y+ (double)rayon*sin(DEG2RAD(i)) + getPosY();
+			glVertex2i(fx,fy);
+		}
+		
+	glEnd();        
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -181,15 +181,15 @@ void PanelGraph::glCercle(vec2 v, int rayon)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::glCroix( int x,  int y,  int dx,  int dy )
 {
-    x += getPosX();// + dx_screen;
-    y += getPosY();// + dy_screen;
+	x += getPosX();// + dx_screen;
+	y += getPosY();// + dy_screen;
 
 	glBegin(GL_LINES);
 
-	    glVertex2i(x, y-dy);         glVertex2i(x, y+dy);
-	    glVertex2i(x-dx, y);         glVertex2i(x+dx, y);
+		glVertex2i(x, y-dy);         glVertex2i(x, y+dy);
+		glVertex2i(x-dx, y);         glVertex2i(x+dx, y);
 
-    glEnd();        
+	glEnd();        
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -203,17 +203,17 @@ void PanelGraph::glCroix( vec2 v, vec2 delta )
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::glLine( int x, int y, int dx,  int dy )
 {
-    int delta_x = 0;
-    int delta_y = 0;
-    
-    x += getPosX();// + dx_screen;
-    y += getPosY();// + dy_screen;
-    
+	int delta_x = 0;
+	int delta_y = 0;
+	
+	x += getPosX();// + dx_screen;
+	y += getPosY();// + dy_screen;
+	
 	glBegin(GL_LINES);
 
-        glVertex2i(x,y);                glVertex2i(x+dx,y+dy);
+		glVertex2i(x,y);                glVertex2i(x+dx,y+dy);
 
-    glEnd();        
+	glEnd();        
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -227,22 +227,22 @@ void PanelGraph::glLine( vec2 v, vec2 delta )
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::glCarre( int x, int y, int dx,  int dy )
 {
-    int delta_x = 0;
-    int delta_y = 0;
-    
-    x += getPosX();// + dx_screen;
-    y += getPosY();// + dy_screen;
-    
+	int delta_x = 0;
+	int delta_y = 0;
+	
+	x += getPosX();// + dx_screen;
+	y += getPosY();// + dy_screen;
+	
 	x = x-dx;
 	y = y-dy;
 	glBegin(GL_LINE_LOOP);
-        
-        glVertex2i(x,y);                
-        glVertex2i(x+2*dx,y);
-        glVertex2i(x+2*dx,y+2*dy);
-        glVertex2i(x,y+2*dy);
+		
+		glVertex2i(x,y);                
+		glVertex2i(x+2*dx,y);
+		glVertex2i(x+2*dx,y+2*dy);
+		glVertex2i(x,y+2*dy);
 
-    glEnd();        
+	glEnd();        
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -257,40 +257,40 @@ void PanelGraph::glCarre( vec2 v, vec2 delta )
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::glEchelleAxe( int AXE, int SIZE, float max, float min, PanelText* pMax, PanelText* pMin )
 {
-    VarManager& var = VarManager::getInstance();
+	VarManager& var = VarManager::getInstance();
 
-    float gris = 0.3;
-    vcf4 color, colorLimit, colorAxe;
-    
-    if ( var.getb("bNuit") )
-    {
-        color       = vcf4( gris, 0.0, 0.0, 1.0 );    
-        colorLimit  = vcf4( 0.8, 0.0, 0.0, 1.0 );    
-        colorAxe    = cGrisF;
-    }
-    else                            
-    {
-        color       = vcf4( gris, gris, gris, 1.0 );
-        colorLimit  = vcf4( 1.0, 0.0, 0.0, 1.0 );
-        colorAxe    = cGrisF;
-    }
-    
-    glBegin(GL_LINES);
+	float gris = 0.3;
+	vcf4 color, colorLimit, colorAxe;
+	
+	if ( var.getb("bNuit") )
+	{
+		color       = vcf4( gris, 0.0, 0.0, 1.0 );    
+		colorLimit  = vcf4( 0.8, 0.0, 0.0, 1.0 );    
+		colorAxe    = cGrisF;
+	}
+	else                            
+	{
+		color       = vcf4( gris, gris, gris, 1.0 );
+		colorLimit  = vcf4( 1.0, 0.0, 0.0, 1.0 );
+		colorAxe    = cGrisF;
+	}
+	
+	glBegin(GL_LINES);
 
-    glEnd();        
+	glEnd();        
 
 
-    glBegin(GL_LINES);
-    glEnd();        
-        glDisable(GL_LINE_STIPPLE);    
-        glColor4fv( (GLfloat*)&colorAxe );
+	glBegin(GL_LINES);
+	glEnd();        
+		glDisable(GL_LINE_STIPPLE);    
+		glColor4fv( (GLfloat*)&colorAxe );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::glEchelle()
 {
-    VarManager& var = VarManager::getInstance();
+	VarManager& var = VarManager::getInstance();
 
 }
 */
@@ -753,33 +753,33 @@ void PanelGraph::displayGL(void)
 	if ( !visible )			return;
 
 	WindowsManager& wm  = WindowsManager::getInstance();
-    VarManager&     var = VarManager::getInstance();
+	VarManager&     var = VarManager::getInstance();
 
-    PanelWindow::displayGL();
-    
+	PanelWindow::displayGL();
+	
 
-    float height = (float)wm.getHeight();
+	float height = (float)wm.getHeight();
 	int   scx  = getX();
 	int   scy  = height - getDY() - getY();
 	int   scdx = getDX();
 	int   scdy = getDY();
-    
-    glScissor( scx, scy, scdx, scdy );
-    glEnable( GL_SCISSOR_TEST );
+	
+	glScissor( scx, scy, scdx, scdy );
+	glEnable( GL_SCISSOR_TEST );
 
-    	displayAxes();
-    	if ( cStar.size() != 0 )		displayCourbeStar();
-    	if ( cVizi.size() != 0 )		displayCourbeVizi();
+		displayAxes();
+		if ( cStar.size() != 0 )		displayCourbeStar();
+		if ( cVizi.size() != 0 )		displayCourbeVizi();
 
-    glDisable( GL_SCISSOR_TEST );
+	glDisable( GL_SCISSOR_TEST );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::resetCourbeStar()
 {
-    cStar.clear();
-    cSort.clear();
+	cStar.clear();
+	cSort.clear();
 
 	for( int i=0; i<tAbsPanel.size(); i++ )			sup( tAbsPanel[i] );
 	for( int i=0; i<tOrdPanelG.size(); i++ )		sup( tOrdPanelG[i] );
@@ -789,20 +789,20 @@ void PanelGraph::resetCourbeStar()
 	for( int i=0; i<tOrdPanelG.size(); i++ )		delete tOrdPanelG[i];
 	for( int i=0; i<tOrdPanelD.size(); i++ )		delete tOrdPanelD[i];
 
-    tAbsPanel.clear();
-    tAbsVec2.clear();
-    tOrdPanelG.clear();
-    tOrdVec2G.clear();
-    tOrdPanelD.clear();
-    tOrdVec2D.clear();
+	tAbsPanel.clear();
+	tAbsVec2.clear();
+	tOrdPanelG.clear();
+	tOrdVec2G.clear();
+	tOrdPanelD.clear();
+	tOrdVec2D.clear();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::resetCourbeVizi()
 {
-    cVizi.clear();
-    cSort.clear();
+	cVizi.clear();
+	cSort.clear();
 
 	for( int i=0; i<tAbsPanel.size(); i++ )			sup( tAbsPanel[i] );
 	for( int i=0; i<tOrdPanelG.size(); i++ )		sup( tOrdPanelG[i] );
@@ -812,12 +812,12 @@ void PanelGraph::resetCourbeVizi()
 	for( int i=0; i<tOrdPanelG.size(); i++ )		delete tOrdPanelG[i];
 	for( int i=0; i<tOrdPanelD.size(); i++ )		delete tOrdPanelD[i];
 
-    tAbsPanel.clear();
-    tAbsVec2.clear();
-    tOrdPanelG.clear();
-    tOrdVec2G.clear();
-    tOrdPanelD.clear();
-    tOrdVec2D.clear();
+	tAbsPanel.clear();
+	tAbsVec2.clear();
+	tOrdPanelG.clear();
+	tOrdVec2G.clear();
+	tOrdPanelD.clear();
+	tOrdVec2D.clear();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -854,8 +854,8 @@ void PanelGraph::addViziStar( vec2 v, vec2 w )
 	if ( w.x < 0.9999 )				w.x = 0.9999;
 	//if ( doublons_vizi(w) )			w.x = -1.0;//return;
 
-    cVizi.push_back(v);
-    cStar.push_back(w);
+	cVizi.push_back(v);
+	cStar.push_back(w);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -865,7 +865,7 @@ void PanelGraph::addStar( vec2 v )
 	if ( v.x < 0.9999 )				v.x = 0.9999;
 	if ( doublons_star(v) )			v.x = -1.0;//return;
 
-    cStar.push_back(v);
+	cStar.push_back(v);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -876,7 +876,7 @@ void PanelGraph::addVizi( vec2 v )
 	if ( doublons_vizi(v) )			v.x = -1.0;//return;
 
 	//logf( (char*)"Vizi ajout (%0.4lf, %0.4lf", v.x, v.y );
-    cVizi.push_back(v);
+	cVizi.push_back(v);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -884,20 +884,20 @@ void PanelGraph::addVizi( vec2 v )
 vector<vec2>	triStar;
 bool cmp(int i, int j)
 {
-    return triStar[i].x > triStar[j].x;
+	return triStar[i].x > triStar[j].x;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void PanelGraph::sort_all()
 {
-    //sort(cVizi.begin(), cVizi.end(), cmp );
-    //sort(cStar.begin(), cStar.end(), cmp );
-    triStar.clear();
-    cSort.clear();
-    for( int i=0; i<cStar.size(); i++ )	{ triStar.push_back( cStar[i] ); cSort.push_back( i ); }
-    
-    sort(cSort.begin(), cSort.end(), cmp );
+	//sort(cVizi.begin(), cVizi.end(), cmp );
+	//sort(cStar.begin(), cStar.end(), cmp );
+	triStar.clear();
+	cSort.clear();
+	for( int i=0; i<cStar.size(); i++ )	{ triStar.push_back( cStar[i] ); cSort.push_back( i ); }
+	
+	sort(cSort.begin(), cSort.end(), cmp );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -935,14 +935,14 @@ void PanelGraph::updatePos()
 
 	pButtonQUIT->setPos( dx_raw - 20, 4 );
 	
-    PanelWindow::updatePos();
+	PanelWindow::updatePos();
 	update_abs();
 	update_ord();
-    PanelWindow::updatePos();
-    
-    //int x = getPosDX()/2 - pTitre->getPosDX()/2;
-    //pTitre->setPos( x, 10 );
-    
+	PanelWindow::updatePos();
+	
+	//int x = getPosDX()/2 - pTitre->getPosDX()/2;
+	//pTitre->setPos( x, 10 );
+	
 	if ( bNuit )
 	{
 		setColor( 0xFF0000FF );

@@ -27,36 +27,36 @@ class PanelCamera : public PanelWindow, public Convert, public Notification
 	//-----------------------------------------------------------------
 	//-----------------------------------------------------------------
 protected:
-    double              echelle;
-    double				ech_user;
-    double				ech_geo;
-    double              _x;
-    double              _y;
-    double              _dx;
-    double              _dy;
-    
-    rb_t*				pReadBgr;
-    
-    Stars               stars;
-    double              fTime;
-    double              fSens;
-    double              fTimeClign;
-    double              fTime1;
-    bool                bTime1;
-    
-    int                 x_old;
-    int                 y_old;
-    int                 dx_old;
-    int                 dy_old;
-    
-    double              fRefCatalogX;
-    double              fRefCatalogY;
-    int                 fRefCatalogDecalX;
-    int                 fRefCatalogDecalY;
+	double              echelle;
+	double				ech_user;
+	double				ech_geo;
+	double              _x;
+	double              _y;
+	double              _dx;
+	double              _dy;
+	
+	rb_t*				pReadBgr;
+	
+	Stars               stars;
+	double              fTime;
+	double              fSens;
+	double              fTimeClign;
+	double              fTime1;
+	bool                bTime1;
+	
+	int                 x_old;
+	int                 y_old;
+	int                 dx_old;
+	int                 dy_old;
+	
+	double              fRefCatalogX;
+	double              fRefCatalogY;
+	int                 fRefCatalogDecalX;
+	int                 fRefCatalogDecalY;
 
-    Camera*				pCamera;
-    FindStar*			pFindStar;
-    PanelDebug*			pMouseCoord;
+	Camera*				pCamera;
+	FindStar*			pFindStar;
+	PanelDebug*			pMouseCoord;
 	//-----------------------------------------------------------------
 	//-----------------------------------------------------------------
 public:
@@ -94,7 +94,7 @@ virtual void			updatePos();
 		void			screen2tex(double&,double&);
 	//-----------------------------------------------------------------
 	// CLASS Convert
- 	//-----------------------------------------------------------------
+	 //-----------------------------------------------------------------
 virtual	void			screen_2_tex( vec2& );
 virtual	void			screen_2_panel( vec2& );
 virtual	void			tex_2_screen( vec2& );
@@ -103,7 +103,7 @@ virtual	void			panel_2_tex( vec2& );
 virtual	void			panel_2_screen( vec2& );
 virtual	double			get_echelle()									{ return echelle; }
 	//-----------------------------------------------------------------
-    	void			glCercle(int x, int y, int rayon);
+		void			glCercle(int x, int y, int rayon);
 inline	void			glCercle(vec2 v, int r)							{ glCercle( (int)v.x, (int)v.y, r ); }
 
 		void			glCarre( int x,  int y,  int dx,  int dy );

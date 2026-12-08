@@ -9,7 +9,7 @@ static int                      num;
 //--------------------------------------------------------------------------------------------------------------------
 bool fct_tri_capture(string i, string j)
 {
-    return (i.compare(j) < 0);
+	return (i.compare(j) < 0);
 }
 string old_dir = "";
 //--------------------------------------------------------------------------------------------------------------------
@@ -17,132 +17,132 @@ string old_dir = "";
 //--------------------------------------------------------------------------------------------------------------------
 Capture::Capture()
 {
-    logf((char*)"Constructeur Capture() -----------%d", __LINE__ );
-    log_tab(true);
-    
-    logf((char*)"Lit repertoire old_dir : %s", (char*)old_dir.c_str() );
-    
-    pooling();
+	logf((char*)"Constructeur Capture() -----------%d", __LINE__ );
+	log_tab(true);
+	
+	logf((char*)"Lit repertoire old_dir : %s", (char*)old_dir.c_str() );
+	
+	pooling();
 
-    if ( filenames.size() != 0 )
-    {
-        num = num % filenames.size();
-        filename = string( filenames[num] );
-        num++;
-    }
-    else
-    {
-        filename = "";
-        num = -1;
-    }
+	if ( filenames.size() != 0 )
+	{
+		num = num % filenames.size();
+		filename = string( filenames[num] );
+		num++;
+	}
+	else
+	{
+		filename = "";
+		num = -1;
+	}
 
-    vector<string> res = split(filename,"/");
-    dirname = "";
-    
-    int nb = res.size();
-    for( int i=0; i<nb-1; i++ )        dirname += "/" + res[i];
-    dirname = dirname + "/";
+	vector<string> res = split(filename,"/");
+	dirname = "";
+	
+	int nb = res.size();
+	for( int i=0; i<nb-1; i++ )        dirname += "/" + res[i];
+	dirname = dirname + "/";
 
-    basename = res[nb-1];
-    
+	basename = res[nb-1];
+	
 	charge( dirname, basename );
 	if ( bNuit ) 	setColor( VCF4_2_COLOR32(cRouge) );
 
-    log_tab(false);
-    logf((char*)"Constructeur Capture() ----END----" );
+	log_tab(false);
+	logf((char*)"Constructeur Capture() ----END----" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 Capture::Capture(string dir_name, string base_name)
 {
-    logf((char*)"Constructeur Capture(%s, %s) -----------%d", (char*)dir_name.c_str(), (char*)base_name.c_str(), __LINE__ );
-    log_tab(true);
-    charge( dir_name, base_name );
+	logf((char*)"Constructeur Capture(%s, %s) -----------%d", (char*)dir_name.c_str(), (char*)base_name.c_str(), __LINE__ );
+	log_tab(true);
+	charge( dir_name, base_name );
 	if ( bNuit ) 	setColor( VCF4_2_COLOR32(cRouge) );
-    log_tab(false);
-    logf((char*)"Constructeur Capture(%s, %s) -----END------", (char*)dirname.c_str(), (char*)basename.c_str() );
+	log_tab(false);
+	logf((char*)"Constructeur Capture(%s, %s) -----END------", (char*)dirname.c_str(), (char*)basename.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 Capture::Capture(string f )
 {
-    logf((char*)"Constructeur Capture(%s) -----------%d", (char*)f.c_str(), __LINE__ );
-    log_tab(true);
-    
-    filename = f;
+	logf((char*)"Constructeur Capture(%s) -----------%d", (char*)f.c_str(), __LINE__ );
+	log_tab(true);
+	
+	filename = f;
 
-    vector<string> res = split(f,"/");
-    dirname = "";
-    
-    int nb = res.size();
-    
-    for( int i=0; i<nb-1; i++ )        dirname += "/" + res[i];
-    dirname = dirname + "/";
-    basename = res[nb-1];
+	vector<string> res = split(f,"/");
+	dirname = "";
+	
+	int nb = res.size();
+	
+	for( int i=0; i<nb-1; i++ )        dirname += "/" + res[i];
+	dirname = dirname + "/";
+	basename = res[nb-1];
 
-    old_dir = string( dirname );
+	old_dir = string( dirname );
 
-    logf( (char*)"basename : %s", basename.c_str() );
-    setExtraString( "Capture :"+basename );
+	logf( (char*)"basename : %s", basename.c_str() );
+	setExtraString( "Capture :"+basename );
 
 	charge( dirname, basename );
 
 	if ( bNuit ) 	setColor( VCF4_2_COLOR32(cRouge) );
-    log_tab(false);
-    logf((char*)"Constructeur Capture(%s) -----END------", (char*)f.c_str() );
+	log_tab(false);
+	logf((char*)"Constructeur Capture(%s) -----END------", (char*)f.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 Capture::~Capture()
 {
-    logf((char*)"Destructeur Capture::~Capture() -----------" );
-    log_tab(true);
+	logf((char*)"Destructeur Capture::~Capture() -----------" );
+	log_tab(true);
 
 	WindowsManager& wm = WindowsManager::getInstance()	;
 
-    sup(pTitre);
-    sup(panelCapture);
-    sup(pNbStars);
+	sup(pTitre);
+	sup(panelCapture);
+	sup(pNbStars);
 
-    if ( isFits() )     delete fits;
+	if ( isFits() )     delete fits;
 
-    panelCapture->sup(pFermer);
-    panelCapture->sup(pIconiser);
-    panelCapture->sup(pMaximiser);
+	panelCapture->sup(pFermer);
+	panelCapture->sup(pIconiser);
+	panelCapture->sup(pMaximiser);
 
-    sup( panelCapture );
+	sup( panelCapture );
 
 
-    logf((char*)"delete icons de fenetre" );
+	logf((char*)"delete icons de fenetre" );
 	delete		pFermer;
 	delete		pIconiser;
 	delete		pMaximiser;
 
-    logf((char*)"delete le titre" );
+	logf((char*)"delete le titre" );
 	delete pTitre;
-    logf((char*)"delete pNbStars" );
+	logf((char*)"delete pNbStars" );
 	delete pNbStars;
-    logf((char*)"delete pNbVizier" );
+	logf((char*)"delete pNbVizier" );
 	delete pNbVizier;
-    logf((char*)"delete le panelCapture" );
+	logf((char*)"delete le panelCapture" );
 	delete panelCapture;
 	
 	filenames.clear();
-    logf((char*)"Reste %d fenetre", getNbPanel() );
+	logf((char*)"Reste %d fenetre", getNbPanel() );
 
-    
+	
 	wm.sup( this );
 
-    logf((char*)"delete pInfoGraph" );
+	logf((char*)"delete pInfoGraph" );
 	if ( pInfoGraph )	{
 		if ( pGraph) 	pGraph->sup( pInfoGraph );
 		delete pInfoGraph;
 	}	
 	
-    logf((char*)"delete pGraph" );
+	logf((char*)"delete pGraph" );
 	if ( pGraph )	{
 		wm.sup( pGraph );
 		delete pGraph;
@@ -152,8 +152,8 @@ Capture::~Capture()
 
 	if ( pFindStar )		delete pFindStar;
 
-    log_tab(false);
-    logf((char*)"Destructeur Capture::~Capture() -----END------" );
+	log_tab(false);
+	logf((char*)"Destructeur Capture::~Capture() -----END------" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -165,8 +165,8 @@ void Capture::init()
 	//-----------------------------------
 	bAfficheInfoFits	= false;
 	bAfficheGraph		= false;
-    bIconized			= false;
-    bFullScreen			= false;
+	bIconized			= false;
+	bFullScreen			= false;
 
 	pGraph				= NULL;
 	pInfoGraph			= NULL;
@@ -184,30 +184,30 @@ void Capture::init()
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::charge(string dir_name, string base_name)
 {
-    logf((char*)"Capture::charge(%s, %s) -----------%d", (char*)dir_name.c_str(), (char*)base_name.c_str(), __LINE__ );
-    log_tab(true);
-    
-    dirname		= dir_name;
-    basename	= base_name;
-    filename	= dirname + basename;
-    old_dir		= string( dirname );
+	logf((char*)"Capture::charge(%s, %s) -----------%d", (char*)dir_name.c_str(), (char*)base_name.c_str(), __LINE__ );
+	log_tab(true);
+	
+	dirname		= dir_name;
+	basename	= base_name;
+	filename	= dirname + basename;
+	old_dir		= string( dirname );
 
-    logf( (char*)"image : %s", filename.c_str() );
-    setExtraString( "Capture :"+ basename );
+	logf( (char*)"image : %s", filename.c_str() );
+	setExtraString( "Capture :"+ basename );
 
 	init();
-    create_preview();
+	create_preview();
 
-    log_tab(false);
-    logf((char*)"Capture::charge(%s, %s) -----END------", (char*)dirname.c_str(), (char*)basename.c_str() );
+	log_tab(false);
+	logf((char*)"Capture::charge(%s, %s) -----END------", (char*)dirname.c_str(), (char*)basename.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::charge_vars_findstar()
 {
-    logf((char*)"Capture::charge_findstar() -- %d", __LINE__ );
-    log_tab(true);
+	logf((char*)"Capture::charge_findstar() -- %d", __LINE__ );
+	log_tab(true);
 
 	VarManager& var = VarManager::getInstance();
 	bool bSauveVar = var.getSauve();
@@ -266,8 +266,8 @@ void Capture::charge_vars_findstar()
 	// retour a la configuration d'avent
 	var.setSauve( bSauveVar );
 
-    log_tab(false);
-    logf((char*)"Capture::charge_findstar() -----END------" );
+	log_tab(false);
+	logf((char*)"Capture::charge_findstar() -----END------" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -301,108 +301,108 @@ void Capture::charge_vars_graph()
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::pooling()
 {
-    struct dirent *lecture;
-    DIR *rep;
-    //string dirname = getCurrentDirectory();
-    string dirname = old_dir;
-    rep = opendir( dirname.c_str() );
-    if ( rep == NULL )
-    {
-        logf( (char*)"[Erreur] Impossible de charger le repertoire : " );
-        logf( (char*)"[Erreur] %s", (char*)dirname.c_str() );
-    }
-    
-    filenames.clear();
-    
-    
-    while ((lecture = readdir(rep))) {
+	struct dirent *lecture;
+	DIR *rep;
+	//string dirname = getCurrentDirectory();
+	string dirname = old_dir;
+	rep = opendir( dirname.c_str() );
+	if ( rep == NULL )
+	{
+		logf( (char*)"[Erreur] Impossible de charger le repertoire : " );
+		logf( (char*)"[Erreur] %s", (char*)dirname.c_str() );
+	}
+	
+	filenames.clear();
+	
+	
+	while ((lecture = readdir(rep))) {
 
-        string s;
-        int found;
-        s = lecture->d_name;
-        
-        if (        s.find(".png") != string::npos
-               ||   s.find(".fits")!= string::npos
-               ||   s.find(".jpg") != string::npos
-               ||   s.find(".tga") != string::npos
-               ||   s.find(".raw") != string::npos)
-        {
-            string  f =  dirname + s;
-            //logf( (char*)"%s", (char*)f.c_str() );
-            filenames.push_back( f );
-        }
-        
-    }
+		string s;
+		int found;
+		s = lecture->d_name;
+		
+		if (        s.find(".png") != string::npos
+			   ||   s.find(".fits")!= string::npos
+			   ||   s.find(".jpg") != string::npos
+			   ||   s.find(".tga") != string::npos
+			   ||   s.find(".raw") != string::npos)
+		{
+			string  f =  dirname + s;
+			//logf( (char*)"%s", (char*)f.c_str() );
+			filenames.push_back( f );
+		}
+		
+	}
 
-    sort( filenames.begin(), filenames.end(), fct_tri_capture );
+	sort( filenames.begin(), filenames.end(), fct_tri_capture );
 
-    closedir(rep);    
+	closedir(rep);    
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::update()
 {
-    panelCapture->setRB( &readBgr );
+	panelCapture->setRB( &readBgr );
 
-    //panelCapture->updatePos();
+	//panelCapture->updatePos();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::updatePos()
 {
-    //logf( (char*)"Capture::updatePos() ... %s", basename.c_str() );
+	//logf( (char*)"Capture::updatePos() ... %s", basename.c_str() );
 	if ( pInfoGraph )	pInfoGraph->setPos( 50, pGraph->getPosDY() - 110 );
 
-    Panel::updatePos();
-    updatePosIcones();
-    
-    if ( bIconized )	
-    {
-    	pNbStars->setVisible( false);
-    	pNbVizier->setVisible( false);
-    }
-    else
-    {
-    	if ( panelCapture->getStars() && panelCapture->getStars()->size() != 0 )    pNbStars->setVisible( true );
-    	else																    	pNbStars->setVisible( false );
-    	if ( panelCapture->getCatalog() && panelCapture->getCatalog()->size() != 0 )    pNbVizier->setVisible( true );
-    	else																    		pNbVizier->setVisible( false );
+	Panel::updatePos();
+	updatePosIcones();
+	
+	if ( bIconized )	
+	{
+		pNbStars->setVisible( false);
+		pNbVizier->setVisible( false);
+	}
+	else
+	{
+		if ( panelCapture->getStars() && panelCapture->getStars()->size() != 0 )    pNbStars->setVisible( true );
+		else																    	pNbStars->setVisible( false );
+		if ( panelCapture->getCatalog() && panelCapture->getCatalog()->size() != 0 )    pNbVizier->setVisible( true );
+		else																    		pNbVizier->setVisible( false );
 
-    }
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::updatePosIcones()
 {
-    int dx = getDX();
-    int DX = panelCapture->getPosX();
-    int DY = panelCapture->getPosY();
+	int dx = getDX();
+	int DX = panelCapture->getPosX();
+	int DY = panelCapture->getPosY();
 
 
-    pFermer->setPos(    dx - 20*3 -DX, 2 -DY);
-    pMaximiser->setPos( dx - 20*2 -DX, 2 -DY);
-    pIconiser->setPos(  dx - 20*1 -DX, 2 -DY);
-    pNbStars->setPos(	dx - 20*5 -DX, 2 -DY + 20);
-    pNbVizier->setPos(	dx - 20*5 -DX, 2 -DY + 40);
+	pFermer->setPos(    dx - 20*3 -DX, 2 -DY);
+	pMaximiser->setPos( dx - 20*2 -DX, 2 -DY);
+	pIconiser->setPos(  dx - 20*1 -DX, 2 -DY);
+	pNbStars->setPos(	dx - 20*5 -DX, 2 -DY + 20);
+	pNbVizier->setPos(	dx - 20*5 -DX, 2 -DY + 40);
 
 	pFermer->updatePos();
 	pIconiser->updatePos();
 	pMaximiser->updatePos();
 	pNbStars->updatePos();
 	pNbVizier->updatePos();
-    //logf( (char*)"Captures::update() ..." );
-    return;
+	//logf( (char*)"Captures::update() ..." );
+	return;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::clickLeft(int xm, int ym)
 {
-    logf( (char*)"Capture::clickLeft ..." );
-    on_top();
+	logf( (char*)"Capture::clickLeft ..." );
+	on_top();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -452,24 +452,24 @@ void Capture::releaseLeft(int xm, int ym)
 	if ( bIconized )
 	{
 		logf( (char*)"Iconized => traitement impossible" );
-	    bTraiteReleaseLeft = false;
+		bTraiteReleaseLeft = false;
 	}
 	else
 	//--------------------------------------------
 	// ctrl + shift + alt
 	// recherche all
-    if ( iGlutModifier == (GLUT_ACTIVE_CTRL+GLUT_ACTIVE_ALT+GLUT_ACTIVE_SHIFT))    {
+	if ( iGlutModifier == (GLUT_ACTIVE_CTRL+GLUT_ACTIVE_ALT+GLUT_ACTIVE_SHIFT))    {
 		logf( (char*)"CTRL+SHIFT+ALT " );
 		if ( pFindStar == NULL )	create_find_star();
 		
 		pFindStar->setName( getBasename() );
 		pFindStar->click_all();
-    }
-    else
+	}
+	else
 	//--------------------------------------------
 	// shift + alt
 	// recherche
-    if ( iGlutModifier == (GLUT_ACTIVE_ALT+GLUT_ACTIVE_SHIFT))    {
+	if ( iGlutModifier == (GLUT_ACTIVE_ALT+GLUT_ACTIVE_SHIFT))    {
 		logf( (char*)"SHIFT+ALT " );
 		if ( pFindStar == NULL )	create_find_star();
 		
@@ -478,12 +478,12 @@ void Capture::releaseLeft(int xm, int ym)
 
 		pFindStar->setName( getBasename() );
 		pFindStar->click_find_star(vTex);
-    }
-    else
+	}
+	else
 	//--------------------------------------------
 	// ctrl + shift
 	// distribution ligne
-    if ( iGlutModifier == (GLUT_ACTIVE_CTRL+GLUT_ACTIVE_SHIFT))    {
+	if ( iGlutModifier == (GLUT_ACTIVE_CTRL+GLUT_ACTIVE_SHIFT))    {
 		if ( pFindStar == NULL )	create_find_star();
 		
 		vec2 vTex = vec2( xm, ym );
@@ -493,12 +493,12 @@ void Capture::releaseLeft(int xm, int ym)
 
 		pFindStar->setName( getBasename() );
 		pFindStar->click_graph_distri(vTex);
-    }
-    else
+	}
+	else
 	//--------------------------------------------
 	// ctrl + alt
 	// recherche ligne
-    if ( iGlutModifier == (GLUT_ACTIVE_CTRL+GLUT_ACTIVE_ALT))    {
+	if ( iGlutModifier == (GLUT_ACTIVE_CTRL+GLUT_ACTIVE_ALT))    {
 		vec2 vTex = vec2( xm, ym );
 		panelCapture->screen_2_tex( vTex );
 		
@@ -507,9 +507,9 @@ void Capture::releaseLeft(int xm, int ym)
 		
 		pFindStar->setName( getBasename() );
 		pFindStar->click_graph_lum( vTex );
-    }
-    else
-	    bTraiteReleaseLeft = false;
+	}
+	else
+		bTraiteReleaseLeft = false;
 
 	on_top();
 	log_tab(false);
@@ -541,32 +541,32 @@ void Capture::callback( void* p )
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::create_icones()
 {
-    pFermer = new PanelSimple();
-    pFermer->setBackground((char*)"images/fermer.tga");
-    pFermer->setSize( 16, 14);
-    pFermer->setPos(10+20*1, 2);
-    pFermer->setExtraString( "pFermer" );
-    pFermer->setPanelReleaseLeft(this);
-    
-    panelCapture->add(pFermer);
+	pFermer = new PanelSimple();
+	pFermer->setBackground((char*)"images/fermer.tga");
+	pFermer->setSize( 16, 14);
+	pFermer->setPos(10+20*1, 2);
+	pFermer->setExtraString( "pFermer" );
+	pFermer->setPanelReleaseLeft(this);
+	
+	panelCapture->add(pFermer);
 
-    pMaximiser = new PanelSimple();
-    pMaximiser->setBackground((char*)"images/maximiser.tga");
-    pMaximiser->setSize( 16, 14);
-    pMaximiser->setPos(10+20*2, 2);
-    pMaximiser->setExtraString( "pMaximiser" );
-    pMaximiser->setPanelReleaseLeft(this);
+	pMaximiser = new PanelSimple();
+	pMaximiser->setBackground((char*)"images/maximiser.tga");
+	pMaximiser->setSize( 16, 14);
+	pMaximiser->setPos(10+20*2, 2);
+	pMaximiser->setExtraString( "pMaximiser" );
+	pMaximiser->setPanelReleaseLeft(this);
 
-    panelCapture->add(pMaximiser);
+	panelCapture->add(pMaximiser);
 
-    pIconiser = new PanelSimple();
-    pIconiser->setBackground((char*)"images/iconiser.tga");
-    pIconiser->setSize( 16, 14);
-    pIconiser->setPos(10+20*3, 2);
-    pIconiser->setExtraString( "pIconiser" );
-    pIconiser->setPanelReleaseLeft(this);
+	pIconiser = new PanelSimple();
+	pIconiser->setBackground((char*)"images/iconiser.tga");
+	pIconiser->setSize( 16, 14);
+	pIconiser->setPos(10+20*3, 2);
+	pIconiser->setExtraString( "pIconiser" );
+	pIconiser->setPanelReleaseLeft(this);
 
-    panelCapture->add(pIconiser);
+	panelCapture->add(pIconiser);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -577,8 +577,8 @@ void Capture::create_preview()	{
 
 
 	//loadSkinPath( "images/astro" );
-    //loadSkin( PanelWindow::RED );
-    loadSkin( PanelWindow::VERT );
+	//loadSkin( PanelWindow::RED );
+	loadSkin( PanelWindow::VERT );
 	setBorderSize(2);
 
 	//create_icones();
@@ -609,7 +609,7 @@ void Capture::create_preview()	{
 	{
 		//loadSkinPath( "images/astro" );
 		loadSkin( "rouge" );
-	    loadSkin( PanelWindow::VERT );
+		loadSkin( PanelWindow::VERT );
 		setBorderSize(4);
 
 		logf((char*)"Fichier fits %s", (char*)filename.c_str() );
@@ -695,93 +695,93 @@ void Capture::create_preview()	{
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::resize(int w, int h )
 {
-    logf((char*)"Capture::resize( %d,%d )   (%d)", w, h, __LINE__ );
-    
-    int x, y, dx, dy;
-
-    dx = w ;
-    dy = h ;
-
-    if ( filename.length() !=  0 )
-    {
+	logf((char*)"Capture::resize( %d,%d )   (%d)", w, h, __LINE__ );
 	
-        double ratioX = (double)dx / (double)readBgr.w;
-        double ratioY = (double)dy / (double)readBgr.h;
-        if  ( ratioX < ratioY ) 
-        {
-            dx = readBgr.w * ratioX;
-            dy = readBgr.h * ratioX;
-        }
-        else
-        {
-            dx = readBgr.w * ratioY;
-            dy = readBgr.h * ratioY;
-        }
-    }
-    else
-    {
-        dx = 800;
-        dy = 30;
-        filename = "pas de fichier dans " + getCurrentDirectory();
-    }
-    x = (getWidth()-dx)/2;
-    y = (getHeight()-dy)/2;
-    
-    setPosAndSize( x, y, dx, dy );
-    //pMaximiser->setPos(dx-32*2, y-12);
+	int x, y, dx, dy;
 
-    //panelCapture->setPosAndSize( 0, 0, dx, dy );
-    panelCapture->setSize( dx, dy );
-    //panelCapture->setEchelle( (double)readBgr.w / (double)dx );
-    
+	dx = w ;
+	dy = h ;
+
+	if ( filename.length() !=  0 )
+	{
+	
+		double ratioX = (double)dx / (double)readBgr.w;
+		double ratioY = (double)dy / (double)readBgr.h;
+		if  ( ratioX < ratioY ) 
+		{
+			dx = readBgr.w * ratioX;
+			dy = readBgr.h * ratioX;
+		}
+		else
+		{
+			dx = readBgr.w * ratioY;
+			dy = readBgr.h * ratioY;
+		}
+	}
+	else
+	{
+		dx = 800;
+		dy = 30;
+		filename = "pas de fichier dans " + getCurrentDirectory();
+	}
+	x = (getWidth()-dx)/2;
+	y = (getHeight()-dy)/2;
+	
+	setPosAndSize( x, y, dx, dy );
+	//pMaximiser->setPos(dx-32*2, y-12);
+
+	//panelCapture->setPosAndSize( 0, 0, dx, dy );
+	panelCapture->setSize( dx, dy );
+	//panelCapture->setEchelle( (double)readBgr.w / (double)dx );
+	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::resize(int x, int y, int w, int h )
 {
-    logf((char*)"Capture::resize( %d, %d, %d, %d )   (%d)", x, y, w, h, __LINE__ );
-    log_tab(true);
+	logf((char*)"Capture::resize( %d, %d, %d, %d )   (%d)", x, y, w, h, __LINE__ );
+	log_tab(true);
 
-    int dx, dy;
+	int dx, dy;
 
-    dx = w;
-    dy = h;
+	dx = w;
+	dy = h;
 
-    if ( filename.length() !=  0 )
-    {
-        double r_image = (double)readBgr.w / (double)readBgr.h;
-        double r_place = (double)w / (double)h;
-        logf( (char*)"ratio   img = %0.4lf ecr = %0.4lf", r_image, r_place );
+	if ( filename.length() !=  0 )
+	{
+		double r_image = (double)readBgr.w / (double)readBgr.h;
+		double r_place = (double)w / (double)h;
+		logf( (char*)"ratio   img = %0.4lf ecr = %0.4lf", r_image, r_place );
 
-        if  ( r_image > r_place ) 
-        {
-            dx = w;
-            dy = dx / r_image;
+		if  ( r_image > r_place ) 
+		{
+			dx = w;
+			dy = dx / r_image;
 
-            x += (w-dx)/2;
-        }
-        else
-        {
-            dy = h;
-            dx = dy * r_image;
+			x += (w-dx)/2;
+		}
+		else
+		{
+			dy = h;
+			dx = dy * r_image;
 
-            y += (h-dy)/2;
-        }
-    }
-    else
-    {
-        dx = 800;
-        dy = 30;
-        filename = "pas de fichier dans " + getCurrentDirectory();
-    }
+			y += (h-dy)/2;
+		}
+	}
+	else
+	{
+		dx = 800;
+		dy = 30;
+		filename = "pas de fichier dans " + getCurrentDirectory();
+	}
 
 	logf( (char*)" (%d, %d)  %dx%d", x, y, dx, dy );
-    setPosAndSize( x, y, dx, dy );
-    //panelCapture->setPosAndSize( 0, 0, dx, dy );
-    panelCapture->setSize( dx, dy );
-    //sPosSvg.X = -1;
-    log_tab(false);
+	setPosAndSize( x, y, dx, dy );
+	//panelCapture->setPosAndSize( 0, 0, dx, dy );
+	panelCapture->setSize( dx, dy );
+	//sPosSvg.X = -1;
+	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -789,26 +789,26 @@ void Capture::resize(int x, int y, int w, int h )
 void Capture::fullscreen()
 {
 	logf( (char*)"Capture::fullscreen() %s", basename.c_str() );
-    int dx = WindowsManager::getInstance().getWidth();
-    int dy = WindowsManager::getInstance().getHeight();
+	int dx = WindowsManager::getInstance().getWidth();
+	int dy = WindowsManager::getInstance().getHeight();
 
 	if ( !bIconized )		getPosition( sPosSvg );
 	else					sPosSvg.X  = -1;
 
-    setPosAndSize(0, 0, dx, dy);
-    updatePos();
-    //logf((char*)" preview  dx=%d dy=%d", panelCapture->getDX(), panelCapture->getDY() );
-    
-    int X=0, Y=0;
-    if ( panelCapture->getDX() > dx ) {
-    	X = (panelCapture->getDX() - dx ) / 2;
-    }
-    if ( panelCapture->getDY() > dy ) {
-    	Y = (panelCapture->getDY() - dy ) / 2;
-    }
+	setPosAndSize(0, 0, dx, dy);
+	updatePos();
+	//logf((char*)" preview  dx=%d dy=%d", panelCapture->getDX(), panelCapture->getDY() );
+	
+	int X=0, Y=0;
+	if ( panelCapture->getDX() > dx ) {
+		X = (panelCapture->getDX() - dx ) / 2;
+	}
+	if ( panelCapture->getDY() > dy ) {
+		Y = (panelCapture->getDY() - dy ) / 2;
+	}
 	//panelCapture->setPos(-X, -Y);
-    bIconized = false;
-    bFullScreen = true;
+	bIconized = false;
+	bFullScreen = true;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -826,7 +826,7 @@ void Capture::iconize( int xIcon, int yIcon, int dxIcon, int dyIcon)
 	else					sPosSvg.X  = -1;
 
 	//----------------------------------------------
-    VarManager& 	var	= VarManager::getInstance();
+	VarManager& 	var	= VarManager::getInstance();
 	if ( var.getb("bShowIcones")	)			setVisible( true );
 	else										setVisible( false );
 
@@ -922,11 +922,11 @@ void Capture::restaure()
 void Capture::on_top()
 {
 	//logf( (char*)"Capture::on_top() %s", basename.c_str() );
-    WindowsManager& wm	= WindowsManager::getInstance();
-    VarManager& 	var	= VarManager::getInstance();
+	WindowsManager& wm	= WindowsManager::getInstance();
+	VarManager& 	var	= VarManager::getInstance();
 
-    wm.onTop( this );
-    if ( isFits() )	{
+	wm.onTop( this );
+	if ( isFits() )	{
 		wm.onTop( fits->getPanelFits() );
 		if ( pGraph )
 		{
@@ -946,14 +946,14 @@ void Capture::on_top()
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::addStar( int x, int y )
 {
-    panelCapture->addStar(x, y);
+	panelCapture->addStar(x, y);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::show()
 {
-    setVisible( true );
+	setVisible( true );
 	if ( pGraph && bAffGraph && !bIconized )	{ pGraph->setVisible(true); pInfoGraph->setVisible(true); }
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -961,7 +961,7 @@ void Capture::show()
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::hide()
 {
-    setVisible( false );
+	setVisible( false );
 	if ( pGraph && bAffGraph && !bIconized )	{ pGraph->setVisible(false); pInfoGraph->setVisible(false); }
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -969,13 +969,13 @@ void Capture::hide()
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::setColor(long c)
 {
-    pTitre->setColor( c);
-    PanelWindow::setColor( c);
-    //panelCapture->setColor( c);
-    pFermer->setColor( c);
-    pIconiser->setColor( c);
-    pMaximiser->setColor( c);
-    if ( pInfoGraph )	pInfoGraph->setColor( c);
+	pTitre->setColor( c);
+	PanelWindow::setColor( c);
+	//panelCapture->setColor( c);
+	pFermer->setColor( c);
+	pIconiser->setColor( c);
+	pMaximiser->setColor( c);
+	if ( pInfoGraph )	pInfoGraph->setColor( c);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -994,23 +994,23 @@ void Capture::afficheFitsDic()
 void Capture::afficheFits()
 {
 	//return;
-    if (bFits)
-    {
+	if (bFits)
+	{
 		if ( bAfficheInfoFits && !bIconized )			fits->afficheInfoFits(true);
 		else											fits->afficheInfoFits(false);
-    }
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::afficheInfoFits()
 {
-    if (bFits)
-    {
-    	bAfficheInfoFits = !bAfficheInfoFits;
-        if ( !bIconized && bAfficheInfoFits )			fits->afficheInfoFits(true);
-        else											fits->afficheInfoFits(false);
-    }
+	if (bFits)
+	{
+		bAfficheInfoFits = !bAfficheInfoFits;
+		if ( !bIconized && bAfficheInfoFits )			fits->afficheInfoFits(true);
+		else											fits->afficheInfoFits(false);
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1018,80 +1018,80 @@ void Capture::afficheInfoFits()
 void Capture::afficheInfoFits(bool b)
 {
 	logf( (char*)"Capture::afficheInfoFits(%s)", BOOL2STR(b) );
-    if (bFits && !bIconized )
-    {
-        fits->afficheInfoFits( b );
-    }
+	if (bFits && !bIconized )
+	{
+		fits->afficheInfoFits( b );
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::export_stars()
 {
-    Stars*            pStars = panelCapture->getStars();
-    if ( pStars == NULL || pStars->size() == 0 )	{
-    	log( (char*)"[ERREUR] Etoiles non chargees" );
-    	return;
-    }
-    
+	Stars*            pStars = panelCapture->getStars();
+	if ( pStars == NULL || pStars->size() == 0 )	{
+		log( (char*)"[ERREUR] Etoiles non chargees" );
+		return;
+	}
+	
 	string filenameSauve( "/home/rene/.astropilot/export/export_stars.csv" );
-    std::ofstream fichier;
-    
-    fichier.open(filenameSauve, std::ios_base::out);
+	std::ofstream fichier;
+	
+	fichier.open(filenameSauve, std::ios_base::out);
 
-    if ( !fichier ) 
-    {
-        logf( (char*)"[ERROR]impossible d'ouvrir : '%s'", (char*)filenameSauve.c_str() );
-    }
+	if ( !fichier ) 
+	{
+		logf( (char*)"[ERROR]impossible d'ouvrir : '%s'", (char*)filenameSauve.c_str() );
+	}
 
-    fichier << "Asc. Droite;Déclinaison;Magnitude" << "\n";
+	fichier << "Asc. Droite;Déclinaison;Magnitude" << "\n";
 
-    for(int i=0; i<pStars->size(); i++)
-    {
-    	Star* pStar = pStars->get(i);
-        fichier << "" << pStar->getAD() << "; " <<  pStar->getDE() << "; "<<  pStar->getMagnitude() << "\n";;
-    }
+	for(int i=0; i<pStars->size(); i++)
+	{
+		Star* pStar = pStars->get(i);
+		fichier << "" << pStar->getAD() << "; " <<  pStar->getDE() << "; "<<  pStar->getMagnitude() << "\n";;
+	}
 
-    fichier.close();
+	fichier.close();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::export_vizier()
 {
-    Catalog*            pVizier = panelCapture->getCatalog();
-    if ( pVizier == NULL )	{
-    	log( (char*)"[ERREUR] Etoiles Vizier non chargees" );
-    	return;
-    }
-    
+	Catalog*            pVizier = panelCapture->getCatalog();
+	if ( pVizier == NULL )	{
+		log( (char*)"[ERREUR] Etoiles Vizier non chargees" );
+		return;
+	}
+	
 	string filenameSauve( "/home/rene/.astropilot/export/export_vizier.csv" );
-    std::ofstream fichier;
-    
-    fichier.open(filenameSauve, std::ios_base::out);
+	std::ofstream fichier;
+	
+	fichier.open(filenameSauve, std::ios_base::out);
 
-    if ( !fichier )     {
-        logf( (char*)"[ERROR]impossible d'ouvrir : '%s'", (char*)filenameSauve.c_str() );
-    }
+	if ( !fichier )     {
+		logf( (char*)"[ERROR]impossible d'ouvrir : '%s'", (char*)filenameSauve.c_str() );
+	}
 
-    fichier << "Asc. Droite;Déclinaison;Magnitude" << "\n";
+	fichier << "Asc. Droite;Déclinaison;Magnitude" << "\n";
 
-    for(int i=0; i<pVizier->size(); i++)
-    {
-    	StarCatalog* pStar = pVizier->get(i);
-        fichier << "" << pStar->fRA << "; " <<  pStar->fDE << "; "<<  pStar->fMag << "\n";;
-    }
+	for(int i=0; i<pVizier->size(); i++)
+	{
+		StarCatalog* pStar = pVizier->get(i);
+		fichier << "" << pStar->fRA << "; " <<  pStar->fDE << "; "<<  pStar->fMag << "\n";;
+	}
 
-    fichier.close();
+	fichier.close();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::setNbVizier( unsigned u )
 {
-    char t[] = "00000000000";  
-    sprintf( t, "%d", (int)u );
-    pNbVizier->changeText( t );
+	char t[] = "00000000000";  
+	sprintf( t, "%d", (int)u );
+	pNbVizier->changeText( t );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

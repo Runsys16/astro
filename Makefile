@@ -11,11 +11,11 @@ CFLAGS_PYTHON = `pkg-config --cflags python3`
 CLIBS_PYTHON = `pkg-config --libs python3`
 
 INCS     =  -I"/usr/include" -I"/usr/include/freetype2" $(CFLAGS_PYTHON)
-CFLAGS   = $(INCS) -g -std=c++11 -O2 -fpermissive -mtune=core2 -Wno-deprecated -Wno-unused-result
+CFLAGS   = $(INCS) -g -std=c++17 -O2 -fpermissive -mtune=core2 -Wno-deprecated -Wno-unused-result
 
 PATHLIBS = -L"/usr/local/lib" -L"/usr/lib"
 LIBS	 =  $(PATHLIBS) $(CLIBS_PYTHON) -lbluetooth -lX11 -lXrandr -lpthread -lGL -lglut -lGLU -lGLEW
-LIBS	 +=  -lIL -lwmcgl -rdynamic -ljpeg -lexif -lpng -lASICamera2
+LIBS	 +=  -lIL -lwmcgl -rdynamic -ljpeg -lexif -lpng -lASICamera2 -ludev
 
 BIN_NAME = "astropilot"
 
@@ -291,6 +291,11 @@ $(OBJDIR)MathAstro.o :   $(SRCDIR)MathAstro.cpp $(SRCDIR)MathAstro.h $(SRCDIR)Ma
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
+#--- Fabrication de adsb.o -----------------------------------------
+$(OBJDIR)adsb.o :   $(SRCDIR)adsb.cpp $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)serveur_mgr.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)panel_console_serial.h $(SRCDIR)serial.h $(SRCDIR)timer.h $(SRCDIR)alert_box.h $(SRCDIR)adsb.h
+	@echo ---------   compilation de $@
+	@$(GPP) -c $< -o $@  $(CFLAGS)
+
 #--- Fabrication de alert_box.o -----------------------------------------
 $(OBJDIR)alert_box.o :   $(SRCDIR)alert_box.cpp $(SRCDIR)alert_box.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)panel_console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h
 	@echo ---------   compilation de $@
@@ -387,7 +392,7 @@ $(OBJDIR)fits.o :   $(SRCDIR)fits.cpp $(SRCDIR)fits.h $(SRCDIR)main.h $(SRCDIR)M
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de keyboard.o -----------------------------------------
-$(OBJDIR)keyboard.o :   $(SRCDIR)keyboard.cpp $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)panel_console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)connexion_mgr.h $(SRCDIR)pleiade.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)captures.h $(SRCDIR)bluetooth.h $(SRCDIR)panel_enregistre.h $(SRCDIR)panel_stdout.h $(SRCDIR)keyboard.h
+$(OBJDIR)keyboard.o :   $(SRCDIR)keyboard.cpp $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)panel_console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)connexion_mgr.h $(SRCDIR)pleiade.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)captures.h $(SRCDIR)bluetooth.h $(SRCDIR)panel_enregistre.h $(SRCDIR)panel_stdout.h $(SRCDIR)adsb.h $(SRCDIR)keyboard.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
