@@ -29,9 +29,9 @@ private:
 volatile bool           bRun;
 volatile bool           bThread;
 
-	string              dirname;
+	string              sDirame;
 	string              basename;
-	string              filename;
+	string              sFilename;
 	
 	vector<string>		basename_charge;
 	vector<string>		dirname_charge;

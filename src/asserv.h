@@ -31,21 +31,21 @@ public:
 	~Asservissement();
 	
 	void                            init();
-	void                            load_var( string& name );
+	void                            loadVar( string& name );
 	void							commande( int&, int&);
 	void							commande( vec3& V );
 
-	void							compute_matrix();
-	void							print_ecart();
-	void							idle_asservissement(float, vec2&);
+	void							computeMatrix();
+	void							printEcart();
+	void							idleAsservissement(float, vec2&);
 
-inline mat3&						get_matrix()				{ return mTexture2pap; }
-inline vec3&						get_vAD()					{ return vAD; }
-inline vec3&						get_vDC()					{ return vDC; }
-inline vec2&						get_ptAD0()					{ return ptAD[0]; }
-inline vec2&						get_ptAD1()					{ return ptAD[1]; }
-inline vec2&						get_ptDC0()					{ return ptDC[0]; }
-inline vec2&						get_ptDC1()					{ return ptDC[1]; }
+inline mat3&						getMatrix()					{ return mTexture2pap; }
+inline vec3&						getVAD()					{ return vAD; }
+inline vec3&						getVDC()					{ return vDC; }
+inline vec2&						getPtAD0()					{ return ptAD[0]; }
+inline vec2&						getPtAD1()					{ return ptAD[1]; }
+inline vec2&						getPtDC0()					{ return ptDC[0]; }
+inline vec2&						getPtDC1()					{ return ptDC[1]; }
 
 
 inline void							setptAD0( vec2 v )			{ ptAD[0] = v; vAD = vec3(ptAD[1] - ptAD[0], 0.0); }

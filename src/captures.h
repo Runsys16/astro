@@ -61,7 +61,7 @@ public:
 	void                        onTop(Capture*);
 	void                        findAllStar();
 	void                        deleteAllStars();
-	void                        print_list();
+	void                        print_List();
 	void                        sauve();
 	void                        charge();
 	void                        position(double, double);

@@ -39,8 +39,8 @@ protected:
 	sPos						sPosSvg;
 	
 	vector<string>              filenames;
-	string                      filename;
-	string                      dirname;
+	string                      sFilename;
+	string                      sDirame;
 	string                      basename;
 	
 	bool						bAffGraph;
@@ -147,9 +147,9 @@ inline void                     setCentY(float f)                           { pa
 inline float                    getCentX()                                  { return panelCapture->getCentX(); }
 inline float                    getCentY()                                  { return panelCapture->getCentY(); }
 
-inline string&                  getFilename()                               { return filename; }
+inline string&                  getFilename()                               { return sFilename; }
 inline string&                  getBasename()                               { return basename; }
-inline string&                  getDirname()                                { return dirname; }
+inline string&                  getDirname()                                { return sDirame; }
 inline PanelCapture*            getPanelCapture()							{ return panelCapture; }
 inline PanelGraph*            	getGraph()									{ return pGraph; }
 inline PanelText*	            getNbVizier()                               { return pNbVizier; }

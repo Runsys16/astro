@@ -58,10 +58,10 @@ void set_courbe(void)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void set_asservissement(void)
+void setAsservissement(void)
 {
 	unsigned long 		color_light, color;
-	logf( (char*)"status::set_asservissement()" );
+	logf( (char*)"status::setAsservissement()" );
 	
     var.set("bAsservissement", bAsservissement);
     fTimeCpt = 0.0; 
@@ -90,7 +90,7 @@ void set_asservissement(void)
 	else						cams.setAsserv( NULL );
     
 
-    logf( (char*)"status::set_asservissement() bAsservissement = %s", BOOL2STR(bAsservissement) );
+    logf( (char*)"status::setAsservissement() bAsservissement = %s", BOOL2STR(bAsservissement) );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -260,7 +260,7 @@ void call_back_up(PanelButton* pPanel)
 	{
         bPanelSerial = !bPanelSerial;
         var.set("bPanelSerial", bPanelSerial);
-        PanelConsoleSerial::getInstance().setVisible( bPanelSerial );
+        ConsoleSerial::getInstance().setVisible( bPanelSerial );
         logf( (char*)"Toggle serial !!!" );
 
         inverse_texture( pPanel, bPanelSerial, "arduino" );
@@ -357,7 +357,7 @@ void cb_rotationCheck(PanelCheckBox* p)	{
 	{
         bAsservissement = p->getVal(); 
         logf( (char*)"Appui sur cadena !! %s %s", BOOL2STR(bAsservissement), BOOL2STR(pButtonAsserv->getVal())  );
-        set_asservissement();
+        setAsservissement();
     }
 	else
 	if ( p == pButtonMode )
@@ -379,7 +379,7 @@ void cb_rotationCheck(PanelCheckBox* p)	{
 	{
         bPanelSerial = !bPanelSerial;
         var.set("bPanelSerial", bPanelSerial);
-        PanelConsoleSerial::getInstance().setVisible( bPanelSerial );
+        ConsoleSerial::getInstance().setVisible( bPanelSerial );
         logf( (char*)"Toggle serial !!!" );
 	}
 	else
@@ -773,12 +773,12 @@ void idleStatus()
     // Gestion des connexions logiciel /dev/:
     // arduino et stellarium
     //-----------------------------------------------------------------------
-    if ( pas_sideral != oldPas )
+    if ( dPasSideral != oldPas )
     {
         char str[255];
-        sprintf( str, "pas:%0.4f", pas_sideral );
+        sprintf( str, "pas:%0.4f", dPasSideral );
         pPas->changeText( (char*)str );
-        oldPas = pas_sideral;
+        oldPas = dPasSideral;
     }
     //-----------------------------------------------------------------------
     // Gestion de la pause
@@ -809,7 +809,7 @@ void idleStatus()
 		if ( !bNuit )		status_nuit( COLOR_WHITE );
 		else				status_nuit( COLOR32(255, 0, 0, 255) );
 		
-		if ( bAsservissement != pButtonAsserv->getVal() )   set_asservissement();
+		if ( bAsservissement != pButtonAsserv->getVal() )   setAsservissement();
 		
 		old_bNuit = bNuit;
 	}
@@ -819,7 +819,7 @@ void idleStatus()
     {
         logf( (char*)"[WARNING ] Change mode manuel : %s", BOOL2STR(bModeManuel) );
         set_mode(bModeManuel);
-        set_asservissement();
+        setAsservissement();
     }
     */
 
@@ -850,13 +850,13 @@ void idleStatus()
     if ( Serveur_mgr::getInstance().isConnect() )	pStellarium->setColor(color);
     else                            				pStellarium->setColor(color_light);
 	
-    if ( LX200::getInstance().is_connect() )	
+    if ( LX200::getInstance().isConnect() )	
     {
     	pRacket->changeText( (char*)"LX200" );
     	pRacket->setColor(color);				
     }
 	else
-    if ( SYNSCAN::getInstance().is_connect() )	
+    if ( SYNSCAN::getInstance().isConnect() )	
     {
     	pRacket->changeText( (char*)"SYNSCAN" );
     	pRacket->setColor(color);				
@@ -917,13 +917,13 @@ void status_nuit(unsigned long color )
     if ( Serveur_mgr::getInstance().isConnect() )	pStellarium->setColor(color);
     else                            				pStellarium->setColor(color_light);
 
-    if ( LX200::getInstance().is_connect() )	
+    if ( LX200::getInstance().isConnect() )	
     {
     	pRacket->changeText( (char*)"LX200" );
     	pRacket->setColor(color);				
     }
 	else
-    if ( SYNSCAN::getInstance().is_connect() )	
+    if ( SYNSCAN::getInstance().isConnect() )	
     {
     	pRacket->changeText( (char*)"SYNSCAN" );
     	pRacket->setColor(color);				

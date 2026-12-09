@@ -4,7 +4,7 @@ OBJDIR = ./build/
 SRCDIR = ./src/
 
 SRC= $(wildcard $(SRCDIR)*.cpp)
-OBJ= $(wildcard $(OBJDIR)*.o)
+#OBJ= $(wildcard $(OBJDIR)*.o)
 OBJ=$(SRC:$(SRCDIR)%.cpp=$(OBJDIR)%.o)
 
 CFLAGS_PYTHON = `pkg-config --cflags python3`
@@ -17,7 +17,7 @@ PATHLIBS = -L"/usr/local/lib" -L"/usr/lib"
 LIBS	 =  $(PATHLIBS) $(CLIBS_PYTHON) -lbluetooth -lX11 -lXrandr -lpthread -lGL -lglut -lGLU -lGLEW
 LIBS	 +=  -lIL -lwmcgl -rdynamic -ljpeg -lexif -lpng -lASICamera2 -ludev
 
-BIN_NAME = "astropilot"
+BIN_NAME = astropilot
 
 
 

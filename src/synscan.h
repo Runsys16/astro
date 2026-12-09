@@ -46,17 +46,17 @@ using namespace std;
 SINGLETON_BEGIN( SYNSCAN )
 
 protected:
-	std::thread                 th_synscan_listen;
+	thread						thSynscanListen;
 
-	int                         sock_listen_synscan;  
-	int                         sock_synscan;
-	unsigned					uPort_synscan;
+	int                         sockListenSynscan;  
+	int                         sockSynscan;
+	unsigned					uPortSynscan;
 
-	bool                        listen_1;
-	bool                        traite_1;
+	bool                        bListen;
+	bool                        bTraite;
 	
-	double						AD_deg;
-	double						DC_deg;
+	double						ADdeg;
+	double						DCdeg;
 	
 	int							AA;
 	int							MM;
@@ -67,34 +67,34 @@ protected:
 	int							GMT;
 	int							HETE;
 	
-	string						IP_SYNSCAN;
-	string						sIP_synscan;
+	string						sIPsynscan;
+	string						sIPappel;
 	
 	char						sHex[91];     // 3*30 + '0' terminal
 
 public:
 								SYNSCAN();
 	
-	void                        decode_time(char*, int);
-	void                        encode_time(char*, int);
-	void                        decode_precise(char*, int);
-	void                        encode_precise(char*, int);
+	void                        decodeTime(char*, int);
+	void                        encodeTime(char*, int);
+	void                        decodePrecise(char*, int);
+	void                        encodePrecise(char*, int);
 
-	void                        traite_command( char*, int);
-	void						traite_connexion_synscan();
-	void                        thread_listen_synscan();
-	void                        start_synscan();
+	void                        traiteCommande( char*, int);
+	void						traiteConnexionSynscan();
+	void                        threadListenSynscan();
+	void                        startSynscan();
    
-	void                        write_synscan( char* s);
-	void                        write_synscan( int, char* s, int);
-	void                        write_synscan( int, char* s, int, bool );
-	void                        to_hex( char*, int );
+	void                        writeSynscan( char* s);
+	void                        writeSynscan( int, char* s, int);
+	void                        writeSynscan( int, char* s, int, bool );
+	void                        toHex( char*, int );
 
-	void                        close_all();
+	void                        closeAll();
 
-	void                        print_list();
+	void                        print_List();
 
-inline bool                     is_connect()						{ return sock_synscan != -1; }
+inline bool                     isConnect()						{ return sockSynscan != -1; }
 //inline PanelWindow*				getPanelWindow()					{ return &panel_win; }
 	
 	

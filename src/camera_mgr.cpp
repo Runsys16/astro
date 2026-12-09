@@ -39,7 +39,7 @@ void  Camera_mgr::idleGL( float fElapsedTime )
 				{
 					vec2 v = vec2( *pV );
 				
-					pAsserv->idle_asservissement( fElapsedTime, v );
+					pAsserv->idleAsservissement( fElapsedTime, v );
 				}
 				else
 				{
@@ -56,7 +56,7 @@ void  Camera_mgr::idleGL( float fElapsedTime )
 	{
 		PanelCamera * panelCamera = pCurrent->getPanelCamera();
 		vec2 v = vec2( pCurrent->getRefSuivi() );
-		change_joy( v.x, v.y );
+		changeJoy( v.x, v.y );
 		
 		if ( panelCamera->getStars() )
 		{
@@ -65,7 +65,7 @@ void  Camera_mgr::idleGL( float fElapsedTime )
 			{
 				vec2 v = vec2( *pV );
 			
-				pCurrent->idle_asservissement( fElapsedTime, v );
+				pCurrent->idleAsservissement( fElapsedTime, v );
 			}
 		}
 	}
@@ -135,7 +135,7 @@ void Camera_mgr::add( string sdev_name )
 	
 	pCamera->init_device();
 	pCamera->capability_list();
-	pCamera->load_var( pCamera->getName() );
+	pCamera->loadVar( pCamera->getName() );
 
 	pCamera->start_capturing();
 
@@ -177,7 +177,7 @@ void Camera_mgr::add( Camera* p )
 		logf_thread( (char*)"Ce n'est pas une camera" );
 	}
 
-	p->load_var( p->getName() );
+	p->loadVar( p->getName() );
 
 	onBottom();
 	active( p );
@@ -198,7 +198,7 @@ void Camera_mgr::add_zwo( string& dev )
 	log_tab(true);
 	
 	CameraZWO* p = new CameraZWO( dev );
-	p->load_var( p->getName() );
+	p->loadVar( p->getName() );
 
 	pCameras.push_back( p );
 
@@ -358,8 +358,8 @@ void Camera_mgr::change_background_camera( void )
 	{
 		pCameras[i]->change_background();
 	}
-	if ( pCurrent )         change_hertz( pCurrent->getHertz() );
-	else					change_hertz( 0.0 );
+	if ( pCurrent )         changeHertzStatus( pCurrent->getHertz() );
+	else					changeHertzStatus( 0.0 );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -396,7 +396,7 @@ void Camera_mgr::glutSpecialFunc(int key, int x, int y)	{
 		{
 			xSuivi += incr;
 			var.set("xSuivi", xSuivi );
-			change_joy( xSuivi, ySuivi );
+			changeJoy( xSuivi, ySuivi );
 		}
 		break;
 	// left
@@ -404,7 +404,7 @@ void Camera_mgr::glutSpecialFunc(int key, int x, int y)	{
 		{
 			xSuivi -= incr;
 			var.set("xSuivi", xSuivi );
-			change_joy( xSuivi, ySuivi );
+			changeJoy( xSuivi, ySuivi );
 		}
 		break;
 	// up
@@ -412,7 +412,7 @@ void Camera_mgr::glutSpecialFunc(int key, int x, int y)	{
 		{
 			ySuivi -= incr;
 			var.set("ySuivi", ySuivi );
-			change_joy( xSuivi, ySuivi );
+			changeJoy( xSuivi, ySuivi );
 		}
 		break;
 	// down
@@ -420,7 +420,7 @@ void Camera_mgr::glutSpecialFunc(int key, int x, int y)	{
 		{
 			ySuivi += incr;
 			var.set("ySuivi", ySuivi );
-			change_joy( xSuivi, ySuivi );
+			changeJoy( xSuivi, ySuivi );
 		}	
 		break;
 	default:
@@ -767,7 +767,7 @@ Camera* Camera_mgr::getCamera( int n )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Camera_mgr::print_list()
+void Camera_mgr::print_List()
 {
 	logf( (char*)"---- Cameras -----------" );
 

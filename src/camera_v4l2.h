@@ -100,7 +100,7 @@ class Control;
 class CameraV4L : public ButtonCallBack
 {
 protected:
-	string                  dev_name;
+	string                  sDevName;
 	enum io_method          io;
 	int                     fd;
 	struct buffer *         buffers;
@@ -136,8 +136,8 @@ protected:
 	bool                    bCamera;
 	bool                    bCapture;
 	bool                    bHaveNew;
-	string                  filename;
-	string					dirname;
+	string                  sFilename;
+	string					sDirame;
 	bool					bSaving;
 
 protected:
@@ -189,13 +189,13 @@ public :
 	bool                    isControl( string s );
 
 
-	bool					is_file_exist(const std::string& );
-	void					replace_name(string&);
-	void					replace_time(string&);
-	void					replace_date(string&);
-	void					new_filename(string&);
-	void					new_filename_png();
-	void					new_filename_png(string&);
+	bool					isFileExist(const std::string& );
+	void					replaceName(string&);
+	void					replaceTime(string&);
+	void					replaceDate(string&);
+	void					newFilename(string&);
+	void					newFilenamePng();
+	void					newFilenamePng(string&);
 	
 	char*					str_error_decode( ERROR_DECODE_JPG );
 
@@ -206,9 +206,9 @@ virtual    bool				isCamera()					{ return bCamera; }
 inline  char*   	        getErr()                { return strErr; }
 inline  bool    	        isErr()                 { return fd == -1; }
 
-inline	void				setDevName(string& s)	{ dev_name = string(s); }
-inline  void    	        setDevName(char* s)     { dev_name = s; }
-inline  char*   	        getDevName()            { return (char*)dev_name.c_str(); }
+inline	void				setDevName(string& s)	{ sDevName = string(s); }
+inline  void    	        setDevName(char* s)     { sDevName = s; }
+inline  char*   	        getDevName()            { return (char*)sDevName.c_str(); }
 	
 inline  int     	        getFd()                 { return fd; }
 
@@ -228,8 +228,8 @@ inline	void				setHeight(int n)		{ height = n; }
 inline	void				setSizeChoix()          {  sizeChoix = ++sizeChoix % nSize; }
 inline	int					getSizeChoix()          {  return sizeChoix; }
 
-inline	void				setFilename(string s)	{ filename = s; }
-inline	void				setDirname(string s)	{ dirname = s; }
+inline	void				setFilename(string s)	{ sFilename = s; }
+inline	void				setDirname(string s)	{ sDirame = s; }
 
 inline	bool				getSaving()							{ return bSaving;}
 

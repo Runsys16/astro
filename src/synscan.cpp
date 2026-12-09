@@ -25,28 +25,28 @@
 SYNSCAN::SYNSCAN()
 {
 	logf((char*)"----------- Constructeur SYNSCAN() -------------" );
-	listen_1 = true;
-	traite_1 = true;
+	bListen = true;
+	bTraite = true;
 	
-	uPort_synscan		= 10004;
-	sock_synscan		= -1;
+	uPortSynscan		= 10004;
+	sockSynscan		= -1;
 
 #ifdef VAR_GLOBAL
 	VarManager& var = VarManager::getInstance();
 
 	string netIP = string( "192.168.1.220" );
-	LOAD_VARS( IP_SYNSCAN, netIP );
-	LOAD_VARI( uPort_synscan, 10004 );
+	LOAD_VARS( sIPsynscan, netIP );
+	LOAD_VARI( uPortSynscan, 10004 );
 #else	
-	IP_SYNSCAN		= "192.168.1.220";
-	uPort_synscan	= 10004;
+	sIPsynscan		= "192.168.1.220";
+	uPortSynscan	= 10004;
 #endif
 	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::decode_time(char* s, int len)
+void SYNSCAN::decodeTime(char* s, int len)
 {
 	double dc;
 	
@@ -70,7 +70,7 @@ void SYNSCAN::decode_time(char* s, int len)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::encode_time(char* s, int len)
+void SYNSCAN::encodeTime(char* s, int len)
 {
 //#define DEBUG
 	struct timeval	tv;
@@ -91,7 +91,7 @@ void SYNSCAN::encode_time(char* s, int len)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::decode_precise(char *s, int len)
+void SYNSCAN::decodePrecise(char *s, int len)
 {
 	double ad;
 	double dc;
@@ -117,15 +117,15 @@ void SYNSCAN::decode_precise(char *s, int len)
 	dc = (s[15]-'0') +  dc * 16;
 	dc = dc / 16777216.0 * 360.0;
 	
-	//change_ad_status( ad );
-	//change_dc_status( dc );
-	AD_deg = ad;
-	DC_deg = dc;
+	//changeADstatus( ad );
+	//changeDCstatus( dc );
+	ADdeg = ad;
+	DCdeg = dc;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::encode_precise(char *s, int len)
+void SYNSCAN::encodePrecise(char *s, int len)
 {
 	double ad = pos_telescope.ad;
 	double dc = pos_telescope.dc;
@@ -154,16 +154,16 @@ void SYNSCAN::encode_precise(char *s, int len)
 //			Traite le communication synscan
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::traite_command( char* buffer, int n)
+void SYNSCAN::traiteCommande( char* buffer, int n)
 {
 	///------------------------------------------------------
 	// Get Version
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "V", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"V : Get Version", sHex );
-		write_synscan( sock_synscan, (char*)"042507#", 7, true );	
+		writeSynscan( sockSynscan, (char*)"042507#", 7, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -174,23 +174,23 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "P", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		if ( buffer[1] == 1 )
 		{
 			logf_thread( (char*)"P : Get Device Version P... %s", sHex );
 			if ( buffer[2] == 16 )
 			{
-				write_synscan( sock_synscan, (char*)"\x4\x4#", 3, true );	
+				writeSynscan( sockSynscan, (char*)"\x4\x4#", 3, true );	
 			}
 			else
 			if ( buffer[2] == 17 )
 			{
-				write_synscan( sock_synscan, (char*)"\x4\x4#", 3, true );	
+				writeSynscan( sockSynscan, (char*)"\x4\x4#", 3, true );	
 			}
 			else
 			if ( (char)buffer[2] == (char)0xB0 )
 			{
-				write_synscan( sock_synscan, (char*)"44#", 3, true );	
+				writeSynscan( sockSynscan, (char*)"44#", 3, true );	
 			}
 			else
 				logf_thread( (char*)"--[WARNING] Commande P Inconnue : %s", sHex );
@@ -216,9 +216,9 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "m", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"m : Get model %s %s", buffer, sHex );
-		write_synscan( sock_synscan, (char*)"\x02#", 2, true );	
+		writeSynscan( sockSynscan, (char*)"\x02#", 2, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -226,12 +226,12 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "w", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"w : Get Location %s %s", buffer, sHex );
 
 		char resp[80];
 		snprintf( (char*)resp, sizeof(resp), "%c%c%c%c%c%c%c%c#", 0x2D,0x10,0x18,0,  0,2,0x13,0 );
-		write_synscan( sock_synscan, (char*)resp, 9, true );	
+		writeSynscan( sockSynscan, (char*)resp, 9, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -239,12 +239,12 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "h", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"h : Get Time %s %s", buffer, sHex );
 
 		char resp[80];
-		encode_time(resp, sizeof(resp));
-		write_synscan( sock_synscan, (char*)resp, 9, true );	
+		encodeTime(resp, sizeof(resp));
+		writeSynscan( sockSynscan, (char*)resp, 9, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -252,15 +252,15 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "e", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 	#ifdef BAVARD
 		logf_thread( (char*)"e : Get precise RA/DEC %s %s", buffer, sHex );
 	#endif
 
 		char resp[80];
-		encode_precise(resp, sizeof(resp));
+		encodePrecise(resp, sizeof(resp));
 		//logf_thread( (char*)"e : Envoi %s", resp );
-		write_synscan( sock_synscan, (char*)resp, 18, B_BAVARD );	
+		writeSynscan( sockSynscan, (char*)resp, 18, B_BAVARD );	
 	}
 	else
 	///------------------------------------------------------
@@ -272,11 +272,11 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "t", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 	#ifdef BAVARD
 		logf_thread( (char*)"t : Get Tracking Mode %s %s", buffer, sHex );
 	#endif
-		write_synscan( sock_synscan, (char*)"\x02#", 2, B_BAVARD );	
+		writeSynscan( sockSynscan, (char*)"\x02#", 2, B_BAVARD );	
 	}
 	else
 	///------------------------------------------------------
@@ -284,9 +284,9 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "W", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"W : Set Location %s %s", buffer, sHex );
-		write_synscan( sock_synscan, (char*)"#", 1, true );	
+		writeSynscan( sockSynscan, (char*)"#", 1, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -294,10 +294,10 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "H", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"H : Set Time  %s", sHex );
-		decode_time(buffer, n);
-		write_synscan( sock_synscan, (char*)"#", 1, true );	
+		decodeTime(buffer, n);
+		writeSynscan( sockSynscan, (char*)"#", 1, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -306,11 +306,11 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "L", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 	#ifdef BAVARD
 		logf_thread( (char*)"L : Is GOTO in Progress? %s %s", buffer, sHex );
 	#endif
-		write_synscan( sock_synscan, (char*)"0#", 2, B_BAVARD );	
+		writeSynscan( sockSynscan, (char*)"0#", 2, B_BAVARD );	
 	}
 	else
 	///------------------------------------------------------
@@ -319,11 +319,11 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "J", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 	#ifdef BAVARD
 		logf_thread( (char*)"J : Is Alignment Complete? %s %s", buffer, sHex );
 	#endif
-		write_synscan( sock_synscan, (char*)"\x1#", 2, B_BAVARD );	
+		writeSynscan( sockSynscan, (char*)"\x1#", 2, B_BAVARD );	
 	}
 	else
 	///------------------------------------------------------
@@ -331,11 +331,11 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "M", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"M : Cancel GOTO %s", buffer );
-		//decode_precise(buffer, n);
+		//decodePrecise(buffer, n);
 	
-		write_synscan( sock_synscan, (char*)"#", 1, true );	
+		writeSynscan( sockSynscan, (char*)"#", 1, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -343,12 +343,12 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "s", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"s : Sync precise %s", buffer );
-		decode_precise(buffer, n);
-		Serveur_mgr::getInstance()._sync( AD_deg, DC_deg );
+		decodePrecise(buffer, n);
+		Serveur_mgr::getInstance()._sync( ADdeg, DCdeg );
 	
-		write_synscan( sock_synscan, (char*)"#", 1, true );	
+		writeSynscan( sockSynscan, (char*)"#", 1, true );	
 	}
 	else
 	///------------------------------------------------------
@@ -356,19 +356,19 @@ void SYNSCAN::traite_command( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strncmp( (char*)buffer, "r", 1 ) == 0 )
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"r : GOTO precise RA/DEC %s", buffer );
-		decode_precise(buffer, n);
-		Serveur_mgr::getInstance()._goto( AD_deg, DC_deg );
+		decodePrecise(buffer, n);
+		Serveur_mgr::getInstance()._goto( ADdeg, DCdeg );
 
-		write_synscan( sock_synscan, (char*)"#", 1, true );	
+		writeSynscan( sockSynscan, (char*)"#", 1, true );	
 	}
 	else
 	///------------------------------------------------------
 	// Commande inconnue
 	///------------------------------------------------------
 	{
-		to_hex( buffer, n );
+		toHex( buffer, n );
 		logf_thread( (char*)"--[WARNING] \"%s\" Commande inconnue %s", buffer, sHex );
 	}
 		
@@ -376,17 +376,17 @@ void SYNSCAN::traite_command( char* buffer, int n)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::traite_connexion_synscan()
+void SYNSCAN::traiteConnexionSynscan()
 {
 	unsigned char buffer[255];
 	int n;
 
 	son( "/home/rene/.astropilot/sounds/login.wav" );
 
-	while( traite_1 )
+	while( bTraite )
 	{
-		n = read(sock_synscan, buffer, 255);
-		//logf_thread( (char*)"SYNSCAN::traite_connexion_synscan()" );
+		n = read(sockSynscan, buffer, 255);
+		//logf_thread( (char*)"SYNSCAN::traiteConnexionSynscan()" );
 		log_tab(true);
 
 		if (n <= 0)
@@ -401,24 +401,24 @@ void SYNSCAN::traite_connexion_synscan()
 		if ( strncmp( (char*)buffer, "Ka", 2 ) == 0 )
 		{ 
 			logf_thread( (char*)"K : Reception de %s", buffer );
-			write_synscan( sock_synscan, (char*)"a#", 2, true );
+			writeSynscan( sockSynscan, (char*)"a#", 2, true );
 		}
 		else
-			traite_command( (char*)buffer, n );
+			traiteCommande( (char*)buffer, n );
 
 	   log_tab(false);
 	}
 	
-	logf_thread( (char*)"Deconnexion du sock_synscan %d", sock_synscan );
-	close(sock_synscan);
+	logf_thread( (char*)"Deconnexion du sockSynscan %d", sockSynscan );
+	close(sockSynscan);
 
 	son( "/home/rene/.astropilot/sounds/logout.wav" );
-	sock_synscan = -1;
+	sockSynscan = -1;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::thread_listen_synscan()
+void SYNSCAN::threadListenSynscan()
 {
 	logf_thread( (char*)"SYNSCAN::thread_listen_SYNSCAN()");
 
@@ -426,13 +426,13 @@ void SYNSCAN::thread_listen_synscan()
 	socklen_t          longueur;
 
 
-	if ((sock_listen_synscan = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+	if ((sockListenSynscan = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
 		perror("socket");
 		exit(EXIT_FAILURE);
 	}
 
 	int enable = 1;
-	if (setsockopt(sock_listen_synscan, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
+	if (setsockopt(sockListenSynscan, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
 	{
 		perror("setsockopt(SO_REUSEADDR) failed");
 		exit(EXIT_FAILURE);
@@ -441,11 +441,11 @@ void SYNSCAN::thread_listen_synscan()
 	memset(& adresse, 0, sizeof(struct sockaddr));
 	adresse.sin_family = AF_INET;
 	//adresse.sin_addr.s_addr = htonl(INADDR_ANY);
-	adresse.sin_port = htons(uPort_synscan);
+	adresse.sin_port = htons(uPortSynscan);
 	
 #ifdef VAR_GLOBAL
 	//sIP_init = VarManager::getInstance().gets("IP_INIT");
-	inet_aton( IP_SYNSCAN.c_str(), &adresse.sin_addr ); 
+	inet_aton( sIPsynscan.c_str(), &adresse.sin_addr ); 
 #else
 #ifdef LOCALHOST
 	inet_aton("127.0.0.1", &adresse.sin_addr ); 
@@ -453,27 +453,27 @@ void SYNSCAN::thread_listen_synscan()
 #endif
 
 
-	if (bind(sock_listen_synscan, (struct sockaddr *) & adresse, sizeof(adresse)) < 0) {
-		logf_thread( (char*) "[ERREUR] bind (sock_listen_synscan)");
-		sock_listen_synscan = -1;
+	if (bind(sockListenSynscan, (struct sockaddr *) & adresse, sizeof(adresse)) < 0) {
+		logf_thread( (char*) "[ERREUR] bind (sockListenSynscan)");
+		sockListenSynscan = -1;
 		//exit(EXIT_FAILURE);
 		return;
 	}
 	
 	longueur = sizeof(struct sockaddr_in);
-	if (getsockname(sock_listen_synscan, (struct sockaddr *) & adresse, & longueur) < 0) {
-		logf_thread( (char*) "[ERREUR] getsockname (sock_listen_synscan)");
-		sock_listen_synscan = -1;
+	if (getsockname(sockListenSynscan, (struct sockaddr *) & adresse, & longueur) < 0) {
+		logf_thread( (char*) "[ERREUR] getsockname (sockListenSynscan)");
+		sockListenSynscan = -1;
 		return;
 	}
 
 
 	int option = 1;
-	if(setsockopt(sock_listen_synscan,SOL_SOCKET,(SO_REUSEPORT | SO_REUSEADDR),(char*)&option,sizeof(option)) < 0)
+	if(setsockopt(sockListenSynscan,SOL_SOCKET,(SO_REUSEPORT | SO_REUSEADDR),(char*)&option,sizeof(option)) < 0)
 	{
-		logf_thread( (char*) "[ERREUR] setsockopt (sock_listen_synscan)");
-		close(sock_listen_synscan);
-		sock_listen_synscan = -1;
+		logf_thread( (char*) "[ERREUR] setsockopt (sockListenSynscan)");
+		close(sockListenSynscan);
+		sockListenSynscan = -1;
 		return;
 
 	}
@@ -483,59 +483,59 @@ void SYNSCAN::thread_listen_synscan()
 	logf_thread( (char*)"Ecoute sur IP = %s, Port = %u (Synscan)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port));
 	logf_thread( (char*)"---------------------------------------------------------------");
 
-	listen(sock_listen_synscan, 5);
-	logf_thread( (char*)"[Warning] %s", BOOL2STR(listen_1) );
-	while (listen_1) {
+	listen(sockListenSynscan, 5);
+	logf_thread( (char*)"[Warning] %s", BOOL2STR(bListen) );
+	while (bListen) {
 		logf_thread( (char*)"[Warning] Synscan tentative de connection " );
 		longueur = sizeof(struct sockaddr_in);
-		int sock = accept(sock_listen_synscan, (struct sockaddr *) & adresse, & longueur);
+		int sock = accept(sockListenSynscan, (struct sockaddr *) & adresse, & longueur);
 
 		if (sock < 0)			continue;
-		if ( sock_synscan != -1 )
+		if ( sockSynscan != -1 )
 		{
-			close( sock_synscan );
+			close( sockSynscan );
 			char *some_addr;
 			some_addr = inet_ntoa( adresse.sin_addr); // return the IP
-			sIP_synscan = string(some_addr);
+			sIPappel = string(some_addr);
 			
 			logf_thread( (char*)"[Warning] Synscan tentative de connection %s", some_addr );
 			continue;
 		}
 		
-		sock_synscan = sock;
+		sockSynscan = sock;
 		
 		char *some_addr;
 		some_addr = inet_ntoa( adresse.sin_addr); // return the IP
-		sIP_synscan = string(some_addr);
+		sIPappel = string(some_addr);
 
 		//sIP_init = string( some_addr );
 	
 		logf_thread( (char*)"SYNSCAN::thread_listen_SYNSCAN() connexion SOCKET 2" );
-		logf_thread( (char*)"  sock = %d  sock_listen_synscan = %d  IP = %s:%d sur %s", sock_listen_synscan, sock_synscan, some_addr, (int)adresse.sin_port, IP_SYNSCAN.c_str() );
+		logf_thread( (char*)"  sock = %d  sockListenSynscan = %d  IP = %s:%d sur %s", sockListenSynscan, sockSynscan, some_addr, (int)adresse.sin_port, sIPsynscan.c_str() );
 
-		traite_connexion_synscan();
+		traiteConnexionSynscan();
 	}
-	logf_thread( (char*)"Fermeture de sock_listen_synscan (%s:%u)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port) );
-	close(sock_listen_synscan);
-	sock_listen_synscan = -1;
+	logf_thread( (char*)"Fermeture de sockListenSynscan (%s:%u)", inet_ntoa(adresse.sin_addr), ntohs(adresse.sin_port) );
+	close(sockListenSynscan);
+	sockListenSynscan = -1;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::start_synscan()
+void SYNSCAN::startSynscan()
 {
-	th_synscan_listen = std::thread(&SYNSCAN::thread_listen_synscan, this);
-	th_synscan_listen.detach();
+	thSynscanListen = std::thread(&SYNSCAN::threadListenSynscan, this);
+	thSynscanListen.detach();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::write_synscan(char* s)
+void SYNSCAN::writeSynscan(char* s)
 {
 #define LOG
-	if ( sock_synscan != -1 )
+	if ( sockSynscan != -1 )
 	{
-		write( sock_synscan, s, 24 );
+		write( sockSynscan, s, 24 );
 
 		#ifdef LOG
 		char t[25*4+80] = "";
@@ -557,7 +557,7 @@ void SYNSCAN::write_synscan(char* s)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::to_hex( char* s, int len )
+void SYNSCAN::toHex( char* s, int len )
 {
 
 	if ( len > 30 )
@@ -576,14 +576,14 @@ void SYNSCAN::to_hex( char* s, int len )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::write_synscan(int socket, char* s, int len)
+void SYNSCAN::writeSynscan(int socket, char* s, int len)
 {
-	write_synscan( socket, s, len, true );
+	writeSynscan( socket, s, len, true );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::write_synscan(int socket, char* s, int len, bool bLog)
+void SYNSCAN::writeSynscan(int socket, char* s, int len, bool bLog)
 {
 #define __LOG
 	if ( socket != -1 )
@@ -593,7 +593,7 @@ void SYNSCAN::write_synscan(int socket, char* s, int len, bool bLog)
 		#ifdef __LOG
 		if ( bLog )
 		{
-			to_hex(s, len);
+			toHex(s, len);
 			logf_thread( (char*)"      Envoi a SYNSCAN  %s", sHex );
 		}
 		#endif
@@ -604,32 +604,32 @@ void SYNSCAN::write_synscan(int socket, char* s, int len, bool bLog)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::close_all()
+void SYNSCAN::closeAll()
 {
 	logf_thread( (char*)"Fermeture de tous les sockets ..." );
 	log_tab(true);
 
-	listen_1 = false;
-	traite_1 = false;
+	bListen = false;
+	bTraite = false;
 
-	if ( sock_synscan!= -1 )                shutdown(sock_synscan, 2);
+	if ( sockSynscan!= -1 )                shutdown(sockSynscan, 2);
 
 	
-	if ( sock_listen_synscan!= -1 )                  shutdown(sock_listen_synscan, 2);
+	if ( sockListenSynscan!= -1 )                  shutdown(sockListenSynscan, 2);
 
-	logf_thread( (char*)"sock_listen_synscan=%d sock_listen_synscan=%d", sock_listen_synscan, sock_listen_synscan );
+	logf_thread( (char*)"sockListenSynscan=%d sockListenSynscan=%d", sockListenSynscan, sockListenSynscan );
 	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void SYNSCAN::print_list()
+void SYNSCAN::print_List()
 {
-	//logf( (char*)"---- SYNSCAN::print_list()" );
+	//logf( (char*)"---- SYNSCAN::print_List()" );
 
-	if ( sock_listen_synscan == -1 )		logf( (char*)"  SYNSCAN\timpossible d'ouvrir : %s", IP_SYNSCAN.c_str() );
-	else if ( sock_synscan != -1 )			logf( (char*)"  SYNSCAN\t connexion de \t: %s", sIP_synscan.c_str() );
-	else									logf( (char*)"  SYNSCAN\tlisten sur \t\t: %s : %d", IP_SYNSCAN.c_str(), uPort_synscan );
+	if ( sockListenSynscan == -1 )		logf( (char*)"  SYNSCAN\timpossible d'ouvrir : %s", sIPsynscan.c_str() );
+	else if ( sockSynscan != -1 )			logf( (char*)"  SYNSCAN\t connexion de \t: %s", sIPappel.c_str() );
+	else									logf( (char*)"  SYNSCAN\tlisten sur \t\t: %s : %d", sIPsynscan.c_str(), uPortSynscan );
 
 }    
 //--------------------------------------------------------------------------------------------------------------------

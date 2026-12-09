@@ -16,17 +16,17 @@ using namespace std;
 Adsb::Adsb()
 {
 	VarManager&	var = VarManager::getInstance();
-	if ( !var.existe( "ADSB_IP" ) )			var.set( "ADSB_IP",   (string)"127.0.0.1" );
-	if ( !var.existe( "ADSB_PORT" ) )		var.set( "ADSB_PORT", 5005 );
+	if ( !var.existe( "sADSB_IP" ) )			var.set( "sADSB_IP",   (string)"127.0.0.1" );
+	if ( !var.existe( "iADSB_PORT" ) )		var.set( "iADSB_PORT", 5005 );
 	
-	ADSB_IP		= *(var.gets( "ADSB_IP" ));
-	ADSB_PORT	= var.geti( "ADSB_PORT" );
+	sADSB_IP		= *(var.gets( "sADSB_IP" ));
+	iADSB_PORT	= var.geti( "iADSB_PORT" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Adsb::compute_plane_sky_pos(const st_obs& obs, double obs_alt_m, struct plane* p)
+void Adsb::computePlaneSkyPos(const st_obs& obs, double obs_alt_m, struct plane* p)
 {
 	const double R_EARTH = 6371000.0; // Rayon terrestre en mètres
 	double lat1 = DEG2RAD(obs.lat_deg);
@@ -68,7 +68,6 @@ void Adsb::loop()
 
 	VarManager& 	var = VarManager::getInstance();
 	st_obs			obs;
-	double			jd;
 	st_az			azim;
 	
 	const double OBS_LAT = 48.8566;
@@ -85,15 +84,6 @@ void Adsb::loop()
 	obs.lat_deg = (double)var.getf( "dLatloc" );
 	obs.lon_deg = (double)var.getf( "dLonloc" );
 
-	
-	
-	jd = julian_now();
-											
-	//azim = equatorial_to_horizontal( j2000, obs, jd, true  );
-	
-	
-
-
 
 	// 1. Création de la socket UDP (SOCK_DGRAM)
 	int sock = socket(AF_INET, SOCK_DGRAM, 0);
@@ -105,31 +95,31 @@ void Adsb::loop()
 
 	sockaddr_in addr{};
 	addr.sin_family = AF_INET;
-	addr.sin_port = htons( ADSB_PORT );
-	addr.sin_addr.s_addr = inet_addr( (char*)ADSB_IP.c_str() );
+	addr.sin_port = htons( iADSB_PORT );
+	addr.sin_addr.s_addr = inet_addr( (char*)sADSB_IP.c_str() );
 
 	int enable = 1;
 	if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0)
 	{
-		logf_thread((char*)"Erreur setsockopt(SO_REUSEADDR) : %s", strerror(errno));
+		logf_thread((char*)"[ ERREUR ] setsockopt(SO_REUSEADDR) : %s", strerror(errno));
 		close(sock);
 		return;
 	}
 	// 2. Écoute sur le port UDP 5005
 	if (bind(sock, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-		cerr << "Erreur bind sur le port UDP 5005\n";
+		logf_thread( (char*)"[ ERREUR ] bind sur le port UDP 5005" );
 		close(sock);
 		return;
 	}
 
-	logf_thread( (char*)"ADS-B Ecoute du relais Python sur UDP %s:%d...", ADSB_IP.c_str(), ADSB_PORT );
+	logf_thread( (char*)"ADS-B Ecoute du relais Python sur UDP %s:%d...", sADSB_IP.c_str(), iADSB_PORT );
 
 	string target_hex = "";
 
 	// 3. Réception des trames envoyées par relais_adsb.py
 	char buf[512];
 	
-	current = "";// planes.begin();
+	sCurrent = "";// mapPlanes.begin();
 	
 	struct pollfd pfd = { sock, POLLIN, 0 };
 
@@ -160,39 +150,40 @@ void Adsb::loop()
 
 			
 			{
-				lock_guard<mutex> lock(mtx_planes);
+				lock_guard<mutex> lock(mtxPlanes);
 				struct plane p;
 
-				//if ( !planes.contains( callsign ) )
-				if ( planes.find( callsign ) == planes.end() )
+				//if ( !mapPlanes.contains( callsign ) )
+				if ( mapPlanes.find( callsign ) == mapPlanes.end() )
 				{
-					planes[callsign] = new plane;
+					mapPlanes[callsign] = new plane;
 				}
 
-				planes[callsign]->callsign	= callsign;
-				planes[callsign]->lat		= stod(lat_s);
-				planes[callsign]->lon		= stod(lon_s);
-				planes[callsign]->alt_m		= stod(alt_s);
-				planes[callsign]->v_kmh		= stod(gs_s) * 3.6;
-				planes[callsign]->vz_ms		= stod(vz_s);
-				planes[callsign]->cap		= stod(track_s);
-				planes[callsign]->update	= true;
+				mapPlanes[callsign]->callsign	= callsign;
+				mapPlanes[callsign]->lat		= stod(lat_s);
+				mapPlanes[callsign]->lon		= stod(lon_s);
+				mapPlanes[callsign]->alt_m		= stod(alt_s);
+				mapPlanes[callsign]->v_kmh		= stod(gs_s) * 3.6;
+				mapPlanes[callsign]->vz_ms		= stod(vz_s);
+				mapPlanes[callsign]->cap		= stod(track_s);
+				mapPlanes[callsign]->update	= true;
 				
-				p = *(planes[callsign]);
-				compute_plane_sky_pos( obs, OBS_ALT, planes[callsign] );
+				p = *(mapPlanes[callsign]);
+				computePlaneSkyPos( obs, OBS_ALT, mapPlanes[callsign] );
 			}
 		}
+		// reception de END (fin de liste)
 		else
 		{
 			st_eq			eq;
-			bool			has_target = false;
+			bool			bSelect = false;
 			{
-				lock_guard<mutex> lock(mtx_planes);
+				lock_guard<mutex> lock(mtxPlanes);
 				
 				struct plane p;
-				//logf_thread( (char*)"ADS-B %d avions ", planes.size() );
-				//for (const auto& [nom, p] : planes) {
-				for (auto it = planes.begin(); it != planes.end();)
+
+				// Efface les avions avec update == false
+				for (auto it = mapPlanes.begin(); it != mapPlanes.end();)
 				{
 					if ( it->second->update == false )
 					{
@@ -200,7 +191,7 @@ void Adsb::loop()
 						
 						logf_thread( (char*)"Efface : %s ", s.c_str()  );
 						delete it->second;
-						it = planes.erase( it );
+						it = mapPlanes.erase( it );
 					}
 					else
 					{
@@ -208,48 +199,46 @@ void Adsb::loop()
 					}
 				}        
 
-				//logf_thread( (char*)"ADS-B %d avions ", planes.size() );
-				for (auto it = planes.begin(); it != planes.end(); it++)
+				// Calcul la position ad, dc ^pôur l'invoyer a stellarium
+				for (auto it = mapPlanes.begin(); it != mapPlanes.end(); it++)
 					it->second->update = false;
 				
 				
-				if ( planes.size() != 0 )
+				if ( mapPlanes.size() != 0 )
 				{			
-					if ( current == "" )		    	current = planes.begin()->second->callsign;
+					if ( sCurrent == "" )		    	sCurrent = mapPlanes.begin()->second->callsign;
 
-					if ( planes.size() == 1 || planes.find(current) != planes.end() )
+					if ( mapPlanes.size() == 1 || mapPlanes.find(sCurrent) != mapPlanes.end() )
 					{
 						struct plane p;
 
-						if (planes.size() == 1 )		p = *( planes.begin()->second );
-						else							p = *( planes[current] );
+						if (mapPlanes.size() == 1 )		p = *( mapPlanes.begin()->second );
+						else							p = *( mapPlanes[sCurrent] );
 
-						st_gps			gps_avion = { p.lat, p.lon, p.alt_m }; 
-
-						jd = julian_now();
+						st_gps			gps_avion	= { p.lat, p.lon, p.alt_m }; 
+						double			jd			= julian_now();
 
 						eq =  gpsToEquatorial(obs, 60.0, gps_avion, jd);
 						
-						has_target = true;
-						//logf_thread( (char*)"%s    ->   eq    eq.ad : %lf  eq.dc: %lf", current.c_str(), eq.ad, eq.dc );
+						bSelect = true;
 						
 					}
 					else
 					{
-						current = "";
-					 }
+						sCurrent = "";
+					}
 				}
 				else 
 				{
-					current = "";
+					sCurrent = "";
 				}
 			}
 
-			if (  has_target )
+			if (  bSelect )
 			{
-				change_ad_status( eq.ad );
-				change_dc_status( eq.dc );
-				Serveur_mgr::getInstance().write_stellarium( eq.ad, eq.dc );
+				changeADstatus( eq.ad );
+				changeDCstatus( eq.dc );
+				Serveur_mgr::getInstance().writeStellarium( eq.ad, eq.dc );
 			}
 		}
 		
@@ -268,8 +257,8 @@ void Adsb::start()
 	bThread_adsb = true;
 	
 	log_thread( (char*)"Lancement ADS-B" );
-	th_adsb = thread( &Adsb::loop, this );
-	th_adsb.detach();
+	thAdsb = thread( &Adsb::loop, this );
+	thAdsb.detach();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -290,26 +279,24 @@ bool Adsb::status()
 //--------------------------------------------------------------------------------------------------------------------
 void Adsb::next()
 {
-	logf_thread( (char*)"Adsb::next() ADS-B %d avions ", planes.size() );
-	if ( planes.size() == 0 )			return;
+	logf_thread( (char*)"Adsb::next() ADS-B %d avions ", mapPlanes.size() );
+	if ( mapPlanes.size() == 0 )			return;
 	
-	lock_guard<mutex> lock(mtx_planes);
+	lock_guard<mutex> lock(mtxPlanes);
 
-	if ( current == "" )		    	current = planes.begin()->second->callsign;
+	if ( sCurrent == "" )		    	sCurrent = mapPlanes.begin()->second->callsign;
 	else
 	{
-		auto it = planes.begin();
-		it = planes.find( current );
-		if ( it != planes.end() )
+		auto it = mapPlanes.find( sCurrent );
+		if ( it != mapPlanes.end() )
 		{
 			++it;
-			if ( it == planes.end() )	it = planes.begin();
+			if ( it == mapPlanes.end() )	it = mapPlanes.begin();
 
-			current = it->second->callsign;
-			struct plane * p = planes[current];
+			sCurrent = it->second->callsign;
+			struct plane * p = mapPlanes[sCurrent];
 			
-			//logf_thread( (char*)"|  avion :%s ", current.c_str() );
-			logf_thread( (char*)"|  avion : %s   lat: %lf  lon: %lf", current.c_str(), p->lat, p->lon );
+			logf_thread( (char*)"|  avion : %s   lat: %lf  lon: %lf", sCurrent.c_str(), p->lat, p->lon );
 		}        
 		
 	}
@@ -317,37 +304,37 @@ void Adsb::next()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Adsb::print_list()
+void Adsb::print_List()
 {
-	lock_guard<mutex> lock(mtx_planes);
+	lock_guard<mutex> lock(mtxPlanes);
 
-	if ( current.empty() || planes.find(current) == planes.end() ) {
-		logf_thread((char*)"Adsb::print_list() liste vide aucun ou courant inconnu");
+	if ( sCurrent.empty() || mapPlanes.find(sCurrent) == mapPlanes.end() ) {
+		logf_thread((char*)"Adsb::print_List() liste vide aucun ou courant inconnu");
 		return;
 	}
-	logf_thread( (char*)"Adsb::print_list() ADS-B %d avion(s)", planes.size() );
+	logf_thread( (char*)"Adsb::print_List() ADS-B %d avion(s)", mapPlanes.size() );
 	
-	for( auto it=planes.begin(); it!= planes.end(); it++ )
+	for( auto it=mapPlanes.begin(); it!= mapPlanes.end(); it++ )
 	{
 		struct plane * p = it->second;
 		logf_thread( (char*)"%s   \t-> lat: %0.3lf\tlon: %0.3lf\tHt:%0.3lf\tDst:%0.3lf", 
 									p->callsign.c_str(), p->lat, p->lon, p->elev_deg, p->dist_km );
 	}        
 		
-	logf_thread( (char*)"Avion courant : %s", planes[current]->callsign.c_str() );
+	logf_thread( (char*)"Avion courant : %s", mapPlanes[sCurrent]->callsign.c_str() );
 	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
-// Recherche et sélectionne l'avion le plus haut dans le ciel (sans verrouiller mtx_planes).
-// Précondition : l'appelant doit déjà détenir le verrou sur `mtx_planes`.
+// Recherche et sélectionne l'avion le plus haut dans le ciel (sans verrouiller mtxPlanes).
+// Précondition : l'appelant doit déjà détenir le verrou sur `mtxPlanes`.
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Adsb::select_highest_unlocked()
+void Adsb::selectHighestUnlocked()
 {
 	// Si aucun avion n'est suivi actuellement, on réinitialise la cible courante
-	if ( planes.empty() ) {
-		current = "";
+	if ( mapPlanes.empty() ) {
+		sCurrent = "";
 		return;
 	}
 
@@ -355,7 +342,7 @@ void Adsb::select_highest_unlocked()
 	string best_callsign = ""; // Indicatif de l'avion correspondant
 
 	// Parcours de tous les avions actifs pour trouver celui qui a la plus grande hauteur au-dessus de l'horizon
-	for ( const auto& [nom, pl] : planes ) {
+	for ( const auto& [nom, pl] : mapPlanes ) {
 		if ( pl->elev_deg > max_elev ) {
 			max_elev = pl->elev_deg;
 			best_callsign = nom;
@@ -364,8 +351,8 @@ void Adsb::select_highest_unlocked()
 
 	// Mise à jour de la cible courante et affichage des coordonnées horizontales dans le log
 	if ( !best_callsign.empty() ) {
-		current = best_callsign;
-		struct plane* p = planes[current];
+		sCurrent = best_callsign;
+		struct plane* p = mapPlanes[sCurrent];
 		logf_thread( (char*)"[ADS-B] Cible la plus haute : %s (El: %.1f deg, Az: %.1f deg, Dist: %.1f km)",
 					 p->callsign.c_str(), p->elev_deg, p->azim_deg, p->dist_km );
 	}
@@ -377,11 +364,11 @@ void Adsb::select_highest_unlocked()
 // Peut être appelée directement depuis l'interface graphique ou un raccourci clavier.
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Adsb::select_highest()
+void Adsb::selectHighest()
 {
-	// Verrouillage du mutex le temps de parcourir la map `planes` et de modifier `current`
-	lock_guard<mutex> lock(mtx_planes);
-	select_highest_unlocked();
+	// Verrouillage du mutex le temps de parcourir la map `mapPlanes` et de modifier `sCurrent`
+	lock_guard<mutex> lock(mtxPlanes);
+	selectHighestUnlocked();
 }
 
 

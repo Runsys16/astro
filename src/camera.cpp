@@ -271,7 +271,7 @@ void Camera::CreateControl()	{
 		return;
 	}
 	panelControl = new PanelWindow();
-	panelControl->setDisplayGL(displayGLnuit_cb);
+	panelControl->setDisplayGL(displayGLnuit_CB);
 	panelControl->setExtraString( "Control::" + string(getDevName()) );
 	panelControl->loadSkin( PanelWindow::YELLOW );
 	panelControl->setBorderSize(6);
@@ -971,7 +971,7 @@ void Camera::saveRefSuivi( vec2& v )
 	s = name + "_RefSuivi.y";
 	var.set( s, v.y );
 	
-	change_joy( v.x, v.y );
+	changeJoy( v.x, v.y );
 
 }
 //--------------------------------------------------------------------------------------------------------------------

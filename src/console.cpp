@@ -128,7 +128,7 @@ void Console::cmd_null()
 //--------------------------------------------------------------------------------------------------------------------
 void Console::cmd_help()
 {
-	PanelConsole*   pc = PanelConsoleSerial::getInstance().getConsole();
+	PanelConsole*   pc = ConsoleSerial::getInstance().getConsole();
 	
 	for( int i=0; i<sizeof(tHelp); i++ )
 	{
@@ -150,14 +150,14 @@ void Console::cmd_quit()
 //--------------------------------------------------------------------------------------------------------------------
 void Console::cmd_clear()
 {
-	PanelConsoleSerial::getInstance().getConsole()->clear();
+	ConsoleSerial::getInstance().getConsole()->clear();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
 bool Console::commande( string cmd )
 {
-	PanelConsole*   pc = PanelConsoleSerial::getInstance().getConsole();
+	PanelConsole*   pc = ConsoleSerial::getInstance().getConsole();
 	// Split la fonciton si ';'	
 	if ( cmd.find(";") != string::npos ) {
 		int i = cmd.find(";");

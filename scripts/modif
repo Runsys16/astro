@@ -8,7 +8,7 @@ import os, re, sys, glob, shutil, argparse
 #
 #
 #------------------------------------------------------------------------------------------------------------------
-def collecter_fichiers(dossier=".", exts=('.cpp', '.h', '.hpp', '.cc')):
+def collecter_fichiers(dossier=".", exts=('.cpp', '.h', '.hpp', '.cc', '.inc')):
     """Liste récursivement les fichiers C++ en ignorant .git, build et .old."""
     cibles = []
     for racine, dossiers, fichiers in os.walk(dossier):

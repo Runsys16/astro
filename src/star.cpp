@@ -1068,7 +1068,7 @@ void Star::position(double ra, double dc)
 	sprintf( s_de, " %d %d %0.2f", (int)DMS.d, (int)DMS.m, DMS.s );
 	logf( (char*)"  de = %s", s_de );
 	
-	vizier_load_stars( string(s_ra) + string(s_de), RAD2DEG(ra), RAD2DEG(dc) );
+	vizierLoadStars( string(s_ra) + string(s_de), RAD2DEG(ra), RAD2DEG(dc) );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //

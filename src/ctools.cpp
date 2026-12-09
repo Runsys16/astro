@@ -171,11 +171,11 @@ void deg2hms(double v, struct hms& HMS)
 //--------------------------------------------------------------------------------------------------------------------
 void exit_handler()
 {
-	Serveur_mgr::getInstance().close_all();
-	LX200::getInstance().close_all();
+	Serveur_mgr::getInstance().closeAll();
+	LX200::getInstance().closeAll();
 
 	#ifndef TARGET_ARM
-		SYNSCAN::getInstance().close_all();
+		SYNSCAN::getInstance().closeAll();
 		WindowsManager& wm= WindowsManager::getInstance();
 		cout << "Nb Fenetre(s) ouverte(s) : " << wm.getChilds().size() << std::endl;
 	#endif

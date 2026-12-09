@@ -65,9 +65,9 @@ void Asservissement::commande( vec3& V )
 //--------------------------------------.-----------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Asservissement::load_var( string & name)
+void Asservissement::loadVar( string & name)
 {
-	logf_thread((char*)"Asservissement::load_var( %s ) ", name.c_str() );
+	logf_thread((char*)"Asservissement::loadVar( %s ) ", name.c_str() );
 
 	VarManager& var = VarManager::getInstance();
 	double		d;
@@ -114,7 +114,7 @@ void Asservissement::load_var( string & name)
 	vAD = vec3( ptAD[1] - ptAD[0], 0.0 );
 	vDC = vec3( ptDC[1] - ptDC[0], 0.0 );
 
-	compute_matrix();
+	computeMatrix();
 
 	logf_thread( (char*)"matrix = " MAT3_PRINTF , MAT3_AFF(mTexture2pap) );
 	
@@ -127,7 +127,7 @@ void Asservissement::load_var( string & name)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Asservissement::compute_matrix()
+void Asservissement::computeMatrix()
 {
 	vec3 v = vec3( 0.0, 0.0, 1.0 );
 	mat3 m = mat3( vAD, vDC, v );
@@ -137,7 +137,7 @@ void Asservissement::compute_matrix()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Asservissement::print_ecart()
+void Asservissement::printEcart()
 {
 	static char sJoyXY[255];
 	
@@ -149,7 +149,7 @@ void Asservissement::print_ecart()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Asservissement::idle_asservissement( float fElapsedTime, vec2& vSuivi )
+void Asservissement::idleAsservissement( float fElapsedTime, vec2& vSuivi )
 {
 	//logf( (char*)"Suivi" VEC2_PRINTFN(2) " RefSuivi" VEC2_PRINTFN(2), VEC2_AFF(vSuivi), VEC2_AFF(vRefSuivi)  ); 
 	//------------------------------------------------------
@@ -174,7 +174,7 @@ void Asservissement::idle_asservissement( float fElapsedTime, vec2& vSuivi )
 			v = w - vec3( vRefSuivi.x, vRefSuivi.y, 0.0);
 			dEcart = l = v.length();
 			*/
-			print_ecart();
+			printEcart();
 			
 			//logf( (char*)"Suivi" VEC2_PRINTFN(2) " RefSuivi" VEC2_PRINTFN(2), VEC2_AFF(vSuivi), VEC2_AFF(vRefSuivi)  ); 
 
@@ -215,11 +215,11 @@ void Asservissement::idle_asservissement( float fElapsedTime, vec2& vSuivi )
 		}
 		else
 		{
-			print_ecart();
+			printEcart();
 			
 			//logf( (char*)"Suivi" VEC2_PRINTFN(2) " RefSuivi" VEC2_PRINTFN(2), VEC2_AFF(vSuivi), VEC2_AFF(vRefSuivi)  ); 
 		}
-		//print_ecart();
+		//printEcart();
 	}
 
 }

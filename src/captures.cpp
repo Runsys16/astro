@@ -85,14 +85,14 @@ bool Captures::isMouseOverCapture(int xm, int ym)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Captures::charge_image( string dirname, string filename )
+void Captures::charge_image( string sDirame, string sFilename )
 {
-	logf( (char*)"Captures::charge_image( %s, %s)",(char*)dirname.c_str(),(char*)filename.c_str() );
+	logf( (char*)"Captures::charge_image( %s, %s)",(char*)sDirame.c_str(),(char*)sFilename.c_str() );
 	log_tab( true );
 
-	sCurrentDir = string( dirname ); 
+	sCurrentDir = string( sDirame ); 
 
-	captures.push_back( new Capture(dirname, filename) );
+	captures.push_back( new Capture(sDirame, sFilename) );
 	sauve();
 
 	rotate_capture_plus(false);
@@ -539,11 +539,11 @@ void Captures::ajoute()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Captures::ajoute(string filename)
+void Captures::ajoute(string sFilename)
 {
-	logf( (char*)"Captures::ajoute(\"%s\")", filename.c_str() );
+	logf( (char*)"Captures::ajoute(\"%s\")", sFilename.c_str() );
  
-	captures.push_back( new Capture(filename) );
+	captures.push_back( new Capture(sFilename) );
 	sauve();
 	setMode();
 	current_capture = captures.size() - 1;
@@ -697,14 +697,14 @@ void Captures::deleteAllStars()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Captures::print_list()
+void Captures::print_List()
 {
 	logf( (char*)"---- Captures -------" );
 	int nb = captures.size();
 	for( int i=0; i<nb; i++ )
 	{
-		string filename = captures[i]->getFilename();
-		logf( (char*)"   %d - %s", i, (char*)filename.c_str() );
+		string sFilename = captures[i]->getFilename();
+		logf( (char*)"   %d - %s", i, (char*)sFilename.c_str() );
 	}
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -771,18 +771,18 @@ void Captures::charge(void)
 		
 		if ( var.existe( key ) )
 		{
-			string filename = *var.gets( key );;
+			string sFilename = *var.gets( key );;
 
-			logf( (char*)"Chargement %s : %s", key.c_str(), filename.c_str() );
+			logf( (char*)"Chargement %s : %s", key.c_str(), sFilename.c_str() );
 			bDesactiveLog = true;      
 			
 			// Le fichier existe
 			//-----------------------
 			struct stat buffer;
-			if ( stat (filename.c_str(), &buffer) == 0 )
+			if ( stat (sFilename.c_str(), &buffer) == 0 )
 			{
 				Captures::ID = captures.size();
-				captures.push_back( new Capture(filename) );
+				captures.push_back( new Capture(sFilename) );
 				current_capture = Captures::ID;
 				captures[current_capture]->setFullScreen(false);
 				captures[current_capture]->setID( Captures::ID );
@@ -793,7 +793,7 @@ void Captures::charge(void)
 			else
 			{
 				bDesactiveLog = false;      
-				logf( (char*)"[Erreur] Fichier \"%s\" inexistant", filename.c_str() );
+				logf( (char*)"[Erreur] Fichier \"%s\" inexistant", sFilename.c_str() );
 				bDesactiveLog = true;      
 			}
 			getCurrentCapture()->invalide_panel();

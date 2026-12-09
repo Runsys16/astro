@@ -7,13 +7,13 @@
 //
 //--------------------------------------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------------------------------------
-Fits::Fits(string filename, PanelCapture* p)
+Fits::Fits(string sFilename, PanelCapture* p)
 {
 	logf((char*)"Constructeur Fits::Fits() -------------" );
 	log_tab(true);
 	
 	readBgr.ptr = NULL;
-	_filename = filename;
+	_filename = sFilename;
 	pPanelCapture = p;
 	
 	bValid = false;
@@ -167,7 +167,7 @@ void Fits::chargeFits()
 //--------------------------------------------------------------------------------------------------------------------
 bool Fits::chargeHDU(int n)
 {
-	//_filename = filename;
+	//_filename = sFilename;
 
 	logf( (char*)"Fits::chargeHDU(%d)", n );
 	bool bRet = false;

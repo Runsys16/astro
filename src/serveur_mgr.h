@@ -70,7 +70,7 @@ protected:
 	mutex						mtx_depl; // Protège sock_deplacement contre les accès concurrents
 	mutex						mtx_init; // Protège sock_init
 
-	bool                        listen_1;
+	bool                        bListen;
 	bool                        listen_2;
 	bool                        bTraite_depl;
 	bool                        bTraite_init;
@@ -94,10 +94,11 @@ public:
 	void                        thread_listen_init();
 	void                        start_init();
    
-	void                        write_stellarium( char* s);
-	void                        write_stellarium( int, char* s, int);
-	void                        write_stellarium( int, char* s, int, bool );
-	void                        write_stellarium( double, double );
+	void                        writeStellariumSocket( char* s);
+	void                        writeStellariumSocket( int, char* s, int);
+	void                        writeStellariumSocket( int, char* s, int, bool );
+	void                        writeStellarium( double, double );
+	void                        writeStellarium( st_eq& );
 
 	void						compute_azim( st_az&, st_eq );
 	void						affiche_azim( st_eq );
@@ -106,9 +107,9 @@ public:
 	void                        _goto_rad( double, double );
 	void                        _sync_rad( double, double );
 	
-	void                        close_all();
+	void                        closeAll();
 
-	void                        print_list();
+	void                        print_List();
 
 inline bool                     isConnect()                             { return sock_deplacement !=-1; }
 	

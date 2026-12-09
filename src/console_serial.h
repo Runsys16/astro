@@ -29,7 +29,7 @@ class Console;
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-SINGLETON_BEGIN( PanelConsoleSerial )
+SINGLETON_BEGIN( ConsoleSerial )
 protected:
 
 	PanelWindow*                    pw;
@@ -43,7 +43,7 @@ protected:
 	string							prompt;
 
 public :
-	PanelConsoleSerial();
+	ConsoleSerial();
 
 	bool                            keyboard(char key, int x, int y);
 	void                            writeln( char * );

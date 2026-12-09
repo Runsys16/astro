@@ -69,7 +69,7 @@ public:
 	void                        add_port(string &);
 	void                        sup_port(string &);
 	
-	void                        print_list();
+	void                        print_List();
 	void						stopThreadDEV()					{ bExitThreadDEV = true; }
 
 inline vector<string>&			get_exclude()					{ return exclude_dev; }

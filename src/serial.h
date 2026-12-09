@@ -52,7 +52,7 @@ using namespace std;
 SINGLETON_BEGIN( Serial )
 
 	protected:
-		string          dev_name;
+		string          sDevName;
 		int             baudrate;
 		int             fd;
 		thread          th_write_g;
@@ -106,8 +106,8 @@ SINGLETON_BEGIN( Serial )
 		void            reset();
 		//void			testVersionArduino();
 		
-		void			print_list();
-		void			write_stellarium( char* );
+		void			print_List();
+		void			writeStellarium( char* );
 
 inline  bool            isCorrectVersion()                      { return bVersionArduino; }
 inline  bool            isConnect()                             { return bConnect; }

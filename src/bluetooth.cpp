@@ -300,7 +300,7 @@ void BluetoothManager::th_read_hc05()
 					}
 					old_b = b;
 					
-					change_joy(x, y);
+					changeJoy(x, y);
 					fct_switch();
 
 				}

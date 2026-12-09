@@ -2217,7 +2217,7 @@ void PanelCapture::findGaiaDR3()
 	snprintf( (char*)coord, sizeof(coord), " -r %d %0.8f %0.8f", (int)(rayon), vCentre.x, vCentre.y );
 	logf( (char*)"Requete Gaia DR3 : %s", coord );
 
-	//vizier_load_stars( pVizier, string(coord) );	
+	//vizierLoadStars( pVizier, string(coord) );	
 	vizier_capture_load_stars( pVizier, string(coord), this );	
 	log_tab(false);
 	
@@ -2294,8 +2294,8 @@ void PanelCapture::sendStellarium( int xm, int ym)
 			Serial::getInstance().write_string(cmd);
 		}
 		else    {
-			change_ad_status( vJ2000.x );
-			change_dc_status( vJ2000.y );
+			changeADstatus( vJ2000.x );
+			changeDCstatus( vJ2000.y );
 
 			if ( bArduino )	{
 				sprintf( cmd, "ia%lf;id%lf", AD, (vJ2000.y) );
@@ -2303,19 +2303,19 @@ void PanelCapture::sendStellarium( int xm, int ym)
 				Serial::getInstance().write_string(cmd);
 			}
 			else	{
-				Serveur_mgr::getInstance().write_stellarium( (double)vJ2000.x, (double)vJ2000.y );
+				Serveur_mgr::getInstance().writeStellarium( (double)vJ2000.x, (double)vJ2000.y );
 				logf( (char*)"  Envoi stellarium : %lf, %lf", vJ2000.x, vJ2000.y );
 			}
 		}
 
 	if ( Serveur_mgr::getInstance().isConnect() );
 	{
-		Serveur_mgr::getInstance().write_stellarium( (double)vJ2000.x, (double)vJ2000.y );
+		Serveur_mgr::getInstance().writeStellarium( (double)vJ2000.x, (double)vJ2000.y );
 	}
 	/*
 	if ( LX200::getInstance().isConnect( (double)vJ2000.x, (double)vJ2000.y );
 	{
-		LX200::getInstance().write_stellarium( (double)vJ2000.x, (double)vJ2000.y );
+		LX200::getInstance().writeStellarium( (double)vJ2000.x, (double)vJ2000.y );
 	}
 	*/
 }

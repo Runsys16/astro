@@ -30,7 +30,7 @@ PanelStdOut::PanelStdOut()	{
 	if ( y<= 0 )        y = 10;
 	if ( dy<= 10 )      dy = 400;
 
-	setDisplayGL(displayGLnuit_cb);
+	setDisplayGL(displayGLnuit_CB);
 
 	pScroll = new PanelScrollText(1400/13+1,100);
 	//panelStdOut->setPrompt(string(">"));

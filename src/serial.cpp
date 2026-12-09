@@ -1,6 +1,6 @@
 #include <unistd.h>
 #ifndef TARGET_ARM
-#include "panel_console_serial.h"    
+#include "console_serial.h"    
 #endif
 #include "serial.h"    /* Standard input/output definitions */
 #include "serveur_mgr.h"    /* Standard input/output definitions */
@@ -40,7 +40,7 @@ void Serial::init( string dev)
 {
 	logf_thread((char*)"Serial::init(%s) -------------", dev.c_str() );
 	fd = -1;
-	dev_name = dev;
+	sDevName = dev;
 	idx = 0;
 	nbZero = 0;
 	bPrintInfo = true;
@@ -118,8 +118,8 @@ int Serial::write_string( const char* str, bool bAff)
 		logf_thread( (char*)"Arduino : %s", str );
 
 		#ifndef TARGET_ARM
-			PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)"" );
-			PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)str );
+			ConsoleSerial::getInstance().getConsole()->affiche( (char*)"" );
+			ConsoleSerial::getInstance().getConsole()->affiche( (char*)str );
 		#endif
 	}
 		
@@ -165,13 +165,13 @@ void Serial::write_g_thread()
 	sleep( 1 );
 	if ( bConnect == false )		nbConnect++;
 	else	{
-		arduino_online( true );
+		arduinoOnline( true );
 		nbConnect = 0;
 	}
 	if ( nbConnect >= 2 )			
 	{
 		log_thread( (char*)"Connexion pas de reponse arduino" );
-		arduino_online( false );
+		arduinoOnline( false );
 		sclose();
 	}
 }
@@ -220,8 +220,8 @@ void Serial::emet_commande()
 		int n = write(fd, str, len);
 
 		#ifndef TARGET_ARM
-			PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)"" );
-			PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)str );
+			ConsoleSerial::getInstance().getConsole()->affiche( (char*)"" );
+			ConsoleSerial::getInstance().getConsole()->affiche( (char*)str );
 		#endif
 		if( n!=len ){
 			logf_thread((char*)"[Error] Il manque des caracteres !!" );
@@ -311,12 +311,12 @@ void Serial::read_thread()
 				#ifndef TARGET_ARM
 					if ( buffer[0] == '-' && var.geti("iVerboseArduino") > 1 )
 					{
-						PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)buffer );
+						ConsoleSerial::getInstance().getConsole()->affiche( (char*)buffer );
 					}
 					else
 					if ( buffer[0] != 'W' && buffer[0] != '-' && var.geti("iVerboseArduino") > 0 )
 					{
-						PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)buffer );
+						ConsoleSerial::getInstance().getConsole()->affiche( (char*)buffer );
 					}
 				#endif
 								
@@ -359,10 +359,10 @@ void Serial::read_thread()
 					int n = test.find("Pas sideral");
 					string sPas = test.substr(n+11+3);
 					
-					pas_sideral = strtod(sPas.c_str(),NULL);
+					dPasSideral = strtod(sPas.c_str(),NULL);
 	
 					 if ( var.geti("iVerboseArduino") > 0 )
-						logf_thread( (char*)"Pas sideral : %0.8f", pas_sideral );
+						logf_thread( (char*)"Pas sideral : %0.8f", dPasSideral );
 				}
 				else
 				//-------------------------------------------------------------------
@@ -382,7 +382,7 @@ void Serial::read_thread()
 						logf_thread((char*)"[ Erreur ] Mauvaise version Arduino %s", test.c_str() );
 						logf_thread((char*)"[ Erreur ]   recherchée \"Version %s\"  | trouvée \"%s\"", VER_ARDUINO.c_str(), buffer );
 						bVersionArduino = false;
-						arduino_online( false );
+						arduinoOnline( false );
 					}
 					else {
 						if ( bVersionArduino == false )	
@@ -392,7 +392,7 @@ void Serial::read_thread()
 						}
 						 bConnect = true;
 						bVersionArduino = true;
-						arduino_online( true );
+						arduinoOnline( true );
 					}
 				}
 				else
@@ -417,7 +417,7 @@ void Serial::read_thread()
 					
 					 if ( var.geti("iVerboseArduino") > 0 )	{
 						 #ifndef TARGET_ARM
-							PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)str );
+							ConsoleSerial::getInstance().getConsole()->affiche( (char*)str );
 						#endif
 						logf_thread( (char*)str );
 					}
@@ -447,13 +447,13 @@ void Serial::read_thread()
 				{
 					#ifndef TARGET_ARM
 					if (bPrintInfo && var.geti("iVerboseArduino") > 1) 
-					 PanelConsoleSerial::getInstance().getConsole()->affiche( (char*)buffer );
+					 ConsoleSerial::getInstance().getConsole()->affiche( (char*)buffer );
 					#endif
 				}
 				//-------------------------------------------------------------------
 				//
 				else
-					write_stellarium( (char*)buffer );
+					writeStellarium( (char*)buffer );
 			}
 
 
@@ -474,7 +474,7 @@ void Serial::read_thread()
 
 	bConnect = false;
 	/*
-	// change par arduino_online
+	// change par arduinoOnline
 	changeJoy( false );
 	changeDec( false );
 	changeAsc( false );
@@ -530,7 +530,7 @@ bool Serial::sopen()
 	//fprintf(stderr,"init_serialport: opening port %s @ %d bps\n",
 	//        serialport,baud);
 
-	fd = open(dev_name.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
+	fd = open(sDevName.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
 	if (fd == -1)  {
 		logf_thread( (char*)"init_serialport: Unable to open port ");
 		fd = -1;
@@ -612,7 +612,7 @@ void Serial::reset()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serial::print_list()
+void Serial::print_List()
 {
 	logf( (char*)"---- Arduino --------" );
 	if ( isConnect() )
@@ -627,14 +627,14 @@ void Serial::print_list()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serial::write_stellarium( char* str )
+void Serial::writeStellarium( char* str )
 {
 	static double	ad_change;
 	static double	dc_change;
 
 	if ( str[0] == 0 || str[1] == 0)
 	{
-		logf( (char*)"[WARNING] Serial::write_stellarium chaine trop petite" );
+		logf( (char*)"[WARNING] Serial::writeStellarium chaine trop petite" );
 		return;
 	}
 	
@@ -652,8 +652,8 @@ void Serial::write_stellarium( char* str )
 			// au demarage les valeurs sont nulles
 			if ( ad_change != 0.0 && dc_change != 0.0 )
 			{
-				change_ad_status( ad_change );
-				change_dc_status( dc_change );
+				changeADstatus( ad_change );
+				changeDCstatus( dc_change );
 				//logf( (char*)"DEC" );
 			}
 			else
@@ -731,7 +731,7 @@ void Serial::write_stellarium( char* str )
 
 		if ( ad_change!=0.0 && dc_change!=0.0 )
 		{
-			Serveur_mgr::getInstance().write_stellarium( (char*)buff );
+			Serveur_mgr::getInstance().writeStellariumSocket( (char*)buff );
 			//logf( (char*)"Em Stellarium Ad=%0.8f Dc=%0.8f", ad_change, dc_change );
 		}
 		return;

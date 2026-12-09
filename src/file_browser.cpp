@@ -164,7 +164,7 @@ FileBrowser::FileBrowser()
 	int dyDirFile = dy - 10*DY;
 	
 	pW->setPosAndSize(x, y, dx, dy);
-	pW->setDisplayGL(displayGLnuit_cb);
+	pW->setDisplayGL(displayGLnuit_CB);
 	pW->setExtraString( "FileBrowser" );
 
 	pW->setBackground( (char*)"images/background.tga" );
@@ -413,7 +413,7 @@ void FileBrowser::change_dir( int n )
 	logf( (char*)"FileBrowser::change_dir( %d )  '%s'", n, (char*)tDirNames[n].c_str() );
 	log_tab(true);
 	
-	string dirname = tDirNames[n];
+	string sDirame = tDirNames[n];
 	
 	if ( tDirNames[n].size() ==2 && tDirNames[n][0] == '.' && tDirNames[n][1] == '.' )
 	{
@@ -421,15 +421,15 @@ void FileBrowser::change_dir( int n )
 		
 		vector<string> split = explode(workingDir, '/');
 
-		dirname = "";
-		for( int i=0; i<split.size()-1; i++ ) { dirname = dirname + "/" + split[i]; }
-		dirname = dirname + "/";
+		sDirame = "";
+		for( int i=0; i<split.size()-1; i++ ) { sDirame = sDirame + "/" + split[i]; }
+		sDirame = sDirame + "/";
 		
 	}
 	else
-		dirname = workingDir + dirname + "/";
+		sDirame = workingDir + sDirame + "/";
 	
-	logf( (char*)"FileBrowser::change_dir() nouveau repertoire '%s'", (char*)dirname.c_str() );
+	logf( (char*)"FileBrowser::change_dir() nouveau repertoire '%s'", (char*)sDirame.c_str() );
 
 	//-----------------------------------------    
 	   
@@ -443,17 +443,17 @@ void FileBrowser::change_dir( int n )
 	
 	dirScroll = fileScroll = 0;
 		
-	logf( (char*)"Explore %s", (char*)dirname.c_str() );
-	workingDir = dirname;
+	logf( (char*)"Explore %s", (char*)sDirame.c_str() );
+	workingDir = sDirame;
 	explore_dir(  );
 	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void FileBrowser::change_dir( string dirname )
+void FileBrowser::change_dir( string sDirame )
 {
-	logf( (char*)"FileBrowser::change_dir('%s')", (char*)dirname.c_str() );
+	logf( (char*)"FileBrowser::change_dir('%s')", (char*)sDirame.c_str() );
 
 	//-----------------------------------------    
 	   
@@ -467,8 +467,8 @@ void FileBrowser::change_dir( string dirname )
 		
 	dirScroll = fileScroll = 0;
 
-	logf( (char*)" Explore %s", (char*)dirname.c_str() );
-	workingDir = dirname;
+	logf( (char*)" Explore %s", (char*)sDirame.c_str() );
+	workingDir = sDirame;
 	explore_dir(  );
 }
 //--------------------------------------------------------------------------------------------------------------------

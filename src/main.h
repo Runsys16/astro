@@ -285,7 +285,7 @@ typedef struct readBackground       rb_t;
 	extern vec3                     vecDC[2];
 	extern vec3                     vDepl[2];
 
-	extern double                   pas_sideral;
+	extern double                   dPasSideral;
 	extern bool                     bSauve;
 	extern string                   filenameSauve;
 
@@ -376,22 +376,22 @@ extern CallbackFits            cb_fits;
 //--------------------------------------------------------------------------------------------------------
 void				arret_urgence();
 void				sound_alert();
-void				commande_polaris();
-void				commande_stellarium();
-void				commande_asi_studio();
+void				commandePolaris();
+void				commandeStellarium();
+void				commandeAsiStudio();
 void				commande_magnitude( string );
-void				test_creer_dir( char* );
+void				testCreerDir( char* );
 
-void                vizier_load_stars( string, double, double );
-void                vizier_load_stars( string );
-void                vizier_load_stars( Catalog*, string, double, double );
-void                vizier_load_stars( Catalog*, string );
+void                vizierLoadStars( string, double, double );
+void                vizierLoadStars( string );
+void                vizierLoadStars( Catalog*, string, double, double );
+void                vizierLoadStars( Catalog*, string );
 void				vizier_capture_load_stars( Catalog*, string, PanelCapture* );
 
 void 				get_info_arduino();
 string              get_basename(string);
 unsigned int        get_color(vcf4);
-bool                fexists(const char *filename);
+bool                fexists(const char *sFilename);
 bool                isPleiade();
 
 void                callback_enregistre(bool, int, char*);
@@ -440,18 +440,18 @@ void                displayGLCamera_cb(void);
 void                glEchelle();
 
 void                displayGLTrace();
-void                displayGLnuit_cb();
-void                displayResultat_cb(void);
+void                displayGLnuit_CB();
+void                displayResultat_CB(void);
 void                displayCourbe(void);
 
 int                 getOffset( int x, int y, int width );
 void                screen2tex( int& x, int& y );
 void                tex2screen( int& x, int& y);
 
-double				getSkyPoint_colorR(int offset);
-double				getSkyPoint_colorG(int offset);
-double				getSkyPoint_colorB(int offset);
-double				getSkyPoint_colorL(int offset);
+double				getSkyPointColorR(int offset);
+double				getSkyPointColorG(int offset);
+double				getSkyPointColorB(int offset);
+double				getSkyPointColorL(int offset);
 void                updatePanelResultat(double x, double y, double mag);
 void				getSkyPointLine(struct sky_point* point, int x, int y, int size);
 double				getLumMax(int offset, double max );
@@ -473,13 +473,13 @@ void                reset_camera(void);
 void                write_image(void);
 void                son(string);
 
-void                change_hertz(double);
-void                arduino_online(bool);
-void                change_joy(int, int);
-void                change_joy(double, double);
-void                change_ad_status(double);
-void                change_dc_status(double);
-void                compute_matrix();
+void                changeHertzStatus(double);
+void                arduinoOnline(bool);
+void                changeJoy(int, int);
+void                changeJoy(double, double);
+void                changeADstatus(double);
+void                changeDCstatus(double);
+void                computeMatrix();
 
 void                sauve(void);
 void                charge_guidage(string);
@@ -539,7 +539,7 @@ int                 main(int argc, char **argv);
 //
 //  satatus.cpp
 //
-void set_asservissement(void);
+void setAsservissement(void);
 void set_mode(bool);
 void inverse_texture(PanelButton *, bool, string);
 void set_courbe();

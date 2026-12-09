@@ -52,9 +52,9 @@ private:
 public:
 	Camera_mgr();
 	void						idleGL( float fElapsedTIme );
-	bool                        camera_exist( string dev_name );
+	bool                        camera_exist( string sDevName );
 	
-	void                        add( string dev_name );
+	void                        add( string sDevName );
 	void                        add( Camera* );
 	void                        add_zwo( string& );
 	void                        sup_zwo( int );
@@ -96,7 +96,7 @@ public:
 	Camera*                     getCamera(string dev);
 	Camera*                     getCamera(int n);
 	
-	void                        print_list();
+	void                        print_List();
  
 	bool                        haveNewFrame();
 	void                        haveUseFrame(bool);

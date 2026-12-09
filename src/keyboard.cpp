@@ -5,7 +5,7 @@
 #include "connexion_mgr.h"
 #include "timer.h"
 #include "pleiade.h"
-#include "panel_console_serial.h"
+#include "console_serial.h"
 #include "serveur_mgr.h"
 #include "lx200.h"
 #include "synscan.h"
@@ -72,7 +72,7 @@ void KeyboardFuncCtrlAlt(unsigned char key, int x, int y)
 		{
 			logf( (char*)"Key Ctrl+Alt+z : ADSB" );
 			Adsb&	adsb = Adsb::getInstance();
-			adsb.select_highest();
+			adsb.selectHighest();
 		}
 		break;
 
@@ -569,9 +569,9 @@ void KeyboardFuncAlt(unsigned char key, int x, int y)
 				if ( capture==NULL )		break;
 				
 				capture->getPanelCapture()->saveCompareStar();
-				string filename;
-				filename = string( capture->getBasename() );
-				thread( &commande_magnitude, filename ).detach();
+				string sFilename;
+				sFilename = string( capture->getBasename() );
+				thread( &commande_magnitude, sFilename ).detach();
 			}
 			else
 			if ( typeid(*panel) == typeid(PanelCamera)	)
@@ -774,7 +774,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	}
 	else
 	//------------------------------------------------------------------------
-	if ( bPanelSerial && PanelConsoleSerial::getInstance().keyboard(key, x, y) )
+	if ( bPanelSerial && ConsoleSerial::getInstance().keyboard(key, x, y) )
 	{
 		return;
 	}
@@ -936,7 +936,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 				double x   = pv->x;
 				double y   = pv->y;
 
-				//change_joy( xSuivi, ySuivi );
+				//changeJoy( xSuivi, ySuivi );
 
 				vecAD[1].x = x;
 				vecAD[1].y = y;
@@ -993,7 +993,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 				double x   = pv->x;
 				double y   = pv->y;
 
-				//change_joy( xSuivi, ySuivi );
+				//changeJoy( xSuivi, ySuivi );
 
 				vecAD[0].x = x;
 				vecAD[0].y = y;
@@ -1080,7 +1080,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 				double x   = pv->x;
 				double y   = pv->y;
 
-				//change_joy( xSuivi, ySuivi );
+				//changeJoy( xSuivi, ySuivi );
 
 				vecDC[1].x = x;
 				vecDC[1].y = y;
@@ -1106,10 +1106,10 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 			var.set( name + "_vecDC[1].y", vecDC[1].y);
 		
 			pCam->setptDC1( vecDC[1] );
-			logf( (char*)"matrix = " MAT3_PRINTF , MAT3_AFF(pCam->get_matrix()) );
+			logf( (char*)"matrix = " MAT3_PRINTF , MAT3_AFF(pCam->getMatrix()) );
 		}
 
-		compute_matrix();
+		computeMatrix();
 		logf( (char*)"m3main = " MAT3_PRINTF , MAT3_AFF(mChange) );
 		
 		//bMouseDeplace = true;
@@ -1135,7 +1135,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 				double x   = pv->x;
 				double y   = pv->y;
 
-				//change_joy( xSuivi, ySuivi );
+				//changeJoy( xSuivi, ySuivi );
 
 				vecDC[0].x = x;
 				vecDC[0].y = y;
@@ -1213,8 +1213,8 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 
 			logf( (char*)"Key (f) : Coordonne azimutales %s", BOOL2STR(bCoordHoriz) );
 
-			change_ad_status( pos_telescope.ad );
-			change_dc_status( pos_telescope.dc );
+			changeADstatus( pos_telescope.ad );
+			changeDCstatus( pos_telescope.dc );
 
 			logf( (char*)"WindowsManager NbTextures %d", wm.getNbTextures() );
 		}
@@ -1293,7 +1293,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	case 'J':
 		{
 			logf( (char*)"Key (Q) : Lance ASI Studio");
-			thread( &commande_asi_studio).detach();
+			thread( &commandeAsiStudio).detach();
 		}
 		break;
 	case 'j':
@@ -1312,7 +1312,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 		logf( (char*)"Key (K) : Suivi on/off" );
 			bSuivi = !bSuivi;
 			var.set( "bSuivi", bSuivi );
-			change_joy( xSuivi, ySuivi );
+			changeJoy( xSuivi, ySuivi );
 			logf( (char*)"  bSuivi (%s)", BOOL2STR(bSuivi) );
 		}
 		break;
@@ -1320,7 +1320,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 		{
 		bAsservissement = !bAsservissement; 
 		logf( (char*)"Key (k) : Asservissement de monture %s", BOOL2STR(bAsservissement) );
-		set_asservissement();
+		setAsservissement();
 		if ( bAsservissement ) 		cam_mgr.setAsserv( cam_mgr.getCurrent() );
 		else					cam_mgr.setAsserv( NULL );
 		
@@ -1334,13 +1334,13 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 		logf( (char*)"Key (l) : Affiche les connexions" );
 		logf( (char*)"---- Reseau -------" );
 
-		LX200::getInstance().print_list();
-		SYNSCAN::getInstance().print_list();
-		Serveur_mgr::getInstance().print_list();
-		Connexion_mgr::getInstance().print_list();
-		Camera_mgr::getInstance().print_list();
-		Captures::getInstance().print_list();
-		Serial::getInstance().print_list();
+		LX200::getInstance().print_List();
+		SYNSCAN::getInstance().print_List();
+		Serveur_mgr::getInstance().print_List();
+		Connexion_mgr::getInstance().print_List();
+		Camera_mgr::getInstance().print_List();
+		Captures::getInstance().print_List();
+		Serial::getInstance().print_List();
 		}
 		break;
 
@@ -1388,7 +1388,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	case 'M':
 		{
 		logf( (char*)"Key (M) : Calcul la matrice de transformation" );
-		compute_matrix();
+		computeMatrix();
 		}
 		break;
 	case 'm':
@@ -1505,14 +1505,14 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	case 'Q':
 		{
 			logf( (char*)"Lance Stellarium ..." );
-			thread( &commande_stellarium).detach();
+			thread( &commandeStellarium).detach();
 		}
 		break;
 
 	case 'q':
 		{
 			logf( (char*)"Lance Polaris ...");
-			thread( &commande_polaris).detach();
+			thread( &commandePolaris).detach();
 		}
 		break;
 	case 'r' :
@@ -1693,7 +1693,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 				panelCourbe->get_vOrigine().y = y;
 				panelCourbe->get_vOrigine().z = 0.0;
 				
-				change_joy( x, y );
+				changeJoy( x, y );
 
 				logf( (char*)"initialise vOrigine(click) : (%d,%d)", x, y);
 				Camera_mgr::getInstance().setRefSuivi( vSuivi );
@@ -1712,7 +1712,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 						ySuivi = pv->y;
 
 
-						change_joy( xSuivi, ySuivi );
+						changeJoy( xSuivi, ySuivi );
 
 						var.set("xSuivi", xSuivi );
 						var.set("ySuivi", ySuivi );
@@ -1754,7 +1754,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 				ySuivi = ySuiviSvg;
 			}
 
-			change_joy( xSuivi, ySuivi );
+			changeJoy( xSuivi, ySuivi );
 			//bModeManuel = true;
 
 			logf( (char*)"initialise vOrigine(recentrage) : (%0.2f,%0.2f)", xSuivi, ySuivi);
@@ -1859,7 +1859,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 		{
 			logf( (char*)"Key (z) : List ADSB" );
 			Adsb&	adsb = Adsb::getInstance();
-			adsb.print_list();
+			adsb.print_List();
 		/*
 		sauve_traces();
 		*/
@@ -1979,7 +1979,7 @@ void SpecialFunc(int key, int x, int y )
 		logf( (char*)"Key F6: Toggle serial (%s)", BOOL2STR(bPanelSerial) );
 		log_tab( true );
 
-		PanelConsoleSerial::getInstance().setVisible(bPanelSerial);
+		ConsoleSerial::getInstance().setVisible(bPanelSerial);
 
 		log_tab( false );
 		}

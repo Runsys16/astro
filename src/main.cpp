@@ -15,7 +15,7 @@
 #include "connexion_mgr.h"
 #include "timer.h"
 #include "pleiade.h"
-#include "panel_console_serial.h"
+#include "console_serial.h"
 #include "serveur_mgr.h"
 #include "lx200.h"
 #include "synscan.h"
@@ -115,7 +115,8 @@ vector<string> t_sHelp1 =
 	"     Q\t: Lance Stellarium",	
 	"   t/T\t: Coefficient comparaison etoile",
 	"     W\t: Surveille un repertoire",
-	"   z/Z\t: ADSB (il faut lancer 'relais_adsb.py') ",
+	"     Y\t: Connexion au serveur ADSB",
+	"   z/Z\t: ADSB (il faut lancer    'relais_adsb.py') ",
 	"     -\t: Toutes les images sont affichees en icones",
 	"Alt+C \t: Affiche le deuxieme cercle (collimation)",
 };
@@ -273,7 +274,7 @@ int                 yPos;
 
 GLdouble            fov = 60.0;
 
-char                dev_name[] = "/dev/video0000";
+char                sDevName[] = "/dev/video0000";
 
 bool                bPrintLum = true;
 
@@ -393,7 +394,7 @@ double				fTimeCpt = 0.0;
 double              fTimeCorrection = 3.0;
 double              fLimitCorrection0 = 80.0;
 double              fLimitCorrection1 = 82.0;
-double              pas_sideral;
+double              dPasSideral;
 
 st_eq				pos_telescope = { -1.0, -1.0 };
 //--------------------------------------------------------------------------------------------------------------------
@@ -509,7 +510,7 @@ void arret_urgence()
 	// arrete le suivi
 	bSuivi = false;
 	var.set( "bSuivi", bSuivi );
-	change_joy( xSuivi, ySuivi );
+	changeJoy( xSuivi, ySuivi );
 
 	// envoi la commande arduino  arret urgence
 	char cmd[]="n";
@@ -520,7 +521,7 @@ void arret_urgence()
 
 	// Arrete l'asservissment
 	bAsservissement = false;
-	set_asservissement();
+	setAsservissement();
 	Camera_mgr::getInstance().setAsserv( NULL );
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -541,14 +542,14 @@ void sound_alert()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void commande_polaris()
+void commandePolaris()
 {
 	VarManager&         var = VarManager::getInstance();
 
-	string filename = "/home/rene/Documents/astronomie/logiciel/python/polaris/polaris.py  >/dev/null 2>&1 &";
+	string sFilename = "/home/rene/Documents/astronomie/logiciel/python/polaris/polaris.py  >/dev/null 2>&1 &";
 	string command = "";
 
-	command = command + filename;
+	command = command + sFilename;
 
 
 	logf( (char*) command.c_str() );
@@ -566,7 +567,7 @@ void commande_polaris()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void commande_stellarium()
+void commandeStellarium()
 {
 	//VarManager&         var = VarManager::getInstance();
 	string command = "stellarium >/dev/null 2>&1 &";
@@ -584,7 +585,7 @@ void commande_stellarium()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void commande_asi_studio()
+void commandeAsiStudio()
 {
 	//VarManager&         var = VarManager::getInstance();
 	string command = "/home/rene/programmes/shell/asi >/dev/null 2>&1 &";
@@ -602,27 +603,27 @@ void commande_asi_studio()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void commande_magnitude( string filename )
+void commande_magnitude( string sFilename )
 {
 	//VarManager&         var = VarManager::getInstance();
 	string command;
-	if ( filename == "" )
+	if ( sFilename == "" )
 		command = "/home/rene/.astropilot/gnuplot/magnitude.sh magnitude.png >/dev/null 2>&1 &";
 	else
 	{
 		std::ifstream fichier;
-		fichier.open(filename, std::ios_base::app);
+		fichier.open(sFilename, std::ios_base::app);
 
 		if ( fichier ) 
 		{
 			fichier.close();
 			char fn[256];
-			snprintf( fn, sizeof(fn), "/home/rene/.astropilot/gnuplot/%s", filename.c_str() );
+			snprintf( fn, sizeof(fn), "/home/rene/.astropilot/gnuplot/%s", sFilename.c_str() );
 			logf( (char*)"Effacement de : %s", fn );
 			std::remove( fn );
 		}
 
-		command = "/home/rene/.astropilot/gnuplot/magnitude.sh magnitude_" +filename+ ".png >/dev/null 2>&1 &";
+		command = "/home/rene/.astropilot/gnuplot/magnitude.sh magnitude_" +sFilename+ ".png >/dev/null 2>&1 &";
 	}
 
 	logf( (char*) command.c_str() );
@@ -639,7 +640,7 @@ void commande_magnitude( string filename )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void test_creer_dir( char* pathname )
+void testCreerDir( char* pathname )
 {
 	struct stat 	buf;
 
@@ -912,7 +913,7 @@ void vizier_capture_thread( Catalog* pVizier, string sCoord, PanelCapture* p_pan
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void vizier_load_stars( Catalog* pVizier, string s, double ra, double de )
+void vizierLoadStars( Catalog* pVizier, string s, double ra, double de )
 {
 	if ( pVizier->size() != 0 )		pVizier->efface();
 
@@ -933,7 +934,7 @@ void vizier_capture_load_stars( Catalog* pVizier, string s, PanelCapture* p_pane
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void vizier_load_stars( Catalog* pVizier, string s )
+void vizierLoadStars( Catalog* pVizier, string s )
 {
 	if ( pVizier->size() != 0 )		pVizier->efface();
 
@@ -943,20 +944,20 @@ void vizier_load_stars( Catalog* pVizier, string s )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void vizier_load_stars( string s, double ra, double de )
+void vizierLoadStars( string s, double ra, double de )
 {
 	if ( vizier.size() != 0 )		vizier.efface();
 
-	vizier_load_stars( &vizier, s, ra, de );
+	vizierLoadStars( &vizier, s, ra, de );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void vizier_load_stars( string s )
+void vizierLoadStars( string s )
 {
 	if ( vizier.size() != 0 )		vizier.efface();
 
-	vizier_load_stars( &vizier, s );
+	vizierLoadStars( &vizier, s );
 }
 /*
 //--------------------------------------------------------------------------------------------------------------------
@@ -1001,9 +1002,9 @@ unsigned int get_color( vcf4 v )
 //-------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-bool fexists(const char *filename)
+bool fexists(const char *sFilename)
 {
-  ifstream ifile(filename);
+  ifstream ifile(sFilename);
   return (bool)ifile;
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1240,7 +1241,7 @@ void alertBox( string mes )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void charge_image(string dirname, string basename)
+void charge_image(string sDirame, string basename)
 {
 	if (    basename.find( ".jpg")  != string::npos
 		 || basename.find( ".jpeg") != string::npos
@@ -1251,7 +1252,7 @@ void charge_image(string dirname, string basename)
 		 || basename.find( ".png")  != string::npos
 	){
 
-		Captures::getInstance().charge_image(dirname, basename);
+		Captures::getInstance().charge_image(sDirame, basename);
 	}
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1462,7 +1463,7 @@ void deg2hms(double v, struct hms& HMS)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void displayGLnuit_cb(void)
+void displayGLnuit_CB(void)
 {
 	if ( var.getb("bNuit") )        glColor4f( 1.0, 0.0, 0.0, 1.0 );
 	else                            glColor4f( 1.0, 1.0, 1.0, 1.0 );
@@ -1630,7 +1631,7 @@ void son(string s)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void change_hertz(double hz)
+void changeHertzStatus(double hz)
 {
 	static char sHz[255];
 	sprintf( sHz, "%.0fHz", round(hz));
@@ -1640,7 +1641,7 @@ void change_hertz(double hz)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void arduino_online(bool b)
+void arduinoOnline(bool b)
 {
 	if ( bArduino == b )			return;
 	
@@ -1657,20 +1658,20 @@ void arduino_online(bool b)
 		changeJoy( false);
 		
 		pArduino->setColor(VCF4_2_COLOR32(cGris));
-		PanelConsoleSerial::getInstance().setPrompt("No connect> ");
+		ConsoleSerial::getInstance().setPrompt("No connect> ");
 	}    
 	else
 	{
 		pArduino->setColor(VCF4_2_COLOR32(cJaune));
-		PanelConsoleSerial::getInstance().setPrompt("Arduino> ");
+		ConsoleSerial::getInstance().setPrompt("Arduino> ");
 	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void change_joy(int x, int y)
+void changeJoy(int x, int y)
 {
-	//logf( (char*)"main::change_joy(%d,%d)", x, y );
+	//logf( (char*)"main::changeJoy(%d,%d)", x, y );
 	static char sJoyXY[255];
 	
 	vec2 v = vec2( x, y );
@@ -1694,14 +1695,14 @@ void change_joy(int x, int y)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void change_joy(double x, double y)
+void changeJoy(double x, double y)
 {
-	change_joy( (int)x, (int)y );
+	changeJoy( (int)x, (int)y );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void change_ad_status(double ad)
+void changeADstatus(double ad)
 {
 	if ( pos_telescope.ad == ad && bCoordHoriz == bCoordHoriz_old )			return;
 
@@ -1742,7 +1743,7 @@ void change_ad_status(double ad)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void change_dc_status(double dc)
+void changeDCstatus(double dc)
 {
 	if ( pos_telescope.dc == dc && bCoordHoriz == bCoordHoriz_old )					return;
 
@@ -1778,7 +1779,7 @@ void change_dc_status(double dc)
 		pHau->setVisible(false);
 	}
 	
-	//logf( (char*)"main::change_dc_status %s", buff );
+	//logf( (char*)"main::changeDCstatus %s", buff );
 	
 	pDC->changeText( buff );
 	bCoordHoriz_old= bCoordHoriz;
@@ -1787,13 +1788,13 @@ void change_dc_status(double dc)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void compute_matrix()
+void computeMatrix()
 {
 	Camera_mgr& 	cams = Camera_mgr::getInstance();
 	Camera* 		pCam = cams.getCurrent();
 	if ( pCam )
 	{
-		pCam->compute_matrix();
+		pCam->computeMatrix();
 	}
 	
 	vec3 v0 = vecAD[1] - vecAD[0];
@@ -1811,18 +1812,18 @@ void compute_matrix()
 //--------------------------------------------------------------------------------------------------------------------
 void sauve_traces(void)
 {
-	string filename = "/home/rene/.astropilot/traces.txt";
-	logf( (char*)"Sauvegarde des traces dans '%s'", (char*)filename.c_str() );
+	string sFilename = "/home/rene/.astropilot/traces.txt";
+	logf( (char*)"Sauvegarde des traces dans '%s'", (char*)sFilename.c_str() );
 	
 	int nbt = t_vTrace.size();
 	if ( nbt < 1 )          return;
 	
 	std::ofstream fichier;
-	fichier.open(filename, std::ios_base::trunc);
+	fichier.open(sFilename, std::ios_base::trunc);
 
 	if ( !fichier ) 
 	{
-		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)filename.c_str() );
+		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)sFilename.c_str() );
 		return;
 	}
 
@@ -1847,14 +1848,14 @@ void sauve_traces(void)
 //--------------------------------------------------------------------------------------------------------------------
 void charge_traces(void)
 {
-	string filename = "/home/rene/.astropilot/traces.txt";
-	logf( (char*)"Lecture des traces dans '%s'", (char*)filename.c_str() );
+	string sFilename = "/home/rene/.astropilot/traces.txt";
+	logf( (char*)"Lecture des traces dans '%s'", (char*)sFilename.c_str() );
 	
 	std::ifstream fichier;
-	fichier.open(filename, std::ios_base::app);
+	fichier.open(sFilename, std::ios_base::app);
 	if ( !fichier ) 
 	{
-		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)filename.c_str() );
+		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)sFilename.c_str() );
 		return;
 	}
 
@@ -1912,16 +1913,16 @@ void charge_traces(void)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void charge_fits(string filename)
+void charge_fits(string sFilename)
 {
-	logf( (char*)"Chargement des valeurs dans '%s'", (char*)filename.c_str() );
+	logf( (char*)"Chargement des valeurs dans '%s'", (char*)sFilename.c_str() );
 
 	std::ifstream fichier;
-	fichier.open(filename, std::ios_base::app);
+	fichier.open(sFilename, std::ios_base::app);
 
 	if ( !fichier ) 
 	{
-		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)filename.c_str() );
+		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)sFilename.c_str() );
 		return;
 	}
 
@@ -2032,9 +2033,9 @@ void idleGL(void)
 		double dc = pos_telescope.dc;
 		
 		bCoordHoriz_old = !bCoordHoriz;
-		change_ad_status(ad);
+		changeADstatus(ad);
 		bCoordHoriz_old = !bCoordHoriz;
-		change_dc_status(dc);
+		changeDCstatus(dc);
 	}
 
 	#ifdef IDLEGL
@@ -2262,7 +2263,7 @@ void idleGL(void)
 	*/
 	//------------------------------------------------------
 	//------------------------------------------------------
-	PanelConsoleSerial::getInstance().idleGL();
+	ConsoleSerial::getInstance().idleGL();
 #ifdef DEBUG_CALLBACK_OPENGL
 	logf( (char*)"    %02d\t%.8f WindowsManager::idleGL()", ++appelIdle, -timerAppelIdle +Timer::getInstance().getGlutTime());
 #endif
@@ -2346,9 +2347,9 @@ void quit(void)
 	bStdOut = false;
 	logf( (char*)"exit_handler()" );
 
-	LX200::getInstance().close_all();
-	SYNSCAN::getInstance().close_all();
-	Serveur_mgr::getInstance().close_all();
+	LX200::getInstance().closeAll();
+	SYNSCAN::getInstance().closeAll();
+	Serveur_mgr::getInstance().closeAll();
 	Camera_mgr::getInstance().stopAllCameras();
 	Connexion_mgr::getInstance().stopThreadDEV();
 
@@ -2506,7 +2507,7 @@ void glutMouseFunc(int button, int state, int x, int y)	{
 				char cmd[255];
 				sprintf( cmd, "a%dp;d%dp", (int)v.x, (int)v.y );
 				logf( (char*)"Envoi de la commande : \"%s\"",  cmd );
-				logf( (char*)"matrix = " MAT3_PRINTF , MAT3_AFF(pCam->get_matrix()) );
+				logf( (char*)"matrix = " MAT3_PRINTF , MAT3_AFF(pCam->getMatrix()) );
 
 				Serial::getInstance().write_string(cmd);
 			}
@@ -2537,7 +2538,7 @@ void glutMouseFunc(int button, int state, int x, int y)	{
 					panelCourbe->get_vOrigine().y = y;
 					panelCourbe->get_vOrigine().z = 0.0;
 					
-					change_joy( x, y );
+					changeJoy( x, y );
 
 					logf( (char*)"initialise vOrigine(click) : (%d,%d)", x, y);
 				}
@@ -2623,7 +2624,7 @@ static bool bNuitOld =  -2;
 	if (bNuit)                  color = 0xFF0000FF;
 	else                        color = COLOR_WHITE;
 
-	PanelConsoleSerial::getInstance().getConsole()->setColor(color);
+	ConsoleSerial::getInstance().getConsole()->setColor(color);
 
 	if ( panelStdOut )				panelStdOut->setColor(color);
 	panelHelp->setColor(color);
@@ -2634,7 +2635,7 @@ static bool bNuitOld =  -2;
 	Captures::getInstance().setColor(color);
 	Camera_mgr::getInstance().setColor(color);
 	FileBrowser::getInstance().setColor(color);
-	PanelConsoleSerial::getInstance().setColor(color);
+	ConsoleSerial::getInstance().setColor(color);
 	status_nuit(color);
 #ifdef PANEL_LX200_DEBUG
 	LX200::getInstance().setColor(color);
@@ -2649,7 +2650,7 @@ void onTop()
 	Captures::getInstance().onTop();
 #ifdef PANEL_LX200_DEBUG
 	LX200& lx200 = LX200::getInstance();
-	if ( lx200.is_connect() && bPanelStdOut )		wm.onTop(lx200.getPanel());
+	if ( lx200.isConnect() && bPanelStdOut )		wm.onTop(lx200.getPanel());
 #endif
 	
 	if ( panelStdOut )								wm.onTop(panelStdOut);
@@ -2729,7 +2730,7 @@ void CreateResultat()	{
 	panelResultat = new PanelWindow();
 	panelResultat->setExtraString("panelResultat");
 	
-	panelResultat->setDisplayGL(displayGLnuit_cb);
+	panelResultat->setDisplayGL(displayGLnuit_CB);
 	int dx = 700;
 	int dy = 30;
 	int x = 10;
@@ -2841,7 +2842,7 @@ void CreateHelp()
 	panelHelp->add( panelScrHelp );
 	
 	panelHelp->setExtraString( (char*)"PanelHelp");
-	panelHelp ->setDisplayGL(displayGLnuit_cb);
+	panelHelp ->setDisplayGL(displayGLnuit_CB);
 	panelHelp->setPosAndSize( X, Y, DX, DY);
 	panelScrHelp->setPosAndSize( 0, 0, DX, DY);
 	panelHelp->setVisible(bPanelHelp);
@@ -2940,7 +2941,7 @@ void CreateStatus()	{
 
 	pHertz = new PanelText( (char*)"0Hz",		            PanelText::NORMAL_FONT, width-150, 2 );
 	panelStatus->add( pHertz );
-	//change_hertz( 0.0 );
+	//changeHertzStatus( 0.0 );
 
 	pArduino = new PanelText( (char*)"Arduino",		    PanelText::NORMAL_FONT, width-280, 2 );
 	pArduino->setColor(COLOR_GREY);
@@ -2986,13 +2987,13 @@ void CreateStatus()	{
 	pAD = new PanelText( (char*)"",		            PanelText::NORMAL_FONT, 60+10, 2 );
 
 	   bCoordHoriz_old = !bCoordHoriz;
-	change_ad_status( pos_telescope.ad );
+	changeADstatus( pos_telescope.ad );
 	panelStatus->add( pAD );
 	
 	pDC = new PanelText( (char*)"",		            PanelText::NORMAL_FONT, 200+10, 2 );
 
 	   bCoordHoriz_old = !bCoordHoriz;
-	change_dc_status( pos_telescope.dc );
+	changeDCstatus( pos_telescope.dc );
 	panelStatus->add( pDC );
 
 	string sErr = "Status !!!";
@@ -3019,7 +3020,7 @@ void CreateStatus()	{
 
 	 
 	 create_windows_button();
-	 set_asservissement();
+	 setAsservissement();
 
 	//logf((char*)"** CreateStatus()  panelSatuts  %d,%d %dx%d", x, y, dx, dy);
 	log_tab(false);
@@ -3078,7 +3079,7 @@ void CreateAllWindows()	{
 	panelCourbe->get_vOrigine().x = xSuivi;
 	panelCourbe->get_vOrigine().y = ySuivi;
 	panelCourbe->get_vOrigine().z = 0.0;
-	change_joy( xSuivi, ySuivi );
+	changeJoy( xSuivi, ySuivi );
 	change_perr( &dErr );
 
 	bDesactiveLog = Old;
@@ -3343,15 +3344,15 @@ void parse_option( int argc, char**argv )
 					break;
 
 			case 'd':
-					strncpy( dev_name, optarg, sizeof(dev_name));
-					Camera_mgr::getInstance().add(dev_name);
+					strncpy( sDevName, optarg, sizeof(sDevName));
+					Camera_mgr::getInstance().add(sDevName);
 					//log((char*)"Fin**");
 					bPng = false;
 					break;
 
 			case 'e':
-					strncpy( dev_name, optarg, sizeof(dev_name));
-					Connexion_mgr::getInstance().get_exclude().push_back( dev_name );
+					strncpy( sDevName, optarg, sizeof(sDevName));
+					Connexion_mgr::getInstance().get_exclude().push_back( sDevName );
 					break;
 
 			case 'h':
@@ -3398,7 +3399,7 @@ void parse_option( int argc, char**argv )
 			}
 	}
 	
-	//camera.setDevName(dev_name);
+	//camera.setDevName(sDevName);
 
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -3602,12 +3603,12 @@ void charge_var()
 
 	if ( bFull )        		glutFullScreen();
 
-	compute_matrix();
+	computeMatrix();
 	   
 	   bCoordHoriz_old = bCoordHoriz;
 
-	change_ad_status( pos_telescope.ad );
-	change_dc_status( pos_telescope.dc );
+	changeADstatus( pos_telescope.ad );
+	changeDCstatus( pos_telescope.dc );
 	
 	//---------------------------------------------
 	//   sHome mise a jour ddans var_mgr.cpp
@@ -3691,8 +3692,8 @@ int main(int argc, char **argv)
 	// Charge les variables
 	// Initialise les fenetres
 	//----------------------------------------------------------------------
-	test_creer_dir( (char*)"/home/rene/.astropilot" );
-	test_creer_dir( (char*)"/home/rene/.astropilot/vizier" );
+	testCreerDir( (char*)"/home/rene/.astropilot" );
+	testCreerDir( (char*)"/home/rene/.astropilot/vizier" );
 	charge_var();
 	CreateAllWindows();
 
@@ -3705,11 +3706,11 @@ int main(int argc, char **argv)
 	//----------------------------------------------------------------------
 	Camera_mgr::getInstance().reOrder();
 	Connexion_mgr::getInstance().startDEV();
-	PanelConsoleSerial::getInstance().setVisible( bPanelSerial );
+	ConsoleSerial::getInstance().setVisible( bPanelSerial );
 	Serveur_mgr::getInstance().start_init();
 	Serveur_mgr::getInstance().start_deplacement();
 	LX200::getInstance().start_lx200();
-	SYNSCAN::getInstance().start_synscan();
+	SYNSCAN::getInstance().startSynscan();
 	//----------------------------------------------------------------------
 
 	var.startSauve();
@@ -3730,7 +3731,7 @@ int main(int argc, char **argv)
 	//BluetoothManager::getInstance();
 	WindowsManager::genereMipMap( false );
 	setColor();
-	compute_matrix();
+	computeMatrix();
 
 	// -----------------------------------
 	// -----------------------------------

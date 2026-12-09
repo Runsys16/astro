@@ -519,7 +519,7 @@ void PanelEnregistre::commande_photo()
 
 
 	/*
-	string filename = " -o /home/rene/Documents/astronomie/k200d/test-"
+	string sFilename = " -o /home/rene/Documents/astronomie/k200d/test-"
 						+ to_string(iNum++);
 	//string iso = " -i " + pIso->getText();
 	//string stime = " -t " + pTime->getText();
@@ -530,8 +530,8 @@ void PanelEnregistre::commande_photo()
 	string format = " --file_format=JPG";
 	string command = "/home/rene/Documents/astronomie/logiciel/k200d/pktriggercord-0.84.04/pktriggercord-cli";
 
-	//command = command + filename + iso + stime + frames +  timeout + mode + format;
-	command = command + filename + frames +  timeout + mode + format;
+	//command = command + sFilename + iso + stime + frames +  timeout + mode + format;
+	command = command + sFilename + frames +  timeout + mode + format;
 
 
 	logf( (char*) command.c_str() );

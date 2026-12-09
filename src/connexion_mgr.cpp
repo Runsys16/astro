@@ -57,7 +57,7 @@ void Connexion_mgr::add_port( string& device )
 	if ( device.find("ACM") != string::npos )
 	{
 		Serial::getInstance().init( device );
-		arduino_online(true);
+		arduinoOnline(true);
 	}
 #ifndef TARGET_ARM
 	else if ( device.find("video") != string::npos )
@@ -85,7 +85,7 @@ void Connexion_mgr::sup_port( string& device )
 	if ( device.find("ACM") != string::npos )
 	{
 		Serial::getInstance().sclose();
-		arduino_online(false);
+		arduinoOnline(false);
 	}
 #ifndef TARGET_ARM
 	else if ( device.find("video") != string::npos )
@@ -281,7 +281,7 @@ void Connexion_mgr::threadPoolingDEV()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Connexion_mgr::print_list()
+void Connexion_mgr::print_List()
 {
 	logf( (char*)"---- Connexion sur /dev" );
 

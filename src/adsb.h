@@ -31,29 +31,29 @@ public:
 	 
 //--------------  Fonctions prototypes
 
-	void				compute_plane_sky_pos(const st_obs&, double, struct plane*);
+	void				computePlaneSkyPos(const st_obs&, double, struct plane*);
 	void				loop();
 	void				start();
 	void				stop();
 	bool				status();
 	
 	void				next();
-	void				print_list();
-	void				select_highest_unlocked();
-	void				select_highest();
+	void				print_List();
+	void				selectHighestUnlocked();
+	void				selectHighest();
 
 //--------------  DATA
 protected:
 						Adsb();
 //						~Adsb()							{ DestroyInstance(); }
 		
-	thread				th_adsb;
+	thread				thAdsb;
 	bool				bThread_adsb					= false;
-	map<string, plane*>	planes;
-	string 				current							= "";
-	string				ADSB_IP;
-	int					ADSB_PORT;
-	mutex				mtx_planes;
+	map<string, plane*>	mapPlanes;
+	string 				sCurrent							= "";
+	string				sADSB_IP;
+	int					iADSB_PORT;
+	mutex				mtxPlanes;
 
 
 SINGLETON_END()

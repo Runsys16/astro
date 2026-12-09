@@ -604,7 +604,7 @@ void CameraZWO::CreateControl()	{
 	}
 
 	panelControl = new PanelWindow();
-	//panelControl->setDisplayGL(displayGLnuit_cb);
+	//panelControl->setDisplayGL(displayGLnuit_CB);
 	panelControl->setExtraString( "Control::" + string(getDevName()) );
 	panelControl->setBackground((char*)"images/background.tga");
 	panelControl->loadSkin( PanelWindow::YELLOW );
@@ -1454,8 +1454,8 @@ void CameraZWO::thread_capture_image()
 		bCharging = true;
 		
 		/*
-		new_filename(".png");
-		string s = dirname + filename;
+		newFilename(".png");
+		string s = sDirame + sFilename;
 		writeImage( (char*)s.c_str(), width, height, pImgBuf0, (char*)"TEST" );
 		*/
 	}
@@ -1518,9 +1518,9 @@ void CameraZWO::thread_capture_video()
 
 		if ( bEnregistre )
 		{
-			string s = filename;
-			new_filename_png(s);
-			s = dirname + s;
+			string s = sFilename;
+			newFilenamePng(s);
+			s = sDirame + s;
 			if ( s.find(".png") == string::npos )		s = s + ".png";
 			
 			unsigned char * p;
@@ -1867,8 +1867,8 @@ void CameraZWO::writeExifToPng( png_structp png_ptr, png_infop info_ptr )
 	char	s0[50];
 
 	// BUILD DATE
-	replace_time( sTime );
-	replace_date( sDate );
+	replaceTime( sTime );
+	replaceDate( sDate );
 
 	for ( int i=0; i<sDate.size(); i++ )
 		if ( sDate[i] == '-' )		sDate[i] = ':';
@@ -1925,9 +1925,9 @@ void CameraZWO::writeExifToPng( png_structp png_ptr, png_infop info_ptr )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-int CameraZWO::writeImage(char* filename, int width, int height, unsigned char *buffer, char* title)
+int CameraZWO::writeImage(char* sFilename, int width, int height, unsigned char *buffer, char* title)
 {
-	logf_thread( (char*)"CameraZWO::writeImage( %s )", filename );
+	logf_thread( (char*)"CameraZWO::writeImage( %s )", sFilename );
 
 	int			code		= 0;
 	FILE *		fp			= NULL;
@@ -1936,9 +1936,9 @@ int CameraZWO::writeImage(char* filename, int width, int height, unsigned char *
 	png_bytep	row			= NULL;
    
 	  // Open file for writing (binary mode)
-   fp = fopen(filename, "wb");
+   fp = fopen(sFilename, "wb");
    if (fp == NULL) {
-	  fprintf(stderr, "Could not open file %s for writing\n", filename);
+	  fprintf(stderr, "Could not open file %s for writing\n", sFilename);
 	  code = 1;
 	  goto finalise;
    }

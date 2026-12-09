@@ -286,8 +286,8 @@ void LX200::traite_command_M( char* buffer, int n)
 
 		if ( !Serial::getInstance().isConnect() )
 		{
-			change_ad_status( RAD2DEG(dRA) );
-			change_dc_status( RAD2DEG(dDC) );
+			changeADstatus( RAD2DEG(dRA) );
+			changeDCstatus( RAD2DEG(dDC) );
 		}
 		/*
 		*/
@@ -622,8 +622,8 @@ void LX200::traite_connexion_lx200()
 				Serveur_mgr::getInstance()._sync_rad( dRA, dDC );
 				if ( Serial::getInstance().isConnect() )
 				{
-					change_ad_status( RAD2DEG(dRA) );
-					change_dc_status( RAD2DEG(dDC) );
+					changeADstatus( RAD2DEG(dRA) );
+					changeDCstatus( RAD2DEG(dDC) );
 				}
 				/*
 				*/
@@ -826,7 +826,7 @@ void LX200::write_lx200(int socket, char* s, int len, bool bLog)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void LX200::close_all()
+void LX200::closeAll()
 {
 	logf_thread( (char*)"Fermeture de tous les sockets ..." );
 	log_tab(true);
@@ -867,9 +867,9 @@ void LX200::close_all()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void LX200::print_list()
+void LX200::print_List()
 {
-	//logf( (char*)"---- LX200::print_list()" );
+	//logf( (char*)"---- LX200::print_List()" );
 
 	if ( sock_listen_lx200 == -1 )		logf( (char*)"  LX200\timpossible d'ouvrir : %s", IP_LX200.c_str() );
 	else if ( sock_lx200 != -1 )		logf( (char*)"  LX200\tconnexion de \t: %s", sIP_lx200.c_str() );

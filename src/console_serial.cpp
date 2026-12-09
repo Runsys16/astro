@@ -1,19 +1,19 @@
-#include "panel_console_serial.h"
+#include "console_serial.h"
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-PanelConsoleSerial::PanelConsoleSerial()
+ConsoleSerial::ConsoleSerial()
 {
 	pw = new PanelWindow();
 	pc = new PanelConsole( 100, 5);
 	cb = new Console();
-	pw->setExtraString("PanelConsoleSerial");
+	pw->setExtraString("ConsoleSerial");
 	
 	pw->setVisible(true);
 	pw->add(pc);
 	
 	pw->setPosAndSize( 10, 10, 500, 700);
-	pw->setDisplayGL(displayGLnuit_cb);
+	pw->setDisplayGL(displayGLnuit_CB);
 	pw->loadSkin(PanelWindow::STD);
 
 	VarManager& var= VarManager::getInstance();
@@ -63,22 +63,22 @@ PanelConsoleSerial::PanelConsoleSerial()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-bool PanelConsoleSerial::keyboard(char key, int x, int y)
+bool ConsoleSerial::keyboard(char key, int x, int y)
 {
 	WindowsManager& wm = WindowsManager::getInstance();
 
 	Panel* p = wm.getCapture();
 	/*
-	if      ( p == pc )              logf( (char*)"PanelConsoleSerial::keyboard() focus panel console" );
-	else if ( p == pw )              logf( (char*)"PanelConsoleSerial::keyboard() focus panel window" );
-	else if ( p == NULL )            logf( (char*)"PanelConsoleSerial::keyboard() focus NULL" );
-	else                             logf( (char*)"PanelConsoleSerial::keyboard() focus autre chose ID=%d", p->getID() );
+	if      ( p == pc )              logf( (char*)"ConsoleSerial::keyboard() focus panel console" );
+	else if ( p == pw )              logf( (char*)"ConsoleSerial::keyboard() focus panel window" );
+	else if ( p == NULL )            logf( (char*)"ConsoleSerial::keyboard() focus NULL" );
+	else                             logf( (char*)"ConsoleSerial::keyboard() focus autre chose ID=%d", p->getID() );
 	*/
 	if ( p != pc )
 	{
 		while ( wm.is_call_back_keyboard(pc) )
 		{
-			logf( (char*)"PanelConsoleSerial::keyboard() suppression callback" );
+			logf( (char*)"ConsoleSerial::keyboard() suppression callback" );
 			wm.sup_call_back_keyboard( pc );
 		}    
 		wm.sup_call_back_keyboard( pc );
@@ -87,7 +87,7 @@ bool PanelConsoleSerial::keyboard(char key, int x, int y)
 
 	if ( !wm.is_call_back_keyboard( pc ) )
 	{
-		logf( (char*)"PanelConsoleSerial::keyboard()   Ajout callback" );
+		logf( (char*)"ConsoleSerial::keyboard()   Ajout callback" );
 		wm.call_back_keyboard( pc );
 		wm.startKeyboard();
 	}
@@ -95,7 +95,7 @@ bool PanelConsoleSerial::keyboard(char key, int x, int y)
 
 	wm.startKeyboard();
 	WindowsManager::getInstance().keyboardFunc( key, x, y);
-	//logf( (char*)"Traitement PanelConsoleSerial::keyboard()" );
+	//logf( (char*)"Traitement ConsoleSerial::keyboard()" );
 	
 	
 	switch(key){ 
@@ -122,11 +122,11 @@ bool PanelConsoleSerial::keyboard(char key, int x, int y)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelConsoleSerial::writeln(char* str)
+void ConsoleSerial::writeln(char* str)
 {
 	if ( str[0] == 0 || str[1] == 0)
 	{
-		logf( (char*)"[WARNING] PanelConsoleSerial::writeln chaine trop petite" );
+		logf( (char*)"[WARNING] ConsoleSerial::writeln chaine trop petite" );
 		return;
 	}
 	
@@ -204,7 +204,7 @@ void PanelConsoleSerial::writeln(char* str)
 
 		if ( ad_change!=0.0 && dc_change!=0.0 )
 		{
-			Serveur_mgr::getInstance().write_stellarium( (char*)buff );
+			Serveur_mgr::getInstance().writeStellariumSocket( (char*)buff );
 			//logf( (char*)"Em Stellarium Ad=%0.8f Dc=%0.8f", ad_change, dc_change );
 		}
 		return;
@@ -216,7 +216,7 @@ void PanelConsoleSerial::writeln(char* str)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelConsoleSerial::idleGL()
+void ConsoleSerial::idleGL()
 {
 	if ( pw->getHaveMove() )
 	{
@@ -235,13 +235,13 @@ void PanelConsoleSerial::idleGL()
 		if ( ad != ad_change )
 		{
 			ad = ad_change;
-			change_ad_status( ad );
+			changeADstatus( ad );
 		}
 
 		if ( dc != dc_change )
 		{
 			dc = dc_change;
-			change_dc_status( dc );
+			changeDCstatus( dc );
 		}
 	}
 	
@@ -254,7 +254,7 @@ void PanelConsoleSerial::idleGL()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelConsoleSerial::setVisible(bool b)
+void ConsoleSerial::setVisible(bool b)
 {
 	WindowsManager& wm = WindowsManager::getInstance();
 

@@ -27,25 +27,25 @@ Capture::Capture()
 	if ( filenames.size() != 0 )
 	{
 		num = num % filenames.size();
-		filename = string( filenames[num] );
+		sFilename = string( filenames[num] );
 		num++;
 	}
 	else
 	{
-		filename = "";
+		sFilename = "";
 		num = -1;
 	}
 
-	vector<string> res = split(filename,"/");
-	dirname = "";
+	vector<string> res = split(sFilename,"/");
+	sDirame = "";
 	
 	int nb = res.size();
-	for( int i=0; i<nb-1; i++ )        dirname += "/" + res[i];
-	dirname = dirname + "/";
+	for( int i=0; i<nb-1; i++ )        sDirame += "/" + res[i];
+	sDirame = sDirame + "/";
 
 	basename = res[nb-1];
 	
-	charge( dirname, basename );
+	charge( sDirame, basename );
 	if ( bNuit ) 	setColor( VCF4_2_COLOR32(cRouge) );
 
 	log_tab(false);
@@ -61,7 +61,7 @@ Capture::Capture(string dir_name, string base_name)
 	charge( dir_name, base_name );
 	if ( bNuit ) 	setColor( VCF4_2_COLOR32(cRouge) );
 	log_tab(false);
-	logf((char*)"Constructeur Capture(%s, %s) -----END------", (char*)dirname.c_str(), (char*)basename.c_str() );
+	logf((char*)"Constructeur Capture(%s, %s) -----END------", (char*)sDirame.c_str(), (char*)basename.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -71,23 +71,23 @@ Capture::Capture(string f )
 	logf((char*)"Constructeur Capture(%s) -----------%d", (char*)f.c_str(), __LINE__ );
 	log_tab(true);
 	
-	filename = f;
+	sFilename = f;
 
 	vector<string> res = split(f,"/");
-	dirname = "";
+	sDirame = "";
 	
 	int nb = res.size();
 	
-	for( int i=0; i<nb-1; i++ )        dirname += "/" + res[i];
-	dirname = dirname + "/";
+	for( int i=0; i<nb-1; i++ )        sDirame += "/" + res[i];
+	sDirame = sDirame + "/";
 	basename = res[nb-1];
 
-	old_dir = string( dirname );
+	old_dir = string( sDirame );
 
 	logf( (char*)"basename : %s", basename.c_str() );
 	setExtraString( "Capture :"+basename );
 
-	charge( dirname, basename );
+	charge( sDirame, basename );
 
 	if ( bNuit ) 	setColor( VCF4_2_COLOR32(cRouge) );
 	log_tab(false);
@@ -187,19 +187,19 @@ void Capture::charge(string dir_name, string base_name)
 	logf((char*)"Capture::charge(%s, %s) -----------%d", (char*)dir_name.c_str(), (char*)base_name.c_str(), __LINE__ );
 	log_tab(true);
 	
-	dirname		= dir_name;
+	sDirame		= dir_name;
 	basename	= base_name;
-	filename	= dirname + basename;
-	old_dir		= string( dirname );
+	sFilename	= sDirame + basename;
+	old_dir		= string( sDirame );
 
-	logf( (char*)"image : %s", filename.c_str() );
+	logf( (char*)"image : %s", sFilename.c_str() );
 	setExtraString( "Capture :"+ basename );
 
 	init();
 	create_preview();
 
 	log_tab(false);
-	logf((char*)"Capture::charge(%s, %s) -----END------", (char*)dirname.c_str(), (char*)basename.c_str() );
+	logf((char*)"Capture::charge(%s, %s) -----END------", (char*)sDirame.c_str(), (char*)basename.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -303,13 +303,13 @@ void Capture::pooling()
 {
 	struct dirent *lecture;
 	DIR *rep;
-	//string dirname = getCurrentDirectory();
-	string dirname = old_dir;
-	rep = opendir( dirname.c_str() );
+	//string sDirame = getCurrentDirectory();
+	string sDirame = old_dir;
+	rep = opendir( sDirame.c_str() );
 	if ( rep == NULL )
 	{
 		logf( (char*)"[Erreur] Impossible de charger le repertoire : " );
-		logf( (char*)"[Erreur] %s", (char*)dirname.c_str() );
+		logf( (char*)"[Erreur] %s", (char*)sDirame.c_str() );
 	}
 	
 	filenames.clear();
@@ -327,7 +327,7 @@ void Capture::pooling()
 			   ||   s.find(".tga") != string::npos
 			   ||   s.find(".raw") != string::npos)
 		{
-			string  f =  dirname + s;
+			string  f =  sDirame + s;
 			//logf( (char*)"%s", (char*)f.c_str() );
 			filenames.push_back( f );
 		}
@@ -582,11 +582,11 @@ void Capture::create_preview()	{
 	setBorderSize(2);
 
 	//create_icones();
-	logf((char*)"fichier = %s", (char*)filename.c_str() );
+	logf((char*)"fichier = %s", (char*)sFilename.c_str() );
 
 	WindowsManager& wm = WindowsManager::getInstance();
 
-	setDisplayGL(displayGLnuit_cb);
+	setDisplayGL(displayGLnuit_CB);
 
 	//-------------------------------------------------------------------------
 	// Chargement de l(image dans la structure
@@ -595,13 +595,13 @@ void Capture::create_preview()	{
 	//
 	bFits = false;
 
-	int s = filename.find( ".fits" );
-	if ( s == filename.size()-5 )		        bFits = true;
+	int s = sFilename.find( ".fits" );
+	if ( s == sFilename.size()-5 )		        bFits = true;
 
-	logf( (char*)"Ouverture %d/%d", s, filename.size() );
+	logf( (char*)"Ouverture %d/%d", s, sFilename.size() );
 
-	s = filename.find( ".fit" );
-	if ( s == filename.size()-4 )		        bFits = true;
+	s = sFilename.find( ".fit" );
+	if ( s == sFilename.size()-4 )		        bFits = true;
 
 	panelCapture = new PanelCapture(NULL, this);
 
@@ -612,8 +612,8 @@ void Capture::create_preview()	{
 		loadSkin( PanelWindow::VERT );
 		setBorderSize(4);
 
-		logf((char*)"Fichier fits %s", (char*)filename.c_str() );
-		fits = new Fits(filename, panelCapture );
+		logf((char*)"Fichier fits %s", (char*)sFilename.c_str() );
+		fits = new Fits(sFilename, panelCapture );
 		fits->getPanelFits()->setExtraString( "PanelFit : "+ basename );
 
 		log((char*)"Chargement fichier" );
@@ -626,7 +626,7 @@ void Capture::create_preview()	{
 	else
 	{
 		unsigned int w, h, d;
-		readBgr.ptr = WindowsManager::OpenImage( (const std::string)filename, w, h, d );
+		readBgr.ptr = WindowsManager::OpenImage( (const std::string)sFilename, w, h, d );
 		readBgr.w = w;
 		readBgr.h = h,
 		readBgr.d = d;
@@ -650,9 +650,9 @@ void Capture::create_preview()	{
 
 	//-------------------------------------------------------------------------
 	// recuperarion du nom de fichier seul
-	char * pS = (char*)filename.c_str();
+	char * pS = (char*)sFilename.c_str();
 	char * filenameShort = NULL;
-	int nb = filename.size();
+	int nb = sFilename.size();
 
 	for( int i=nb; i>0; i-- )
 	{
@@ -702,7 +702,7 @@ void Capture::resize(int w, int h )
 	dx = w ;
 	dy = h ;
 
-	if ( filename.length() !=  0 )
+	if ( sFilename.length() !=  0 )
 	{
 	
 		double ratioX = (double)dx / (double)readBgr.w;
@@ -722,7 +722,7 @@ void Capture::resize(int w, int h )
 	{
 		dx = 800;
 		dy = 30;
-		filename = "pas de fichier dans " + getCurrentDirectory();
+		sFilename = "pas de fichier dans " + getCurrentDirectory();
 	}
 	x = (getWidth()-dx)/2;
 	y = (getHeight()-dy)/2;
@@ -748,7 +748,7 @@ void Capture::resize(int x, int y, int w, int h )
 	dx = w;
 	dy = h;
 
-	if ( filename.length() !=  0 )
+	if ( sFilename.length() !=  0 )
 	{
 		double r_image = (double)readBgr.w / (double)readBgr.h;
 		double r_place = (double)w / (double)h;
@@ -773,7 +773,7 @@ void Capture::resize(int x, int y, int w, int h )
 	{
 		dx = 800;
 		dy = 30;
-		filename = "pas de fichier dans " + getCurrentDirectory();
+		sFilename = "pas de fichier dans " + getCurrentDirectory();
 	}
 
 	logf( (char*)" (%d, %d)  %dx%d", x, y, dx, dy );

@@ -12,7 +12,7 @@ Surveillance::Surveillance()
 {
 	bCharge = false;
 	bRun    = false;
-	dirname = "";
+	sDirame = "";
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -112,18 +112,18 @@ void Surveillance::displayInotifyEvent(struct inotify_event *i)
 		int n = vff.size();
 		int i;
 
-		for ( i=0; i<(n-1); i++ )            dirname = dirname + vff[i] + "/";
+		for ( i=0; i<(n-1); i++ )            sDirame = sDirame + vff[i] + "/";
 		basename = string(vff[i]);
-		filename = dirname + basename;
+		sFilename = sDirame + basename;
 
-		logf_thread( (char*)"fichier : %s", (char*)filename.c_str() );
+		logf_thread( (char*)"fichier : %s", (char*)sFilename.c_str() );
 
 		sleep(1);
 		if (   isImage(basename) )
 		{
 			basename_charge.push_back( basename );
-			dirname_charge.push_back( dirname );
-			logf_thread( (char*)"push_back(%s, %s )", (char*)dirname.c_str(), (char*)basename.c_str() );
+			dirname_charge.push_back( sDirame );
+			logf_thread( (char*)"push_back(%s, %s )", (char*)sDirame.c_str(), (char*)basename.c_str() );
 			 bCharge = true;
 			 basename = "";
 		 }
@@ -141,16 +141,16 @@ void Surveillance::displayInotifyEvent(struct inotify_event *i)
 		int n = vff.size();
 		int i;
 
-		for ( i=0; i<(n-1); i++ )            dirname = dirname + vff[i] + "/";
+		for ( i=0; i<(n-1); i++ )            sDirame = sDirame + vff[i] + "/";
 		basename = string(vff[i]);
-		filename = dirname + basename;
+		sFilename = sDirame + basename;
 
 		sleep(1);
 		if (   isImage(basename) )
 		{
 			basename_charge.push_back( basename );
-			dirname_charge.push_back( dirname );
-			logf_thread( (char*)"push_back(%s, %s )", (char*)dirname.c_str(), (char*)basename.c_str() );
+			dirname_charge.push_back( sDirame );
+			logf_thread( (char*)"push_back(%s, %s )", (char*)sDirame.c_str(), (char*)basename.c_str() );
 			 bCharge = true;
 			 basename = "";
 		 }
@@ -212,7 +212,7 @@ void Surveillance::thread_surveille( string dir )
 //--------------------------------------------------------------------------------------------------------------------
 void Surveillance::start(string dir)
 {
-	if ( bRun && dirname.compare(dir) == 0 )
+	if ( bRun && sDirame.compare(dir) == 0 )
 	{
 		logf( (char*)"Surveillance::start( \"%s\" )", (char*)dir.c_str() );
 		bRun = false;
@@ -233,7 +233,7 @@ void Surveillance::start(string dir)
 	
 	
 	
-	dirname = string( dir );
+	sDirame = string( dir );
 	bThread = true;
 	bRun = true;
 	th = std::thread(&Surveillance::thread_surveille, this, dir);

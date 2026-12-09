@@ -19,7 +19,7 @@ Serveur_mgr::Serveur_mgr()
 {
 	logf((char*)"----------- Constructeur Serveur_mgr() -------------" );
 
-	listen_1 = true;
+	bListen = true;
 	listen_2 = true;
 	bTraite_depl = true;
 	bTraite_init = true;
@@ -375,7 +375,7 @@ void Serveur_mgr::thread_listen_deplacement()
 	logf_thread( (char*)"---------------------------------------------------------------");
 
 	listen(sock_listen_deplacement, 5);
-	while ( listen_1 ) {
+	while ( bListen ) {
 		longueur = sizeof(struct sockaddr_in);
 		int sock = accept(sock_listen_deplacement, (struct sockaddr *) & adresse, & longueur);
 
@@ -424,7 +424,7 @@ void Serveur_mgr::start_deplacement()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serveur_mgr::write_stellarium(char* s)
+void Serveur_mgr::writeStellariumSocket(char* s)
 {
 //#define LOG
 
@@ -455,14 +455,14 @@ void Serveur_mgr::write_stellarium(char* s)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serveur_mgr::write_stellarium(int socket, char* s, int len)
+void Serveur_mgr::writeStellariumSocket(int socket, char* s, int len)
 {
-	write_stellarium( socket, s, len, true );
+	writeStellariumSocket( socket, s, len, true );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serveur_mgr::write_stellarium(int socket, char* s, int len, bool bLog)
+void Serveur_mgr::writeStellariumSocket(int socket, char* s, int len, bool bLog)
 {
 #define __LOG
 	if ( socket != -1 )
@@ -500,7 +500,7 @@ void Serveur_mgr::write_stellarium(int socket, char* s, int len, bool bLog)
 //			12..15	= AD(rad) / M_PI * 2147483648
 //			16..19	= DC(rad) / M_PI * 2147483648
 //--------------------------------------------------------------------------------------------------------------------
-void Serveur_mgr::write_stellarium(double ad, double dc)
+void Serveur_mgr::writeStellarium(double ad, double dc)
 {
 	unsigned char buff[24];
 	memset( buff, 0, 24);
@@ -558,7 +558,7 @@ void Serveur_mgr::write_stellarium(double ad, double dc)
 	//--------------------------------------------------------
 	if ( ad!=0.0 && dc!=0.0 )
 	{
-		write_stellarium( (char*)buff );
+		writeStellariumSocket( (char*)buff );
 
 		#ifdef LOG
 		struct hms HMS;
@@ -570,6 +570,15 @@ void Serveur_mgr::write_stellarium(double ad, double dc)
 		logf_thread( (char*)"				\tAd=%0.0lfh%0.0lf\'%0.2lf\"  \tDc=%0.0lfd\%2.0lf'%2.2lf\"", HMS.h, HMS.m, HMS.s, DMS.d, DMS.m, DMS.s );
 		#endif
 	}
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Surcharge de writeStellarium
+//
+//--------------------------------------------------------------------------------------------------------------------
+void Serveur_mgr::writeStellarium( st_eq& eq )
+{
+	writeStellarium( eq.ad, eq.dc );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -706,13 +715,13 @@ void Serveur_mgr::_sync( double ra, double dc )
 
 	if ( !serial.isConnect() )
 	{
-		write_stellarium( ra, dc );
+		writeStellarium( ra, dc );
 		pos_telescope.ad = -1;
 		pos_telescope.dc = dc;
-		change_ad_status( ra );
+		changeADstatus( ra );
 		pos_telescope.ad = ra;
 		pos_telescope.dc = -1;
-		change_dc_status( dc );
+		changeDCstatus( dc );
 	}
 
 	affiche_azim( {ra, dc} );
@@ -758,7 +767,7 @@ void Serveur_mgr::_sync_rad( double ra, double dc )
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serveur_mgr::close_all()
+void Serveur_mgr::closeAll()
 {
 	logf_thread( (char*)"Fermeture de tous les sockets ..." );
 	log_tab(true);
@@ -766,7 +775,7 @@ void Serveur_mgr::close_all()
 	std::lock_guard<std::mutex> lock_depl(mtx_depl);
 	std::lock_guard<std::mutex> lock_init(mtx_init);
 
-	listen_1 = false;
+	bListen = false;
 	listen_2 = false;
 	bTraite_depl = false;
 	bTraite_init = false;
@@ -784,9 +793,9 @@ void Serveur_mgr::close_all()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void Serveur_mgr::print_list()
+void Serveur_mgr::print_List()
 {
-	//logf( (char*)"---- Serveur_mgr::print_list()" );
+	//logf( (char*)"---- Serveur_mgr::print_List()" );
 
 	if ( sock_listen_init == -1 )		logf( (char*)"  STEL Init\timpossible d'ouvrir : %s", IP_INIT.c_str() );
 	else if ( sock_init != -1 )			logf( (char*)"  STEL Init\tconnexion de \t: %s", sIP_init.c_str() );

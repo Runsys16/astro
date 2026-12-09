@@ -380,7 +380,7 @@ void PanelCamera::releaseLeft(int xm, int ym)
 		var.set( "xSuivi", xSuivi );		
 		var.set( "ySuivi", ySuivi );		
 		
-		change_joy( xSuivi, ySuivi );
+		changeJoy( xSuivi, ySuivi );
 
 		logf( (char*)"Touche CTRL    suivi  : " VEC2_PRINTFN(0), VEC2_AFF( vec2(xSuivi, ySuivi) ) );
 		logf( (char*)"Touche CTRL vRefSuivi : " VEC2_PRINTFN(0), VEC2_AFF( vRefSuivi ) );
@@ -1005,13 +1005,13 @@ void PanelCamera::displayVecAD()
 		tex2screen(x, y);
 		glVertex2i( x, y );
 		*/
-		int x = pCamera->get_ptAD0().x;
-		int y = pCamera->get_ptAD0().y;
+		int x = pCamera->getPtAD0().x;
+		int y = pCamera->getPtAD0().y;
 		tex2screen(x, y);
 		glVertex2i( x, y );
 
-		x = pCamera->get_ptAD1().x;
-		y = pCamera->get_ptAD1().y;
+		x = pCamera->getPtAD1().x;
+		y = pCamera->getPtAD1().y;
 		tex2screen(x, y);
 		glVertex2i( x, y );
  
@@ -1042,13 +1042,13 @@ void PanelCamera::displayVecDC()
 		tex2screen(x, y);
 		glVertex2i( x, y );
 	*/
-		int x = pCamera->get_ptDC0().x;
-		int y = pCamera->get_ptDC0().y;
+		int x = pCamera->getPtDC0().x;
+		int y = pCamera->getPtDC0().y;
 		tex2screen(x, y);
 		glVertex2i( x, y );
 
-		x = pCamera->get_ptDC1().x;
-		y = pCamera->get_ptDC1().y;
+		x = pCamera->getPtDC1().x;
+		y = pCamera->getPtDC1().y;
 		tex2screen(x, y);
 		glVertex2i( x, y );
 		//glVertex2i( vecDC[1].x, vecDC[1].y );

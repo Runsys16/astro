@@ -173,7 +173,7 @@ bool Catalog::charge( string flnm )
 bool Catalog::charge()
 {
 	//return;
-	logf( (char*)"Catalog::charge() Lecture du ficher filename = '%s'", (char*)sFilename.c_str() );
+	logf( (char*)"Catalog::charge() Lecture du ficher sFilename = '%s'", (char*)sFilename.c_str() );
 
 	stars.clear();
 	

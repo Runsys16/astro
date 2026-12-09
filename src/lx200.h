@@ -86,11 +86,11 @@ public:
 	void                        write_lx200( int, char* s, int);
 	void                        write_lx200( int, char* s, int, bool );
 	
-	void                        close_all();
+	void                        closeAll();
 
-	void                        print_list();
+	void                        print_List();
 
-inline bool                     is_connect()						{ return sock_lx200 != -1; }
+inline bool                     isConnect()						{ return sock_lx200 != -1; }
 
 #ifndef TARGET_ARM
 #ifdef PANEL_LX200_DEBUG

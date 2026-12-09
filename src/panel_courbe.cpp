@@ -263,7 +263,7 @@ void PanelCourbe::init_dir()
 	VarManager&         var = VarManager::getInstance();
 	struct stat 	buf;
 
-	test_creer_dir( (char*)"/home/rene/.astropilot/suivi" );
+	testCreerDir( (char*)"/home/rene/.astropilot/suivi" );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -379,23 +379,23 @@ void PanelCourbe::charge_guidage_version(ifstream& fichier)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelCourbe::charge_guidage(string filename)
+void PanelCourbe::charge_guidage(string sFilename)
 {
-	logf( (char*)"PanelCourbe::charge_guidage('%s')", (char*)filename.c_str() );
+	logf( (char*)"PanelCourbe::charge_guidage('%s')", (char*)sFilename.c_str() );
 	log_tab(true);
 	
 	std::ifstream fichier;
-	fichier.open(filename, std::ios_base::app);
+	fichier.open(sFilename, std::ios_base::app);
 
 	if ( !fichier ) 
 	{
-		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)filename.c_str() );
+		logf( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)sFilename.c_str() );
 		log_tab(false);
-		logf( (char*)"charge_guidage('%s')", (char*)filename.c_str() );
+		logf( (char*)"charge_guidage('%s')", (char*)sFilename.c_str() );
 		return;
 	}
 	
-	pFilename->changeText( (char*)get_basename(filename).c_str() );
+	pFilename->changeText( (char*)get_basename(sFilename).c_str() );
 	
 	t_vCourbe.clear();
 	decal_x = 0;
@@ -409,7 +409,7 @@ void PanelCourbe::charge_guidage(string filename)
 	if ( bDisplayfftX || bDisplayfftY )           build_fft3();
 
 	log_tab(false);
-	logf( (char*)"PanelCourbe::charge_guidage('%s')", (char*)filename.c_str() );
+	logf( (char*)"PanelCourbe::charge_guidage('%s')", (char*)sFilename.c_str() );
 	
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -436,7 +436,7 @@ void PanelCourbe::create_guidage( char* version )
 //--------------------------------------------------------------------------------------------------------------------
 void PanelCourbe::sauve_guidage_1_1()
 {
-	//string filename = "/home/rene/.astropilot/sauvegarde.txt";
+	//string sFilename = "/home/rene/.astropilot/sauvegarde.txt";
 	logf( (char*)"PanelCourbe::sauve_guidage_1_1()" );
 
 	if ( !fexists( filenameSauve.c_str()) )       create_guidage( (char*)"#!version-1.1" );

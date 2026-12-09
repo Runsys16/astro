@@ -26,7 +26,7 @@ struct v4l2_querymenu querymenu;
 CameraV4L::CameraV4L()
 {
 	logf_thread( (char*)"Constructeur CameraV4L() -------------" );
-	dev_name        = "";
+	sDevName        = "";
 	io              = IO_METHOD_USERPTR;
 	fd              = -1;
 	out_buf         = 1;
@@ -51,7 +51,7 @@ CameraV4L::CameraV4L()
 	bHaveNew        = false;
 	
 	name ="";
-	dirname			= "/home/rene/.astropilot/capture/";
+	sDirame			= "/home/rene/.astropilot/capture/";
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -78,13 +78,13 @@ void CameraV4L::set_filtre_name( string& s )
 //--------------------------------------------------------------------------------------------------------------------
 bool CameraV4L::isDevice( int u )
 {
-	char    dev_name[] = "/dev/video000";
+	char    sDevName[] = "/dev/video000";
 	while( u>99)    u -= 100;
 
-	sprintf( dev_name, "/dev/video%d", u );
+	sprintf( sDevName, "/dev/video%d", u );
 
 	struct stat buf;
-	if ( 0 == stat(dev_name, &buf)    )
+	if ( 0 == stat(sDevName, &buf)    )
 	{
 		return true;
 	}
@@ -197,24 +197,24 @@ void CameraV4L::capability_list( void )    {
 void CameraV4L::capability_save( void )    {
 	if (fd == -1)       return;
 
-	string filename = "/home/rene/.astropilot/"+ name +".cam";
-	capability_save( filename );
+	string sFilename = "/home/rene/.astropilot/"+ name +".cam";
+	capability_save( sFilename );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::capability_save( string filename )    {
+void CameraV4L::capability_save( string sFilename )    {
 	if (fd == -1)       return;
 
-	logf_thread( (char*)"Sauvegarde des parametres de la camera dans '%s'", (char*)filename.c_str() );
+	logf_thread( (char*)"Sauvegarde des parametres de la camera dans '%s'", (char*)sFilename.c_str() );
 
 	ofstream fichier;
-	fichier.open(filename, ios_base::trunc);
-	//fichier.open(filename);
+	fichier.open(sFilename, ios_base::trunc);
+	//fichier.open(sFilename);
 
 	if ( !fichier ) 
 	{
-		logf_thread( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)filename.c_str() );
+		logf_thread( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)sFilename.c_str() );
 		return;
 	}
 
@@ -234,17 +234,17 @@ void CameraV4L::capability_save( string filename )    {
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::capability_load( string filename )    {
+void CameraV4L::capability_load( string sFilename )    {
 	if (fd == -1)       return;
 
-	logf_thread( (char*)"Lecture des parametres de la camera dans '%s'", (char*)filename.c_str() );
+	logf_thread( (char*)"Lecture des parametres de la camera dans '%s'", (char*)sFilename.c_str() );
 
 	ifstream fichier;
-	fichier.open(filename, std::ios_base::app);
+	fichier.open(sFilename, std::ios_base::app);
 
 	if ( !fichier ) 
 	{
-		logf_thread( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)filename.c_str() );
+		logf_thread( (char*)"[ERROR]impossble d'ouvrir : '%s'", (char*)sFilename.c_str() );
 		return;
 	}
 
@@ -458,8 +458,8 @@ void CameraV4L::write_exif( ExifJpgBuilder& exif_jpg )
 	char	s0[50];
 	
 	// BUILD DATE
-	replace_time( sTime );
-	replace_date( sDate );
+	replaceTime( sTime );
+	replaceDate( sDate );
 
 	for ( int i=0; i<sDate.size(); i++ )
 		if ( sDate[i] == '-' )		sDate[i] = ':';
@@ -533,9 +533,9 @@ void CameraV4L::save_image( void *p, int size)
 
 
 	//------------------------------------------------------
-	string sFile = string(filename) + ".jpg";
-	new_filename( sFile );
-	sFile = dirname + sFile;
+	string sFile = string(sFilename) + ".jpg";
+	newFilename( sFile );
+	sFile = sDirame + sFile;
 	logf_thread( (char*)"Enregistre : %s", sFile.c_str());
 	
 	FILE *fp=fopen(sFile.c_str(),"wb");
@@ -745,7 +745,7 @@ void CameraV4L::stop_capturing(void)
 
 	bCapture = false;
 
-	logf_thread( (char*)"-------------- CameraV4L::stop_capturing %s------------------", dev_name.c_str() );
+	logf_thread( (char*)"-------------- CameraV4L::stop_capturing %s------------------", sDevName.c_str() );
 
 	enum v4l2_buf_type type;
 
@@ -771,7 +771,7 @@ void CameraV4L::start_capturing(void)
 
 	if ( bCapture ) return;
 	
-	logf_thread( (char*)"-------------- CameraV4L::start_capturing %s------------------", dev_name.c_str() );
+	logf_thread( (char*)"-------------- CameraV4L::start_capturing %s------------------", sDevName.c_str() );
 	
 	unsigned int i;
 	enum v4l2_buf_type type;
@@ -895,7 +895,7 @@ void CameraV4L::init_mmap(void)
 
 		if (-1 == xioctl(fd, VIDIOC_REQBUFS, &req)) {
 				if (EINVAL == errno) {
-						sprintf(strErr, "%s does not support memory mapping", dev_name.c_str());
+						sprintf(strErr, "%s does not support memory mapping", sDevName.c_str());
 						fprintf(stderr, "%s\n", strErr);
 						//exit(EXIT_FAILURE);
 						close_device();
@@ -906,7 +906,7 @@ void CameraV4L::init_mmap(void)
 		}
 
 		if (req.count < 2) {
-				fprintf(stderr, "Insufficient buffer memory on %s\n", dev_name.c_str() );
+				fprintf(stderr, "Insufficient buffer memory on %s\n", sDevName.c_str() );
 				//xit(EXIT_FAILURE);
 				close_device();
 				return;
@@ -962,7 +962,7 @@ void CameraV4L::init_userp(unsigned int buffer_size)
 		if (-1 == xioctl(fd, VIDIOC_REQBUFS, &req)) {
 				if (EINVAL == errno) {
 						fprintf(stderr, "%s does not support "
-								 "user pointer i/o\n", dev_name.c_str() );
+								 "user pointer i/o\n", sDevName.c_str() );
 						//exit(EXIT_FAILURE);
 						close_device();
 						return;
@@ -1014,7 +1014,7 @@ void CameraV4L::init_device(void)
 
 	if (-1 == xioctl(fd, VIDIOC_QUERYCAP, &cap)) {
 			if (EINVAL == errno) {
-					fprintf(stderr, "%s is no V4L2 device\n", dev_name.c_str() );
+					fprintf(stderr, "%s is no V4L2 device\n", sDevName.c_str() );
 				//exit(EXIT_FAILURE);
 				close_device();
 				goto end;
@@ -1025,7 +1025,7 @@ void CameraV4L::init_device(void)
 	}
 	//name = ( (char*) cap.card );
 	if (!(cap.capabilities & V4L2_CAP_VIDEO_CAPTURE)) {
-			fprintf(stderr, "%s is no video capture device\n", dev_name.c_str() );
+			fprintf(stderr, "%s is no video capture device\n", sDevName.c_str() );
 			//exit(EXIT_FAILURE);
 			close_device();
 			goto end;
@@ -1035,7 +1035,7 @@ void CameraV4L::init_device(void)
 	switch (io) {
 	case IO_METHOD_READ:
 			if (!(cap.capabilities & V4L2_CAP_READWRITE)) {
-					fprintf(stderr, "%s does not support read i/o\n", dev_name.c_str() );
+					fprintf(stderr, "%s does not support read i/o\n", sDevName.c_str() );
 				//exit(EXIT_FAILURE);
 				close_device();
 				goto end;
@@ -1046,7 +1046,7 @@ void CameraV4L::init_device(void)
 	case IO_METHOD_MMAP:
 	case IO_METHOD_USERPTR:
 			if (!(cap.capabilities & V4L2_CAP_STREAMING)) {
-					fprintf(stderr, "%s does not support streaming i/o\n", dev_name.c_str() );
+					fprintf(stderr, "%s does not support streaming i/o\n", sDevName.c_str() );
 				//exit(EXIT_FAILURE);
 				close_device();
 				goto end;
@@ -1196,7 +1196,7 @@ int CameraV4L::open_device(char * name)
 	if ( name == NULL )       { fd = -1; return(EXIT_FAILURE); }
 	logf_thread((char*)"CameraV4L::open_device(%s)", name );
 
-	dev_name = name;
+	sDevName = name;
 	return open_device();
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1205,17 +1205,17 @@ int CameraV4L::open_device(char * name)
 int CameraV4L::open_device()
 {
 	struct stat st;
-	logf_thread( (char*)"CameraV4L::open_device() ... '%s'", dev_name.c_str());
+	logf_thread( (char*)"CameraV4L::open_device() ... '%s'", sDevName.c_str());
 
 	/*
-	if ( dev_name.find("/dev/video1")!=string::npos )
+	if ( sDevName.find("/dev/video1")!=string::npos )
 	{
 		fd = -1;
 		return;
 	}
 	*/
-	if (-1 == stat(dev_name.c_str(), &st)) {
-		sprintf(strErr, "Cannot identify '%s': %d, %s", dev_name.c_str(), errno, strerror(errno));
+	if (-1 == stat(sDevName.c_str(), &st)) {
+		sprintf(strErr, "Cannot identify '%s': %d, %s", sDevName.c_str(), errno, strerror(errno));
 		fprintf(stderr, "%s\n", strErr);
 		logf_thread((char*)"%s", strErr);
 		fd = -1;
@@ -1223,17 +1223,17 @@ int CameraV4L::open_device()
 	}
 
 	if (!S_ISCHR(st.st_mode)) {
-		sprintf(strErr, "%s is no device", dev_name.c_str() );
+		sprintf(strErr, "%s is no device", sDevName.c_str() );
 		fprintf(stderr, "%s\n", strErr);
 		fd = -1;
 		logf_thread((char*)"%s", strErr);
 		return(EXIT_FAILURE);
 	}
 
-	fd = open(dev_name.c_str() , O_RDWR /* required */ | O_NONBLOCK, 0);
+	fd = open(sDevName.c_str() , O_RDWR /* required */ | O_NONBLOCK, 0);
 
 	if (-1 == fd) {
-		sprintf(strErr, "Cannot open '%s': %d, %s", dev_name.c_str(), errno, strerror(errno));
+		sprintf(strErr, "Cannot open '%s': %d, %s", sDevName.c_str(), errno, strerror(errno));
 		fprintf(stderr, "%s\n", strErr);
 		logf_thread((char*)"%s", strErr);
 		fd = -1;
@@ -1465,26 +1465,26 @@ void CameraV4L::callback(bool b, int ii, char* str)
 	if ( ii == 10 )
 	{
 		callback_enregistre_cam( str );
-		string filename = string(str);
-		if ( filename.find(".cam")==string::npos )      filename += ".cam";
-		logf_thread( (char*)"sauvegarde dans  \"%s\" )", (char*)filename.c_str() );
+		string sFilename = string(str);
+		if ( sFilename.find(".cam")==string::npos )      sFilename += ".cam";
+		logf_thread( (char*)"sauvegarde dans  \"%s\" )", (char*)sFilename.c_str() );
 		
-		capability_save(filename);
+		capability_save(sFilename);
 	}
 	else
 	if ( ii == 11 )
 	{
-		string filename = string(str);
-		if ( filename.find(".cam")==string::npos )      filename += ".cam";
-		callback_charge_cam( (char*)filename.c_str() );
-		capability_load(filename);
+		string sFilename = string(str);
+		if ( sFilename.find(".cam")==string::npos )      sFilename += ".cam";
+		callback_charge_cam( (char*)sFilename.c_str() );
+		capability_load(sFilename);
 	}
 	else
 	{
 		//callback_enregistre(b, extra, str);
-		string filename = string(str);
-		if ( filename.find(".cam")==string::npos )      filename += ".cam";
-		capability_load(filename);
+		string sFilename = string(str);
+		if ( sFilename.find(".cam")==string::npos )      sFilename += ".cam";
+		capability_load(sFilename);
 	}
 	
 }
@@ -1495,7 +1495,7 @@ void CameraV4L::callback(bool b, int ii, char* str)
  * Check if a file exists
  * @return true if and only if the file exists, false else
  */
-bool CameraV4L::is_file_exist(const std::string& file) {
+bool CameraV4L::isFileExist(const std::string& file) {
 	struct stat buf;
 	return (stat(file.c_str(), &buf) == 0);
 }
@@ -1504,7 +1504,7 @@ bool CameraV4L::is_file_exist(const std::string& file) {
 // Remplade le joker %n  = nom de la camera
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::replace_name(string& sFilenamePng)
+void CameraV4L::replaceName(string& sFilenamePng)
 {
 	int n = sFilenamePng.find("%n");
 	
@@ -1517,7 +1517,7 @@ void CameraV4L::replace_name(string& sFilenamePng)
 // Remplade le joker %t = l'heure
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::replace_time(string& sFilenamePng)
+void CameraV4L::replaceTime(string& sFilenamePng)
 {
 	char 			sTime[30];
 	struct timeval	tv;
@@ -1542,7 +1542,7 @@ void CameraV4L::replace_time(string& sFilenamePng)
 // Remplade le joker %d  = date
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::replace_date(string& sFilenamePng)
+void CameraV4L::replaceDate(string& sFilenamePng)
 {
 	char 			sTime[30];
 	struct timeval	tv;
@@ -1570,18 +1570,18 @@ void CameraV4L::replace_date(string& sFilenamePng)
 //   %n  : nom de la camera
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::new_filename_png(string& sFilenamePng)
+void CameraV4L::newFilenamePng(string& sFilenamePng)
 {
-	   logf_thread( (char*)"Camera::new_filename_png( %s )", sFilenamePng.c_str() );
+	   logf_thread( (char*)"Camera::newFilenamePng( %s )", sFilenamePng.c_str() );
 	   
 	   
-	if ( sFilenamePng.find("%d") != string::npos )			replace_date( sFilenamePng );
-	if ( sFilenamePng.find("%t") != string::npos )			replace_time( sFilenamePng );
-	if ( sFilenamePng.find("%n") != string::npos )			replace_name( sFilenamePng );
+	if ( sFilenamePng.find("%d") != string::npos )			replaceDate( sFilenamePng );
+	if ( sFilenamePng.find("%t") != string::npos )			replaceTime( sFilenamePng );
+	if ( sFilenamePng.find("%n") != string::npos )			replaceName( sFilenamePng );
 	   
 	if ( sFilenamePng.find(".png") == string::npos )		sFilenamePng = sFilenamePng + ".png";
 
-	   if ( !is_file_exist(dirname+sFilenamePng) )
+	   if ( !isFileExist(sDirame+sFilenamePng) )
 	   {
 		logf_thread( (char*)"|  Nouveau nom : %s", sFilenamePng.c_str() );
 		   return;
@@ -1599,7 +1599,7 @@ void CameraV4L::new_filename_png(string& sFilenamePng)
 	{
 		snprintf(tmp, sizeof(tmp), "%s-%04d.png", (char*)sFilenamePng.c_str(), no );
 
-		if ( !is_file_exist(dirname+string(tmp)) )        break;
+		if ( !isFileExist(sDirame+string(tmp)) )        break;
 	}    
 	if (no>=10000)
 	{
@@ -1614,45 +1614,45 @@ void CameraV4L::new_filename_png(string& sFilenamePng)
 // Genere un nouveau nom de fichier pour la sauvegarde image
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::new_filename_png()
+void CameraV4L::newFilenamePng()
 {
-	   logf_thread( (char*)"Camera::new_filename_png( %s )", filename.c_str() );
+	   logf_thread( (char*)"Camera::newFilenamePng( %s )", sFilename.c_str() );
 	   
 	int no;
-	string sName = string( filename );
+	string sName = string( sFilename );
 	
-	while ( filename.find(" ") != string::npos )
-		filename.replace( filename.find(" "), 1, "_");
+	while ( sFilename.find(" ") != string::npos )
+		sFilename.replace( sFilename.find(" "), 1, "_");
 
 	string s;
 	for( no=0; no<100000; no++ )
 	{
 		char tmp[128];
-		snprintf(tmp, sizeof(tmp), "%s-%06d.png", (char*)filename.c_str(), no );
+		snprintf(tmp, sizeof(tmp), "%s-%06d.png", (char*)sFilename.c_str(), no );
 		s = string(tmp);
 
-		if ( !is_file_exist(dirname+s) )        break;
+		if ( !isFileExist(sDirame+s) )        break;
 	}    
-	filename = s;
+	sFilename = s;
 	if (no>=100000)
 	{
 		logf_thread( (char*)"[ WARNING ] indice 100000 atteind " );
 	}
 	
-	logf_thread( (char*)"Nouveau nom : %s", filename.c_str() );
+	logf_thread( (char*)"Nouveau nom : %s", sFilename.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Genere un nouveau nom de fichier pour la sauvegarde image
 //
 //--------------------------------------------------------------------------------------------------------------------
-void CameraV4L::new_filename( string&  sFilename )
+void CameraV4L::newFilename( string&  sFilename )
 {
-	   logf_thread( (char*)"Camera::new_filename( %s )", sFilename.c_str() );
+	   logf_thread( (char*)"Camera::newFilename( %s )", sFilename.c_str() );
 	   
-	if ( sFilename.find("%d") != string::npos )			replace_date( sFilename );
-	if ( sFilename.find("%t") != string::npos )			replace_time( sFilename );
-	if ( sFilename.find("%n") != string::npos )			replace_name( sFilename );
+	if ( sFilename.find("%d") != string::npos )			replaceDate( sFilename );
+	if ( sFilename.find("%t") != string::npos )			replaceTime( sFilename );
+	if ( sFilename.find("%n") != string::npos )			replaceName( sFilename );
 	   
 	int no, n;
 	string sExt = "";
@@ -1667,7 +1667,7 @@ void CameraV4L::new_filename( string&  sFilename )
 
 	logf_thread( (char*)"|  Nouveau nom : '%s'   '%s'", sBasename.c_str(), sExt.c_str() );
 
-	   if ( !is_file_exist(dirname+sBasename+sExt) )
+	   if ( !isFileExist(sDirame+sBasename+sExt) )
 	   {
 		   sBasename += sExt;
 		   return;
@@ -1680,7 +1680,7 @@ void CameraV4L::new_filename( string&  sFilename )
 		snprintf(tmp, sizeof(tmp), "%s-%06d", (char*)sBasename.c_str(), no );
 		nBasename = string(tmp);
 
-		if ( !is_file_exist(dirname+nBasename+sExt) )        break;
+		if ( !isFileExist(sDirame+nBasename+sExt) )        break;
 	}    
 
 	if (no>=100000)
@@ -1689,7 +1689,7 @@ void CameraV4L::new_filename( string&  sFilename )
 	}
 	sFilename = nBasename + sExt;
 	
-	logf_thread( (char*)"Nouveau nom : %s", filename.c_str() );
+	logf_thread( (char*)"Nouveau nom : %s", sFilename.c_str() );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
