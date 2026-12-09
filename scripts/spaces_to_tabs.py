@@ -91,6 +91,8 @@ def resolve_targets(patterns: list[str]) -> list[Path]:
 	return matched_files
 
 def main():
+	#nb = len(sys.argv)
+	#print( f"Nb args {nb}" )
 	if len(sys.argv) < 2:
 		print("Usage : python3 spaces_to_tabs.py <fichier_ou_regex> [...]")
 		print("Exemples :")

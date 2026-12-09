@@ -5,7 +5,7 @@ import socket
 from curl_cffi import requests
 
 
-ADSB_IP = "192.168.1.220"
+ADSB_IP = "127.0.0.1"
 ADSB_PORT = 5005
 # Coordonnées de ton observatoire (à adapter à ta position exacte)
 OBS_LAT = 48.8566

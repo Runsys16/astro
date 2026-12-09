@@ -217,12 +217,16 @@ void Adsb::loop()
 				{			
 					if ( current == "" )		    	current = planes.begin()->second->callsign;
 
-					if ( planes.find(current) != planes.end() )
+					if ( planes.size() == 1 || planes.find(current) != planes.end() )
 					{
-						struct plane p = *( planes[current] );
+						struct plane p;
+
+						if (planes.size() == 1 )		p = *( planes.begin()->second );
+						else							p = *( planes[current] );
+
 						st_gps			gps_avion = { p.lat, p.lon, p.alt_m }; 
 
-						  jd = julian_now();
+						jd = julian_now();
 
 						eq =  gpsToEquatorial(obs, 60.0, gps_avion, jd);
 						
@@ -379,4 +383,114 @@ void Adsb::select_highest()
 	lock_guard<mutex> lock(mtx_planes);
 	select_highest_unlocked();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+
+
+
+#include <cmath>
+
+// --- VARIABLES GLOBALES DE CORRECTION EN DIRECT ---
+// Modifiables à tout moment via votre clavier / interface C++
+double g_lead_time_sec = 0.12;   // Avance en secondes (ex: +0.02s par appui)
+double g_cross_track_m = 0.0;    // Décalage latéral en mètres (droite +, gauche -)
+
+struct PredictedTarget {
+    double lat;
+    double lon;
+    double alt_m;
+};
+*/
+/**
+ * Extrapole la position de l'ISS à partir de la dernière trame UDP reçue,
+ * en tenant compte :
+ *  - du temps écoulé depuis la réception du paquet (dt_since_packet)
+ *  - de l'avance souhaitée (g_lead_time_sec)
+ *  - du décalage latéral (g_cross_track_m)
+ */
+/*
+PredictedTarget computeAnticipatedISS(
+    double lat_deg, double lon_deg, double alt_m,
+    double gs_ms, double track_deg, double vz_ms,
+    double dt_since_packet // Temps écoulé depuis la réception UDP (0.0 si calcul immédiat)
+) {
+    const double DEG2RAD = M_PI / 180.0;
+    const double RAD2DEG = 180.0 / M_PI;
+    // Rayon terrestre + altitude courante de l'ISS
+    const double R_orbit = 6371000.0 + alt_m;
+
+    // 1. Temps total d'anticipation (âge du paquet + avance de compensation)
+    double total_dt = dt_since_packet + g_lead_time_sec;
+
+    // 2. Distance parcourue le long de la trajectoire (mètres)
+    double dist_along = gs_ms * total_dt;
+
+    // 3. Déplacement combiné (longitudinal + latéral) sur la sphère
+    double lat1 = lat_deg * DEG2RAD;
+    double lon1 = lon_deg * DEG2RAD;
+    double bearing = track_deg * DEG2RAD;
+
+    // Avancée le long du cap (along-track)
+    double ang_along = dist_along / R_orbit;
+    double lat_mid = std::asin(
+        std::sin(lat1) * std::cos(ang_along) +
+        std::cos(lat1) * std::sin(ang_along) * std::cos(bearing)
+    );
+    double lon_mid = lon1 + std::atan2(
+        std::sin(bearing) * std::sin(ang_along) * std::cos(lat1),
+        std::cos(ang_along) - std::sin(lat1) * std::sin(lat_mid)
+    );
+
+    // Décalage perpendiculaire à la trajectoire (cross-track : +90° vers la droite)
+    double final_lat = lat_mid;
+    double final_lon = lon_mid;
+    if (std::abs(g_cross_track_m) > 0.1) {
+        double bearing_perp = bearing + (M_PI / 2.0);
+        double ang_cross = g_cross_track_m / R_orbit;
+        final_lat = std::asin(
+            std::sin(lat_mid) * std::cos(ang_cross) +
+            std::cos(lat_mid) * std::sin(ang_cross) * std::cos(bearing_perp)
+        );
+        final_lon = lon_mid + std::atan2(
+            std::sin(bearing_perp) * std::sin(ang_cross) * std::cos(lat_mid),
+            std::cos(ang_cross) - std::sin(lat_mid) * std::sin(final_lat)
+        );
+    }
+
+    // 4. Altitude extrapolée
+    double final_alt = alt_m + (vz_ms * total_dt);
+
+    return {
+        final_lat * RAD2DEG,
+        final_lon * RAD2DEG,
+        final_alt
+    };
+}
+*/
+
+
+
+
+
 
