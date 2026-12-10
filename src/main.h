@@ -23,10 +23,12 @@
 
 #include "surveillance.h"
 #include "panel_courbe.h"
+#include "panel_telescope.h"
 #include "alert_box.h"
 
 class PanelEnregistre;
 class AlertBox;
+class PanelTelescope;
 
 #define BOOL2STR(b) b?(char*)"true":(char*)"false"
 
@@ -263,6 +265,7 @@ typedef struct readBackground       rb_t;
 	
 	extern Pleiade*					pPleiade;
 	extern PanelWindow *			panelHelp;
+	extern PanelTelescope *			panelTelescope;
 	
 	
 	extern PanelEnregistre*			panelEnregistre;

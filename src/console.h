@@ -26,11 +26,10 @@ class Console : public PanelConsoleCallBack
 {
 
 protected:
-	std::string						option;
+	typedef void(Console::*					ConsoleFonction)(void);
+	typedef map<string, ConsoleFonction> 	ConsoleFonctionMap;
 
-	typedef void(Console::*ConsoleFonction)(void);
-	typedef std::map<std::string, ConsoleFonction> ConsoleFonctionMap;
-
+	string							option;
 	ConsoleFonctionMap				FonctionMap;
 
 public:

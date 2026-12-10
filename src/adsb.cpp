@@ -138,6 +138,7 @@ void Adsb::loop()
 		stringstream ss(buf);
 		string hex, callsign, lat_s, lon_s, alt_s, gs_s, track_s, vz_s;
 
+		//log( (char*)buf );
 		// Format envoyé par relais_adsb.py : hex,callsign,lat,lon,alt_m
 		if (getline(ss, hex, ',') &&
 			getline(ss, callsign, ',') &&
@@ -297,6 +298,25 @@ void Adsb::next()
 			struct plane * p = mapPlanes[sCurrent];
 			
 			logf_thread( (char*)"|  avion : %s   lat: %lf  lon: %lf", sCurrent.c_str(), p->lat, p->lon );
+
+			st_obs			obs;
+			
+			// Aigre
+			obs.lat_deg = (double)VarManager::getInstance().getf( "dLatloc" );
+			obs.lon_deg = (double)VarManager::getInstance().getf( "dLonloc" );
+			
+			
+			st_eq			eq;
+			double			jd			= julian_now();
+			double			alt_m		= 60.0;
+			st_gps			gps_avion	= { p->lat, p->lon, p->alt_m }; 
+
+			eq =  gpsToEquatorial(obs, 60.0, gps_avion, jd);
+
+			changeADstatus( eq.ad );
+			changeDCstatus( eq.dc );
+			Serveur_mgr::getInstance().writeStellarium( eq.ad, eq.dc );
+			
 		}        
 		
 	}

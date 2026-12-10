@@ -654,6 +654,8 @@ void Serial::writeStellarium( char* str )
 			{
 				changeADstatus( ad_change );
 				changeDCstatus( dc_change );
+				Serveur_mgr::getInstance().writeStellarium( ad_change, dc_change );// (char*)buff );
+
 				//logf( (char*)"DEC" );
 			}
 			else

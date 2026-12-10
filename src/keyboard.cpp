@@ -50,6 +50,15 @@ void KeyboardFuncCtrlAlt(unsigned char key, int x, int y)
 	switch(key)
 	{ 
 	//----------------------------------------------------------------------------
+	//touche a
+	case 1:
+		{
+			logf( (char*)"Key Ctrl+Alt+t : Telescope" );
+			panelTelescope->setVisible( !panelTelescope->getVisible() );
+		}
+		break;
+
+	//----------------------------------------------------------------------------
 	case 14:
 		{
 			logf( (char*)"Key = Ctrl+Alt+n : Magnitude limite" );
@@ -797,6 +806,11 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 		if ( cam_mgr.keyboard(key) )	{
 			return;
 		}
+	}
+	else
+	if (        panelTelescope && panelTelescope->isMouseOver(vMouse.x, vMouse.y)       )
+	{
+		if ( panelTelescope->keyboard(key) )			return;
 	}
 
 
@@ -2010,6 +2024,15 @@ void SpecialFunc(int key, int x, int y )
 
 		log_tab( false );
 
+		}
+		break;
+
+	case GLUT_KEY_F9:
+		{
+			bool b = !panelTelescope->getVisible();
+			panelTelescope->setVisible( b );
+			var.set("bPanelTelescope", b);
+			logf( (char*)"Key F9 : Telescope %s", BOOL2STR(b) );
 		}
 		break;
 

@@ -35,6 +35,8 @@
 #include "MathAstro.h"
 #include "keyboard.h"
 #include "ctools.h"
+#include "panel_telescope.h"
+
 //-----------------------------------------------------------------
 //-----------------------------------------------------------------
 #define SIZEPT  20
@@ -226,6 +228,7 @@ PanelCourbe *       panelCourbe		= NULL;
 PanelStdOut *       panelStdOut		= NULL;
 PanelEnregistre*    panelEnregistre	= NULL;
 PanelSimple *       panelStatus		= NULL;
+PanelTelescope *	panelTelescope	= NULL;
 
 
 PanelText*          pCamFilename;
@@ -295,6 +298,7 @@ bool                bPanelCourbe   		= false;
 bool                bPanelStdOut   		= false;
 bool                bPanelSerial		= false;
 bool                bPanelEnregistre	= false;
+bool				bPanelTelescope		= false;
 bool                bAfficheVec			= false;
 bool                bMouseDeplace		= false;
 bool                bMouseDeplaceVers	= false;
@@ -2138,6 +2142,17 @@ void idleGL(void)
 		
 	}
 	
+	if ( panelTelescope && panelTelescope->getHaveMove() )
+	{
+		panelTelescope->resetHaveMove();
+
+		var.set("PanelTelescope_X",  panelTelescope->getX() );
+		var.set("PanelTelescope_Y",  panelTelescope->getY() );
+		var.set("PanelTelescope_DX", panelTelescope->getDX() );
+		var.set("PanelTelescope_DY", panelTelescope->getDY() );
+		
+	}
+
 	   cams.testMove();
 
 #ifdef DEBUG_CALLBACK_OPENGL
@@ -3061,6 +3076,20 @@ void CreateEnregistre()	{
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
+void CreateTelescope()	
+{
+	WindowsManager& wm = WindowsManager::getInstance();
+
+	panelTelescope = new PanelTelescope();
+	//panelTelescope->setPosAndSize( 10, 10, 750, 750  );
+
+	wm.add( panelTelescope );
+	wm.onTop(panelTelescope);
+}	
+
+//--------------------------------------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
 void CreateAllWindows()	{
 	bool Old = bDesactiveLog;
 	
@@ -3074,6 +3103,7 @@ void CreateAllWindows()	{
 	CreateStatus();
 	CreatePleiades();
 	CreateEnregistre();
+	CreateTelescope();
 
 	// Initialise certaine variables    
 	panelCourbe->get_vOrigine().x = xSuivi;
@@ -3506,6 +3536,7 @@ void charge_var()
 	LOAD_VARB( bPanelStdOut, false );
 	LOAD_VARB( bPanelEnregistre, false );
 	LOAD_VARB( bPanelSerial, false );
+	INIT_VARB( bPanelTelescope,	false );
 
 	LOAD_VARB( bAfficheVec, true )
 	LOAD_VARB( bPause, true )
@@ -3594,6 +3625,11 @@ void charge_var()
 	INIT_VARI( PanelStdOut_Y, 180 );
 	INIT_VARI( PanelStdOut_DX, 867 );
 	INIT_VARI( PanelStdOut_DY, 569 );
+	
+	INIT_VARI( PanelTelescope_X, 	100 );
+	INIT_VARI( PanelTelescope_Y, 	100 );
+	INIT_VARI( PanelTelescope_DX,	750 );
+	INIT_VARI( PanelTelescope_DY,	750 );
 	
 	INIT_VARF( dLatloc, 0 );
 	INIT_VARF( dLonloc, 0 );

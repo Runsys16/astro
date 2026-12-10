@@ -192,7 +192,7 @@ static bool             bDebug;
 	int                 sc2winX(int);
 	int                 sc2winY(int);
 	
-virtual void			displayBackground();
+//virtual void			displayBackground();
 virtual void            displayGL( void );
 virtual void            updatePos( void );
 

@@ -160,8 +160,9 @@ bool Console::commande( string cmd )
 	PanelConsole*   pc = ConsoleSerial::getInstance().getConsole();
 	// Split la fonciton si ';'	
 	if ( cmd.find(";") != string::npos ) {
-		int i = cmd.find(";");
-		string NewCmd = cmd.substr(0,i);
+		int		i		= cmd.find(";");
+		string	NewCmd	= cmd.substr(0,i);
+
 		pc->affiche( NewCmd.c_str() );
 		commande( NewCmd );
 		

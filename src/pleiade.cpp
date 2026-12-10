@@ -48,6 +48,7 @@ Pleiade::Pleiade()
 
 	if ( bPleiadeVizier )	chargeGaiaDR3();
 	else					eraseGaiaDR3();
+	
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -55,6 +56,7 @@ Pleiade::Pleiade()
 Pleiade::~Pleiade()
 {
 	logf( (char*)"----------- Destructeur ~Pleiade() -----------" );
+	
 	//if ( thread_chargement )  
 	//while( bCharging );
 		 

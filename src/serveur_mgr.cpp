@@ -7,6 +7,7 @@
 #ifndef TARGET_ARM
 #include "captures.h"
 #include "camera_mgr.h"
+#include "sim_udp_client.h"
 #endif
 //#include "MathlibD.h"
 //--------------------------------------------------------------------------------------------------------------------
@@ -570,6 +571,16 @@ void Serveur_mgr::writeStellarium(double ad, double dc)
 		logf_thread( (char*)"				\tAd=%0.0lfh%0.0lf\'%0.2lf\"  \tDc=%0.0lfd\%2.0lf'%2.2lf\"", HMS.h, HMS.m, HMS.s, DMS.d, DMS.m, DMS.s );
 		#endif
 	}
+	
+#ifndef TARGET_ARM
+	char		sCmdSimu[255];
+	snprintf( sCmdSimu, sizeof(sCmdSimu),"A%lf\nD%lf\n", ad, dc );
+	
+	string		sSendRaw = string(sCmdSimu);
+	SimUdpClient::getInstance().sendRaw( sSendRaw );
+	
+	panelTelescope->setMountAngles( ad, dc );
+#endif
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
