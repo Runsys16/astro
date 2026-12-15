@@ -1,2 +1,2 @@
 #!/bin/bash
-make -j$(nproc)
+make -j$(nproc) $@

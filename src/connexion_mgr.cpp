@@ -257,7 +257,7 @@ void Connexion_mgr::threadPoolingDEV()
 
 				if (action_c && parseUdevDevice(dev, action_c, ev))
 				{
-					logf_thread( (char*)"Acion : %s", ev.action.c_str() );
+					logf_thread( (char*)"Action ev.action : '%s'", ev.action.c_str() );
 					if (ev.action == "add")
 					{
 						//t_port_polling.push_back( string( (char*)ev.devnode.c_str() ));

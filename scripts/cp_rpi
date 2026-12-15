@@ -26,7 +26,7 @@ rsync -e ssh -avz  ${REPSRC}/Singleton.*			${INFO}	cpi:${REPDST}
 echo "------"${REPSRC}/'ctools.*'
 rsync -e ssh -avz  ${REPSRC}/ctools.*				${INFO}	cpi:${REPDST}
 
-echo "------"${REPSRC}/'Math.*'
+echo "------"${REPSRC}/'Math*.*'
 rsync -e ssh -avz  ${REPSRC}/Math*.*				${INFO}	cpi:${REPDST}
 
 

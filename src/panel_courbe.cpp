@@ -1436,12 +1436,20 @@ void PanelCourbe::build_fft3()
 	int f = nb/2;
 	float normalize = 1.0/sqrt(nb);
 	
-	for (int i=0, j=0; i<nb; i++ )    {
-		if ( i>nb/2)        j--;
-		else                j++;
-		
-		t_fOut[nb/2-j] = -sqrt(norm(signalX[i])) * normalize  ;
+	for (int i = 0; i < nb; i++)
+	{
+		int index = (i + nb/2) % nb;
+		t_fOut[index] = -sqrt(norm(signalX[i])) * normalize;
 	}
+	/*
+	// Bugg detecte par IA google 
+	for (int i=0, j=0; i<nb; i++ )    {		
+		t_fOut[nb/2-j] = -sqrt(norm(signalX[i])) * normalize  ;
+
+		if ( i>=nb/2)	j--;
+		else			j++;
+	}
+	*/
 
 	pOut = (float*)&t_fOut[0];
 

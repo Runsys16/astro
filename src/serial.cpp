@@ -276,23 +276,28 @@ void Serial::read_thread()
 	VarManager& var= VarManager::getInstance();
 	bConnect = false;
 	
+	
 	get_info_arduino();
 	
 	do {
 		if ( fd == -1 ) break;
 		 
 		int n = read(fd, b, 1);  // read a char at a time
-		if( n==-1) 
+		
+		if (n == -1) 
 		{
-			continue;
-		}    // couldn't read
-		if( n==0 ) {
-			usleep( 10 * 1000 ); // wait 10 msec try again
-			nbZero++;
-			if ( nbZero > 10)        sclose();
-			//printf("wait ...");
+			usleep(2 * 1000); // On laisse respirer le CPU 2 ms
 			continue;
 		}
+		if (n == 0) 
+		{
+			usleep(10 * 1000); // wait 10 msec try again
+			nbZero++;
+			if (nbZero > 10) sclose();
+			continue;
+		}
+		nbZero = 0;
+
 		//buf[i] = b[0]; i++;
 		if ( n>1 )          logf_thread( (char*)"[ERREUR]Serial::read_thread() PERTE DE CARRACTERE nb=%d",  n );
 		char c = b[0];

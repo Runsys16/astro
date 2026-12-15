@@ -17,7 +17,7 @@ protected:
 	string                      sPleiade;
 	string                      sPleiades;
 	
-	GLubyte*                    ptr;
+	GLubyte*                    ptr;//				= NULL;
 
 	int                         plus;
 	int                         count_png;

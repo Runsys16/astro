@@ -4,20 +4,53 @@ OBJDIR = ./build/
 SRCDIR = ./src/
 
 SRC= $(wildcard $(SRCDIR)*.cpp)
-#OBJ= $(wildcard $(OBJDIR)*.o)
 OBJ=$(SRC:$(SRCDIR)%.cpp=$(OBJDIR)%.o)
 
 CFLAGS_PYTHON = `pkg-config --cflags python3`
 CLIBS_PYTHON = `pkg-config --libs python3`
 
-INCS     =  -I"/usr/include" -I"/usr/include/freetype2" $(CFLAGS_PYTHON)
-CFLAGS   = $(INCS) -g -std=c++17 -O2 -fpermissive -mtune=core2 -Wno-deprecated -Wno-unused-result
+INCS     = -I"/usr/include" -I"/usr/include/freetype2" $(CFLAGS_PYTHON)
+WARNING  = -Wno-deprecated -Wno-unused-result
+CFLAGS   = $(INCS) $(WARNING) -g -std=c++17 -O2 -fpermissive -mtune=core2 -fexec-charset=ISO-8859-1
 
 PATHLIBS = -L"/usr/local/lib" -L"/usr/lib"
 LIBS	 =  $(PATHLIBS) $(CLIBS_PYTHON) -lbluetooth -lX11 -lXrandr -lpthread -lGL -lglut -lGLU -lGLEW
 LIBS	 +=  -lIL -lwmcgl -rdynamic -ljpeg -lexif -lpng -lASICamera2 -ludev
 
 BIN_NAME = astropilot
+
+# Sécurité : empêche de combiner tsan avec asan ou usan
+ifeq ($(tsan), 1)
+    ifeq ($(asan), 1)
+        $(error Erreur : tsan=1 et asan=1 sont incompatibles)
+    endif
+    ifeq ($(asan), 2)
+        $(error Erreur : tsan=1 et asan=2 sont incompatibles)
+    endif
+    ifeq ($(usan), 1)
+        $(error Erreur : tsan=1 et usan=1 sont incompatibles)
+    endif
+    CFLAGS  += -O1 -g -fsanitize=thread -fno-omit-frame-pointer
+    LDFLAGS += -fsanitize=thread
+endif
+
+# Mode 1 : Sécurité mémoire rapide (ignore les fuites à l'arrêt)
+ifeq ($(asan), 1)
+    CFLAGS  += -O1 -g -fsanitize=address -fno-omit-frame-pointer -DASAN_MODE=1
+    LDFLAGS += -fsanitize=address
+endif
+
+# Mode 2 : Audit complet (détecte les fuites, mais masque les pilotes NVIDIA/X11)
+ifeq ($(asan), 2)
+    CFLAGS  += -O1 -g -fsanitize=address -fno-omit-frame-pointer -DASAN_MODE=2
+    LDFLAGS += -fsanitize=address
+endif
+
+# Mode UndefinedBehaviorSanitizer (combinable avec asan=1 ou asan=2)
+ifeq ($(usan), 1)
+    CFLAGS  += -O1 -g -fsanitize=undefined -fno-omit-frame-pointer
+    LDFLAGS += -fsanitize=undefined
+endif
 
 
 
@@ -36,7 +69,7 @@ clean:
 
 $(BIN_NAME): $(OBJ)
 	@echo -- Edition des liens -----
-	@$(GPP) $^ -o $(BIN_NAME) $(LIBS) 
+	@$(GPP) $^ -o $(BIN_NAME) $(LIBS) $(LDFLAGS)
 	@echo $(GPP) -o $(BIN_NAME) $(LIBS) 
 
 
@@ -226,14 +259,12 @@ $(BIN_NAME): $(OBJ)
 #00#	
 #00#	print( "#--- Fabrication de %s.o -----------------------------------------" % name )
 #00#	print( "$(OBJDIR)%s.o :   $(SRCDIR)%s.cpp %s" % (name, name, include) )
-#00#
-#00#
 #00#	print
 #00#	print( "\t@echo ---------   compilation de $@" )
 #00#	print( "\t@$(GPP) -c $< -o $@  $(CFLAGS)" )
-#00#	#print( "\t$(CXX) $(CXXFLAGS) -c $< -o $@" )
 #00#	print( "" )
 #00#	
+#00#	#print( "\t$(CXX) $(CXXFLAGS) -c $< -o $@" )
 #00#sys.exit(0)
 #00#
 
@@ -292,82 +323,82 @@ $(OBJDIR)MathAstro.o :   $(SRCDIR)MathAstro.cpp $(SRCDIR)MathAstro.h $(SRCDIR)Ma
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de adsb.o -----------------------------------------
-$(OBJDIR)adsb.o :   $(SRCDIR)adsb.cpp $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)serveur_mgr.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)adsb.h
+$(OBJDIR)adsb.o :   $(SRCDIR)adsb.cpp $(SRCDIR)panel_telescope.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)panel_list.h $(SRCDIR)serveur_mgr.h $(SRCDIR)serial.h $(SRCDIR)Singleton.h $(SRCDIR)var_mgr.h $(SRCDIR)adsb.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de alert_box.o -----------------------------------------
-$(OBJDIR)alert_box.o :   $(SRCDIR)alert_box.cpp $(SRCDIR)alert_box.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h
+$(OBJDIR)alert_box.o :   $(SRCDIR)alert_box.cpp $(SRCDIR)alert_box.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de asserv.o -----------------------------------------
-$(OBJDIR)asserv.o :   $(SRCDIR)asserv.cpp $(SRCDIR)asserv.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)camera_zwo.h
+$(OBJDIR)asserv.o :   $(SRCDIR)asserv.cpp $(SRCDIR)asserv.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serveur_mgr.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de bluetooth.o -----------------------------------------
-$(OBJDIR)bluetooth.o :   $(SRCDIR)bluetooth.cpp $(SRCDIR)bluetooth.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)bluetooth.o :   $(SRCDIR)bluetooth.cpp $(SRCDIR)bluetooth.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)serial.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de camera.o -----------------------------------------
-$(OBJDIR)camera.o :   $(SRCDIR)camera.cpp $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h
+$(OBJDIR)camera.o :   $(SRCDIR)camera.cpp $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de camera_mgr.o -----------------------------------------
-$(OBJDIR)camera_mgr.o :   $(SRCDIR)camera_mgr.cpp $(SRCDIR)file_browser.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)panel_dir.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_file.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)pleiade.h
+$(OBJDIR)camera_mgr.o :   $(SRCDIR)camera_mgr.cpp $(SRCDIR)file_browser.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)Singleton.h $(SRCDIR)var_mgr.h $(SRCDIR)panel_dir.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_file.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)pleiade.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de camera_v4l2.o -----------------------------------------
-$(OBJDIR)camera_v4l2.o :   $(SRCDIR)camera_v4l2.cpp $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h
+$(OBJDIR)camera_v4l2.o :   $(SRCDIR)camera_v4l2.cpp $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de camera_zwo.o -----------------------------------------
-$(OBJDIR)camera_zwo.o :   $(SRCDIR)camera_zwo.cpp $(SRCDIR)camera_zwo.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)camera.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)exif_png.h
+$(OBJDIR)camera_zwo.o :   $(SRCDIR)camera_zwo.cpp $(SRCDIR)camera_zwo.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)camera.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)serial.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)exif_png.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de capture.o -----------------------------------------
-$(OBJDIR)capture.o :   $(SRCDIR)capture.cpp $(SRCDIR)police.h $(SRCDIR)capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)captures.h
+$(OBJDIR)capture.o :   $(SRCDIR)capture.cpp $(SRCDIR)police.h $(SRCDIR)capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)captures.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de captures.o -----------------------------------------
-$(OBJDIR)captures.o :   $(SRCDIR)captures.cpp $(SRCDIR)captures.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h
+$(OBJDIR)captures.o :   $(SRCDIR)captures.cpp $(SRCDIR)captures.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de catalog.o -----------------------------------------
-$(OBJDIR)catalog.o :   $(SRCDIR)catalog.cpp $(SRCDIR)catalog.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)star_catalogue.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)panel_stdout.h
+$(OBJDIR)catalog.o :   $(SRCDIR)catalog.cpp $(SRCDIR)catalog.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)star_catalogue.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)panel_stdout.h $(SRCDIR)surveillance.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de connexion_mgr.o -----------------------------------------
-$(OBJDIR)connexion_mgr.o :   $(SRCDIR)connexion_mgr.cpp $(SRCDIR)connexion_mgr.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h
+$(OBJDIR)connexion_mgr.o :   $(SRCDIR)connexion_mgr.cpp $(SRCDIR)connexion_mgr.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de console.o -----------------------------------------
-$(OBJDIR)console.o :   $(SRCDIR)console.cpp $(SRCDIR)console.h $(SRCDIR)MathlibD.h $(SRCDIR)console_serial.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)panel_courbe.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)serveur_mgr.h
+$(OBJDIR)console.o :   $(SRCDIR)console.cpp $(SRCDIR)console.h $(SRCDIR)MathlibD.h $(SRCDIR)console_serial.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)serveur_mgr.h $(SRCDIR)var_mgr.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de console_serial.o -----------------------------------------
-$(OBJDIR)console_serial.o :   $(SRCDIR)console_serial.cpp $(SRCDIR)console_serial.h $(SRCDIR)MathlibD.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)serveur_mgr.h
+$(OBJDIR)console_serial.o :   $(SRCDIR)console_serial.cpp $(SRCDIR)console_serial.h $(SRCDIR)MathlibD.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)console.h $(SRCDIR)serveur_mgr.h $(SRCDIR)var_mgr.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de control.o -----------------------------------------
-$(OBJDIR)control.o :   $(SRCDIR)control.cpp $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)camera_v4l2.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h
+$(OBJDIR)control.o :   $(SRCDIR)control.cpp $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)camera_v4l2.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de ctools.o -----------------------------------------
-$(OBJDIR)ctools.o :   $(SRCDIR)ctools.cpp $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)connexion_mgr.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h
+$(OBJDIR)ctools.o :   $(SRCDIR)ctools.cpp $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)connexion_mgr.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
@@ -382,112 +413,117 @@ $(OBJDIR)exif_png.o :   $(SRCDIR)exif_png.cpp $(SRCDIR)exif_png.h
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de file_browser.o -----------------------------------------
-$(OBJDIR)file_browser.o :   $(SRCDIR)file_browser.cpp $(SRCDIR)file_browser.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)panel_dir.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_file.h $(SRCDIR)police.h
+$(OBJDIR)file_browser.o :   $(SRCDIR)file_browser.cpp $(SRCDIR)file_browser.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)Singleton.h $(SRCDIR)var_mgr.h $(SRCDIR)panel_dir.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_file.h $(SRCDIR)police.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de find_star.o -----------------------------------------
-$(OBJDIR)find_star.o :   $(SRCDIR)find_star.cpp $(SRCDIR)find_star.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)convert.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h
+$(OBJDIR)find_star.o :   $(SRCDIR)find_star.cpp $(SRCDIR)find_star.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)convert.h $(SRCDIR)panel_graph.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de fits.o -----------------------------------------
-$(OBJDIR)fits.o :   $(SRCDIR)fits.cpp $(SRCDIR)fits.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_fits_correction.h
+$(OBJDIR)fits.o :   $(SRCDIR)fits.cpp $(SRCDIR)fits.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)panel_fits.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_fits_correction.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de keyboard.o -----------------------------------------
-$(OBJDIR)keyboard.o :   $(SRCDIR)keyboard.cpp $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)connexion_mgr.h $(SRCDIR)pleiade.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)captures.h $(SRCDIR)bluetooth.h $(SRCDIR)panel_enregistre.h $(SRCDIR)panel_stdout.h $(SRCDIR)adsb.h $(SRCDIR)keyboard.h
+$(OBJDIR)keyboard.o :   $(SRCDIR)keyboard.cpp $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)connexion_mgr.h $(SRCDIR)serveur_mgr.h $(SRCDIR)pleiade.h $(SRCDIR)console_serial.h $(SRCDIR)console.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)alert_box.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)captures.h $(SRCDIR)bluetooth.h $(SRCDIR)panel_courbe.h $(SRCDIR)panel_enregistre.h $(SRCDIR)surveillance.h $(SRCDIR)panel_stdout.h $(SRCDIR)panel_telescope.h $(SRCDIR)adsb.h $(SRCDIR)keyboard.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de lx200.o -----------------------------------------
-$(OBJDIR)lx200.o :   $(SRCDIR)lx200.cpp $(SRCDIR)lx200.h $(SRCDIR)MathlibD.h $(SRCDIR)panel_debug.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h
+$(OBJDIR)lx200.o :   $(SRCDIR)lx200.cpp $(SRCDIR)lx200.h $(SRCDIR)MathlibD.h $(SRCDIR)panel_debug.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)serial.h $(SRCDIR)Singleton.h $(SRCDIR)var_mgr.h $(SRCDIR)serveur_mgr.h $(SRCDIR)ctools.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de main.o -----------------------------------------
-$(OBJDIR)main.o :   $(SRCDIR)main.cpp $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)camera.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)connexion_mgr.h $(SRCDIR)pleiade.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)captures.h $(SRCDIR)bluetooth.h $(SRCDIR)panel_enregistre.h $(SRCDIR)panel_stdout.h $(SRCDIR)keyboard.h $(SRCDIR)ctools.h $(SRCDIR)status.inc
+$(OBJDIR)main.o :   $(SRCDIR)main.cpp $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)camera.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)connexion_mgr.h $(SRCDIR)serveur_mgr.h $(SRCDIR)pleiade.h $(SRCDIR)console_serial.h $(SRCDIR)console.h $(SRCDIR)lx200.h $(SRCDIR)synscan.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)alert_box.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)captures.h $(SRCDIR)bluetooth.h $(SRCDIR)panel_courbe.h $(SRCDIR)panel_enregistre.h $(SRCDIR)surveillance.h $(SRCDIR)panel_stdout.h $(SRCDIR)keyboard.h $(SRCDIR)ctools.h $(SRCDIR)panel_telescope.h $(SRCDIR)pos_status.h $(SRCDIR)status.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_camera.o -----------------------------------------
-$(OBJDIR)panel_camera.o :   $(SRCDIR)panel_camera.cpp $(SRCDIR)police.h $(SRCDIR)panel_camera.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h
+$(OBJDIR)panel_camera.o :   $(SRCDIR)panel_camera.cpp $(SRCDIR)police.h $(SRCDIR)panel_camera.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)timer.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_capture.o -----------------------------------------
-$(OBJDIR)panel_capture.o :   $(SRCDIR)panel_capture.cpp $(SRCDIR)panel_capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_stdout.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h
+$(OBJDIR)panel_capture.o :   $(SRCDIR)panel_capture.cpp $(SRCDIR)panel_graph.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)panel_capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_stdout.h $(SRCDIR)surveillance.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)serveur_mgr.h $(SRCDIR)serial.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_courbe.o -----------------------------------------
-$(OBJDIR)panel_courbe.o :   $(SRCDIR)panel_courbe.cpp $(SRCDIR)panel_courbe.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h
+$(OBJDIR)panel_courbe.o :   $(SRCDIR)panel_courbe.cpp $(SRCDIR)panel_courbe.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)var_mgr.h $(SRCDIR)timer.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_debug.o -----------------------------------------
-$(OBJDIR)panel_debug.o :   $(SRCDIR)panel_debug.cpp $(SRCDIR)panel_debug.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)panel_debug.o :   $(SRCDIR)panel_debug.cpp $(SRCDIR)panel_debug.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_dir.o -----------------------------------------
-$(OBJDIR)panel_dir.o :   $(SRCDIR)panel_dir.cpp $(SRCDIR)panel_dir.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)file_browser.h $(SRCDIR)panel_file.h
+$(OBJDIR)panel_dir.o :   $(SRCDIR)panel_dir.cpp $(SRCDIR)panel_dir.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)file_browser.h $(SRCDIR)panel_file.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_enregistre.o -----------------------------------------
-$(OBJDIR)panel_enregistre.o :   $(SRCDIR)panel_enregistre.cpp $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)panel_enregistre.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)police.h
+$(OBJDIR)panel_enregistre.o :   $(SRCDIR)panel_enregistre.cpp $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)panel_enregistre.h $(SRCDIR)surveillance.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h $(SRCDIR)panel_file.h $(SRCDIR)police.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_file.o -----------------------------------------
-$(OBJDIR)panel_file.o :   $(SRCDIR)panel_file.cpp $(SRCDIR)panel_file.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h
+$(OBJDIR)panel_file.o :   $(SRCDIR)panel_file.cpp $(SRCDIR)panel_file.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)file_browser.h $(SRCDIR)panel_dir.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_fits.o -----------------------------------------
-$(OBJDIR)panel_fits.o :   $(SRCDIR)panel_fits.cpp $(SRCDIR)panel_fits.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)panel_fits.o :   $(SRCDIR)panel_fits.cpp $(SRCDIR)panel_fits.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_fits_correction.o -----------------------------------------
-$(OBJDIR)panel_fits_correction.o :   $(SRCDIR)panel_fits_correction.cpp $(SRCDIR)panel_fits_correction.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)panel_fits_correction.o :   $(SRCDIR)panel_fits_correction.cpp $(SRCDIR)panel_fits_correction.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_graph.o -----------------------------------------
-$(OBJDIR)panel_graph.o :   $(SRCDIR)panel_graph.cpp $(SRCDIR)panel_graph.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)notification.h $(SRCDIR)notification_capture.h
+$(OBJDIR)panel_graph.o :   $(SRCDIR)panel_graph.cpp $(SRCDIR)panel_graph.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)notification.h $(SRCDIR)notification_capture.h
+	@echo ---------   compilation de $@
+	@$(GPP) -c $< -o $@  $(CFLAGS)
+
+#--- Fabrication de panel_list.o -----------------------------------------
+$(OBJDIR)panel_list.o :   $(SRCDIR)panel_list.cpp $(SRCDIR)panel_list.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)panel_telescope.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)adsb.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_stdout.o -----------------------------------------
-$(OBJDIR)panel_stdout.o :   $(SRCDIR)panel_stdout.cpp $(SRCDIR)panel_stdout.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)panel_stdout.o :   $(SRCDIR)panel_stdout.cpp $(SRCDIR)panel_stdout.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)surveillance.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_telescope.o -----------------------------------------
-$(OBJDIR)panel_telescope.o :   $(SRCDIR)panel_telescope.cpp $(SRCDIR)panel_telescope.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)alert_box.h
+$(OBJDIR)panel_telescope.o :   $(SRCDIR)panel_telescope.cpp $(SRCDIR)panel_list.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)panel_telescope.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de panel_zoom.o -----------------------------------------
-$(OBJDIR)panel_zoom.o :   $(SRCDIR)panel_zoom.cpp $(SRCDIR)panel_zoom.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)panel_zoom.o :   $(SRCDIR)panel_zoom.cpp $(SRCDIR)panel_zoom.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de pleiade.o -----------------------------------------
-$(OBJDIR)pleiade.o :   $(SRCDIR)pleiade.cpp $(SRCDIR)pleiade.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h
+$(OBJDIR)pleiade.o :   $(SRCDIR)pleiade.cpp $(SRCDIR)pleiade.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de serial.o -----------------------------------------
-$(OBJDIR)serial.o :   $(SRCDIR)serial.cpp $(SRCDIR)console_serial.h $(SRCDIR)MathlibD.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)serveur_mgr.h
+$(OBJDIR)serial.o :   $(SRCDIR)serial.cpp $(SRCDIR)console_serial.h $(SRCDIR)MathlibD.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)console.h $(SRCDIR)serveur_mgr.h $(SRCDIR)var_mgr.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de serveur_mgr.o -----------------------------------------
-$(OBJDIR)serveur_mgr.o :   $(SRCDIR)serveur_mgr.cpp $(SRCDIR)serveur_mgr.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)sim_udp_client.h
+$(OBJDIR)serveur_mgr.o :   $(SRCDIR)serveur_mgr.cpp $(SRCDIR)serveur_mgr.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)serial.h $(SRCDIR)Singleton.h $(SRCDIR)var_mgr.h $(SRCDIR)panel_telescope.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera_zwo.h $(SRCDIR)sim_udp_client.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
@@ -497,32 +533,37 @@ $(OBJDIR)sim_udp_client.o :   $(SRCDIR)sim_udp_client.cpp $(SRCDIR)sim_udp_clien
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de star.o -----------------------------------------
-$(OBJDIR)star.o :   $(SRCDIR)star.cpp $(SRCDIR)stars.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h
+$(OBJDIR)star.o :   $(SRCDIR)star.cpp $(SRCDIR)stars.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de star_catalogue.o -----------------------------------------
-$(OBJDIR)star_catalogue.o :   $(SRCDIR)star_catalogue.cpp $(SRCDIR)star_catalogue.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)star_catalogue.o :   $(SRCDIR)star_catalogue.cpp $(SRCDIR)star_catalogue.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de star_compare.o -----------------------------------------
-$(OBJDIR)star_compare.o :   $(SRCDIR)star_compare.cpp $(SRCDIR)star_compare.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)star_catalogue.h $(SRCDIR)catalog.h
+$(OBJDIR)star_compare.o :   $(SRCDIR)star_compare.cpp $(SRCDIR)star_compare.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)star_catalogue.h $(SRCDIR)catalog.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de stars.o -----------------------------------------
-$(OBJDIR)stars.o :   $(SRCDIR)stars.cpp $(SRCDIR)stars.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)panel_stdout.h
+$(OBJDIR)stars.o :   $(SRCDIR)stars.cpp $(SRCDIR)stars.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)panel_stdout.h $(SRCDIR)surveillance.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h
+	@echo ---------   compilation de $@
+	@$(GPP) -c $< -o $@  $(CFLAGS)
+
+#--- Fabrication de status.o -----------------------------------------
+$(OBJDIR)status.o :   $(SRCDIR)status.cpp $(SRCDIR)status.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)button_callback.h $(SRCDIR)pos_status.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)panel_debug.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)serial.h $(SRCDIR)synscan.h $(SRCDIR)lx200.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)panel_stdout.h $(SRCDIR)surveillance.h $(SRCDIR)panel_enregistre.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de surveillance.o -----------------------------------------
-$(OBJDIR)surveillance.o :   $(SRCDIR)surveillance.cpp $(SRCDIR)surveillance.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)Singleton.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)var_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)surveillance.o :   $(SRCDIR)surveillance.cpp $(SRCDIR)surveillance.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de synscan.o -----------------------------------------
-$(OBJDIR)synscan.o :   $(SRCDIR)synscan.cpp $(SRCDIR)synscan.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h $(SRCDIR)panel_debug.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)convert.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h
+$(OBJDIR)synscan.o :   $(SRCDIR)synscan.cpp $(SRCDIR)synscan.h $(SRCDIR)MathlibD.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)button_callback.h $(SRCDIR)serial.h $(SRCDIR)Singleton.h $(SRCDIR)panel_debug.h $(SRCDIR)camera_mgr.h $(SRCDIR)camera.h $(SRCDIR)camera_v4l2.h $(SRCDIR)control.h $(SRCDIR)exif_jpg.h $(SRCDIR)stars.h $(SRCDIR)star.h $(SRCDIR)panel_zoom.h $(SRCDIR)var_mgr.h $(SRCDIR)convert.h $(SRCDIR)timer.h $(SRCDIR)panel_camera.h $(SRCDIR)catalog.h $(SRCDIR)star_catalogue.h $(SRCDIR)find_star.h $(SRCDIR)panel_graph.h $(SRCDIR)notification.h $(SRCDIR)notification_capture.h $(SRCDIR)star_compare.h $(SRCDIR)asserv.h $(SRCDIR)camera_zwo.h $(SRCDIR)captures.h $(SRCDIR)capture.h $(SRCDIR)panel_capture.h $(SRCDIR)fits.h $(SRCDIR)panel_fits.h $(SRCDIR)panel_fits_correction.h $(SRCDIR)serveur_mgr.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
@@ -532,7 +573,7 @@ $(OBJDIR)timer.o :   $(SRCDIR)timer.cpp $(SRCDIR)timer.h $(SRCDIR)Singleton.h
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 
 #--- Fabrication de var_mgr.o -----------------------------------------
-$(OBJDIR)var_mgr.o :   $(SRCDIR)var_mgr.cpp $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h $(SRCDIR)surveillance.h $(SRCDIR)panel_courbe.h $(SRCDIR)console.h $(SRCDIR)console_serial.h $(SRCDIR)serial.h $(SRCDIR)serveur_mgr.h $(SRCDIR)timer.h $(SRCDIR)panel_telescope.h $(SRCDIR)alert_box.h
+$(OBJDIR)var_mgr.o :   $(SRCDIR)var_mgr.cpp $(SRCDIR)var_mgr.h $(SRCDIR)Singleton.h $(SRCDIR)main.h $(SRCDIR)MathAstro.h $(SRCDIR)MathlibD.h $(SRCDIR)button_callback.h
 	@echo ---------   compilation de $@
 	@$(GPP) -c $< -o $@  $(CFLAGS)
 

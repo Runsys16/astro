@@ -4,20 +4,53 @@ OBJDIR = ./build/
 SRCDIR = ./src/
 
 SRC= $(wildcard $(SRCDIR)*.cpp)
-#OBJ= $(wildcard $(OBJDIR)*.o)
 OBJ=$(SRC:$(SRCDIR)%.cpp=$(OBJDIR)%.o)
 
 CFLAGS_PYTHON = `pkg-config --cflags python3`
 CLIBS_PYTHON = `pkg-config --libs python3`
 
-INCS     =  -I"/usr/include" -I"/usr/include/freetype2" $(CFLAGS_PYTHON)
-CFLAGS   = $(INCS) -g -std=c++17 -O2 -fpermissive -mtune=core2 -Wno-deprecated -Wno-unused-result
+INCS     = -I"/usr/include" -I"/usr/include/freetype2" $(CFLAGS_PYTHON)
+WARNING  = -Wno-deprecated -Wno-unused-result
+CFLAGS   = $(INCS) $(WARNING) -g -std=c++17 -O2 -fpermissive -mtune=core2 -fexec-charset=ISO-8859-1
 
 PATHLIBS = -L"/usr/local/lib" -L"/usr/lib"
 LIBS	 =  $(PATHLIBS) $(CLIBS_PYTHON) -lbluetooth -lX11 -lXrandr -lpthread -lGL -lglut -lGLU -lGLEW
 LIBS	 +=  -lIL -lwmcgl -rdynamic -ljpeg -lexif -lpng -lASICamera2 -ludev
 
 BIN_NAME = astropilot
+
+# Sécurité : empêche de combiner tsan avec asan ou usan
+ifeq ($(tsan), 1)
+    ifeq ($(asan), 1)
+        $(error Erreur : tsan=1 et asan=1 sont incompatibles)
+    endif
+    ifeq ($(asan), 2)
+        $(error Erreur : tsan=1 et asan=2 sont incompatibles)
+    endif
+    ifeq ($(usan), 1)
+        $(error Erreur : tsan=1 et usan=1 sont incompatibles)
+    endif
+    CFLAGS  += -O1 -g -fsanitize=thread -fno-omit-frame-pointer
+    LDFLAGS += -fsanitize=thread
+endif
+
+# Mode 1 : Sécurité mémoire rapide (ignore les fuites à l'arrêt)
+ifeq ($(asan), 1)
+    CFLAGS  += -O1 -g -fsanitize=address -fno-omit-frame-pointer -DASAN_MODE=1
+    LDFLAGS += -fsanitize=address
+endif
+
+# Mode 2 : Audit complet (détecte les fuites, mais masque les pilotes NVIDIA/X11)
+ifeq ($(asan), 2)
+    CFLAGS  += -O1 -g -fsanitize=address -fno-omit-frame-pointer -DASAN_MODE=2
+    LDFLAGS += -fsanitize=address
+endif
+
+# Mode UndefinedBehaviorSanitizer (combinable avec asan=1 ou asan=2)
+ifeq ($(usan), 1)
+    CFLAGS  += -O1 -g -fsanitize=undefined -fno-omit-frame-pointer
+    LDFLAGS += -fsanitize=undefined
+endif
 
 
 
@@ -36,7 +69,7 @@ clean:
 
 $(BIN_NAME): $(OBJ)
 	@echo -- Edition des liens -----
-	@$(GPP) $^ -o $(BIN_NAME) $(LIBS) 
+	@$(GPP) $^ -o $(BIN_NAME) $(LIBS) $(LDFLAGS)
 	@echo $(GPP) -o $(BIN_NAME) $(LIBS) 
 
 

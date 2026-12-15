@@ -8,16 +8,7 @@
 #include "MathlibD.h"
 #include <WindowsManager.h>
 #include "main.h"
-#include "var_mgr.h"
-#include "stars.h"
-#include "catalog.h"
-#include "stars.h"
-#include "star_compare.h"
-#include "timer.h"
-#include "panel_graph.h"
-#include "panel_debug.h"
-#include "convert.h"
-#include "find_star.h"
+
 //----------------------------------------------------------------------------------------------
 class Capture;
 class Captures;
@@ -75,7 +66,7 @@ protected:
 	Capture*            pCapture;
 
 	StarCompare			starCompare;
-	Stars               stars;
+	Stars*				pStars;
 	Catalog*            pVizier;
 	int					idxVizierMouseOver;
 //    FindStar*			pFindStar;
@@ -107,6 +98,7 @@ protected:
 	bool				bFits;
 	int					maxAD;
 	int					maxDC;
+	
 
 public:
 						PanelCapture( rb_t *, Capture* );
@@ -222,7 +214,7 @@ inline double           getEch_user()                                   { return
 inline double           getEch_geo()                                    { return ech_geo; }
 inline double           getCentX()                                      { return dx; }
 inline double           getCentY()                                      { return dy; }
-inline Stars*           getStars()                                      { return &stars; }
+inline Stars*           getStars()                                      { return pStars; }
 inline void             setVecteurAD(vec2 v)                            { vAD = v; }
 inline void             setVecteurDE(vec2 v)                            { vDE = v; }
 inline Catalog*			getCatalog()									{ return pVizier; }

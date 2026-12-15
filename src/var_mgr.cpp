@@ -224,7 +224,7 @@ void VarManager::sauve()
 //--------------------------------------------------------------------------------------------------------------------
 void VarManager::charge()
 {
-#define DEBUG
+//#define DEBUG
 	bool old_sauve = bSauve;
 	bSauve = false;
 	

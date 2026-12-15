@@ -1,5 +1,9 @@
+#include <sstream>
 #include <thread>
 #include <poll.h>
+
+#include "panel_telescope.h"
+#include "panel_list.h"
 #include "MathAstro.h"
 #include "serveur_mgr.h"
 #include "var_mgr.h"
@@ -115,9 +119,11 @@ void Adsb::loop()
 	logf_thread( (char*)"ADS-B Ecoute du relais Python sur UDP %s:%d...", sADSB_IP.c_str(), iADSB_PORT );
 
 	string target_hex = "";
+	
 
 	// 3. Réception des trames envoyées par relais_adsb.py
 	char buf[512];
+	int oldNb = listPlanes.size();
 	
 	sCurrent = "";// mapPlanes.begin();
 	
@@ -147,9 +153,8 @@ void Adsb::loop()
 			getline(ss, alt_s, ',') &&
 			getline(ss, gs_s, ',') &&
 			getline(ss, track_s, ',') &&
-			getline(ss, vz_s)) {
-
-			
+			getline(ss, vz_s))
+		{
 			{
 				lock_guard<mutex> lock(mtxPlanes);
 				struct plane p;
@@ -199,6 +204,29 @@ void Adsb::loop()
 						++it;
 					}
 				}        
+				
+				if ( oldNb != mapPlanes.size() )
+				{
+					listPlanes.clear();
+					for( auto i=mapPlanes.begin(); i!=mapPlanes.end(); i++ )
+					{
+						struct plane* p = i->second;
+						buildString( p, buf, sizeof(buf) );
+						listPlanes.push_back( string(buf) );
+					}
+				}
+				else
+				{
+					int ii=0;
+					for( auto i=mapPlanes.begin(); i!=mapPlanes.end(); i++, ii++ )
+					{
+						struct plane* p = i->second;
+						buildString( p, buf, sizeof(buf) );
+						listPlanes[ii] =  string(buf);
+					}
+				}
+				panelTelescope->updateList( &listPlanes );
+				oldNb = mapPlanes.size();
 
 				// Calcul la position ad, dc ^pôur l'invoyer a stellarium
 				for (auto it = mapPlanes.begin(); it != mapPlanes.end(); it++)
@@ -233,13 +261,25 @@ void Adsb::loop()
 				{
 					sCurrent = "";
 				}
-			}
+			} // mutex mtxPlanes
 
 			if (  bSelect )
 			{
 				changeADstatus( eq.ad );
 				changeDCstatus( eq.dc );
 				Serveur_mgr::getInstance().writeStellarium( eq.ad, eq.dc );
+				
+				auto it = mapPlanes.find(sCurrent);
+
+				if (it != mapPlanes.end()) {
+					int indice = distance(mapPlanes.begin(), it);
+					plane* p = it->second;
+					buildString( p, buf, sizeof(buf) );
+					string str = string(buf);
+					panelTelescope->setCurrentList( indice );
+					panelTelescope->setCurrent( str );
+				}
+        				
 			}
 		}
 		
@@ -267,6 +307,8 @@ void Adsb::start()
 void Adsb::stop()
 {
 	bThread_adsb = false;
+	panelTelescope->updateList( NULL );
+	panelTelescope->setCurrentList( -1 );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -280,7 +322,7 @@ bool Adsb::status()
 //--------------------------------------------------------------------------------------------------------------------
 void Adsb::next()
 {
-	logf_thread( (char*)"Adsb::next() ADS-B %d avions ", mapPlanes.size() );
+	logf( (char*)"Adsb::next() ADS-B %d avions ", mapPlanes.size() );
 	if ( mapPlanes.size() == 0 )			return;
 	
 	lock_guard<mutex> lock(mtxPlanes);
@@ -297,7 +339,7 @@ void Adsb::next()
 			sCurrent = it->second->callsign;
 			struct plane * p = mapPlanes[sCurrent];
 			
-			logf_thread( (char*)"|  avion : %s   lat: %lf  lon: %lf", sCurrent.c_str(), p->lat, p->lon );
+			logf( (char*)"|  avion : %s   lat: %lf  lon: %lf", sCurrent.c_str(), p->lat, p->lon );
 
 			st_obs			obs;
 			
@@ -390,16 +432,85 @@ void Adsb::selectHighest()
 	lock_guard<mutex> lock(mtxPlanes);
 	selectHighestUnlocked();
 }
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Fabrique la chaine de caracte
+// avec toute les donnees 
+//
+//--------------------------------------------------------------------------------------------------------------------
+void Adsb::buildString( plane* p, char* pStr, int nStr )
+{
+	snprintf( pStr, nStr, "%s   \t-> lat: %0.2lf  \tlon: %0.2lf  \tHt: %0.2lf\tDst: %0.1lfkm", 
+					p->callsign.c_str(), p->lat, p->lon, p->elev_deg, p->dist_km );
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//
+//--------------------------------------------------------------------------------------------------------------------
+void Adsb::select( int n )
+{
+	lock_guard<mutex> lock(mtxPlanes);
+	int i = 0;
+	for( auto it=mapPlanes.begin(); it!=mapPlanes.end(); it++ )
+	{
+		if ( n == i )
+		{
+			struct plane * p = it->second;
+			
+			logf( (char*)"|  avion : %s   lat: %lf  lon: %lf", p->callsign.c_str(), p->lat, p->lon );
+
+			st_obs			obs;
+			
+			// Aigre
+			obs.lat_deg = (double)VarManager::getInstance().getf( "dLatloc" );
+			obs.lon_deg = (double)VarManager::getInstance().getf( "dLonloc" );
+			
+			
+			st_eq			eq;
+			double			jd			= julian_now();
+			double			alt_m		= 60.0;
+			st_gps			gps_avion	= { p->lat, p->lon, p->alt_m }; 
+
+			eq =  gpsToEquatorial(obs, 60.0, gps_avion, jd);
+
+			changeADstatus( eq.ad );
+			changeDCstatus( eq.dc );
+			Serveur_mgr::getInstance().writeStellarium( eq.ad, eq.dc );
+			sCurrent = p->callsign;
+			break;
+		}
+		i++;
+	}
+}
+
+
+/*
+
+//--------------------------------------------------------------------------------------------------------------------
+// Envoie les corrections iso-angulaires (en minutes d'arc) au script Python relais_iss.py via UDP 5006
+//--------------------------------------------------------------------------------------------------------------------
+void Adsb::send_iss_offsets(double along_arcmin, double cross_arcmin)
+{
+	int s = socket(AF_INET, SOCK_DGRAM, 0);
+	if (s < 0) return;
+
+	sockaddr_in dest{};
+	dest.sin_family = AF_INET;
+	dest.sin_port = htons(5006); // Port de commande du relais ISS
+	dest.sin_addr.s_addr = inet_addr(ADSB_IP.c_str());
+
+	char msg[64];
+	snprintf(msg, sizeof(msg), "OFFSET=%.2f,%.2f\n", along_arcmin, cross_arcmin);
+
+	sendto(s, msg, strlen(msg), 0, (struct sockaddr*)&dest, sizeof(dest));
+	close(s);
+}
 
 
 
 
 
-
-
-
-
-
+*/
 
 
 

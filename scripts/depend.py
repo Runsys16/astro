@@ -170,13 +170,11 @@ for filename in sorted(list_dir(source)):
 	
 	print( "#--- Fabrication de %s.o -----------------------------------------" % name )
 	print( "$(OBJDIR)%s.o :   $(SRCDIR)%s.cpp %s" % (name, name, include) )
-
-
 	print
 	print( "\t@echo ---------   compilation de $@" )
 	print( "\t@$(GPP) -c $< -o $@  $(CFLAGS)" )
-	#print( "\t$(CXX) $(CXXFLAGS) -c $< -o $@" )
 	print( "" )
 	
+	#print( "\t$(CXX) $(CXXFLAGS) -c $< -o $@" )
 sys.exit(0)
 

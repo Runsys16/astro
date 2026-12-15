@@ -5,6 +5,7 @@
 #include "var_mgr.h"
 
 #ifndef TARGET_ARM
+#include "panel_telescope.h"
 #include "captures.h"
 #include "camera_mgr.h"
 #include "sim_udp_client.h"

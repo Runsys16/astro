@@ -15,6 +15,96 @@
 #endif
 //--------------------------------------------------------------------------------------------------------------------
 //
+//--------------------------------------------------------------------------------------------------------------------
+void testCreerDir( char* pathname )
+{
+	struct stat 	buf;
+
+	if ( mkdir( pathname, 0755 ) != 0 )
+	{
+		switch( errno ) {
+		case EEXIST:
+			logf( (char*)"Le dossier \"%s\" existe", pathname );
+			break;
+		default:
+			logf( (char*)"[ ERREUR ] Probleme avec le dosier \"%s\"", pathname );
+			break;
+		}
+	}
+	else
+		logf( (char*)"Le dossier \"%s\" a ete cree", pathname );
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
+bool test_dir( char* pathname )
+{
+	struct stat 	buf;
+
+	if ( stat( pathname, &buf ) != 0 )
+	{
+		logf( (char*)"Le dossier \"%s\" n'existe pas", pathname );
+		return false;
+	}
+	logf( (char*)"Le dossier \"%s\" existe", pathname );
+	return true;
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
+string get_basename( string s)
+{
+	int pos = -1;
+	string r = string(s);
+	while( pos=r.find("/") != string::npos )
+	{
+		r  = r.substr(pos);
+		pos = -1;
+	}
+	if ( pos == -1|| r.length() == 0 )  return s;
+	return r;
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
+unsigned int get_color( vcf4 v )
+{
+	unsigned int r = v.x *255.0;
+	unsigned int g = v.y *255.0;
+	unsigned int b = v.z *255.0;
+	unsigned int a = v.w *255.0;
+
+	return r<<24 | g<<16 | b<<8 | a;
+}
+//-------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
+bool fexists(const char *sFilename)
+{
+  ifstream ifile(sFilename);
+  return (bool)ifile;
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
+vector<string> split (string s, string delimiter)
+{
+	size_t pos_start = 0, pos_end, delim_len = delimiter.length();
+	string token;
+	vector<string> res;
+
+	while ((pos_end = s.find (delimiter, pos_start)) != string::npos) {
+		token = s.substr (pos_start, pos_end - pos_start);
+		pos_start = pos_end + delim_len;
+		if ( token.size() != 0 )
+			res.push_back (token);
+	}
+
+	res.push_back (s.substr (pos_start));
+	return res;
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
 // Force le lancement de la commande 'g' sur arduino 
 // voir idleGL()
 //
@@ -113,7 +203,7 @@ char* deg2str_hms(double r, char* str, int len)
 	int is = floor(s);
 	int cs = floor( (s-(double)is)*100.0);
 
-	snprintf( (char*)str, len, "%02.0lfh %02.0lfm %02d.%02ds", HMS.h, HMS.m, is, cs );
+	snprintf( (char*)str, len, "%02.0lfh%02.0lfm%02d.%02ds", HMS.h, HMS.m, is, cs );
 
 	return str;
 }
@@ -148,7 +238,7 @@ char* deg2str_dms(double d, char* str, int len)
 	int is = (int)floor(s);
 	int cs = (int)floor( (s-(double)is)*100.0);
 
-	snprintf( (char*)str, len, "%02.0lf° %02.0lf' %02d.%02d\"", DMS.d, DMS.m, is, cs );
+	snprintf( (char*)str, len, "%02.0lf°%02.0lf'%02d.%02d\"", DMS.d, DMS.m, is, cs );
 	return str;
 }
 

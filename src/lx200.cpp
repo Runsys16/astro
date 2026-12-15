@@ -3,6 +3,7 @@
 #include "lx200.h"
 #include "var_mgr.h"
 #include "serveur_mgr.h"
+#include "ctools.h"
 
 #ifndef TARGET_ARM
 #include "camera_mgr.h"
@@ -49,6 +50,7 @@ LX200::LX200()
 //--------------------------------------------------------------------------------------------------------------------
 void LX200::traite_command_G( char* buffer, int n)
 {
+	char buf[255];
 	///------------------------------------------------------
 	// Get Telescope NAME
 	///------------------------------------------------------
@@ -86,12 +88,17 @@ void LX200::traite_command_G( char* buffer, int n)
 	}
 	else
 	///------------------------------------------------------
-	// Get Longiture
+	// Get Longiture s000*00#"
 	///------------------------------------------------------
 	if ( strcmp( (char*)buffer, "#:Gg#" ) == 0 )
 	{
+		struct dms st_dms;
+		deg2dms( dLonloc, st_dms );
+		snprintf( buf, sizeof(buf), "s%03d*%02d#", (int)st_dms.d, (int)st_dms.m );
 		logf_thread( (char*)"%s Get Longiture", buffer );
-		write_lx200( sock_lx200, (char*)"s000*00#", 8, true );
+		logf_thread( (char*)"%s Get Longiture %s %lf", buffer, buf, dLonloc );
+		//write_lx200( sock_lx200, (char*)"s000*00#", 8, true );
+		write_lx200( sock_lx200, (char*)buf, 8, true );
 	}
 	else
 	///------------------------------------------------------
@@ -99,8 +106,13 @@ void LX200::traite_command_G( char* buffer, int n)
 	///------------------------------------------------------
 	if ( strcmp( (char*)buffer, "#:Gt#" ) == 0 )
 	{
+		struct dms st_dms;
+		deg2dms( dLatloc, st_dms );
+		snprintf( buf, sizeof(buf), "s%02d*%02d#", (int)st_dms.d, (int)st_dms.m );
 		logf_thread( (char*)"%s Get Lattitude", buffer );
-		write_lx200( sock_lx200, (char*)"s45*53#", 7, true );
+		logf_thread( (char*)"%s Get Lattitude %s %lf", buffer, buf, dLatloc );
+		//write_lx200( sock_lx200, (char*)"s45*53#", 7, true );
+		write_lx200( sock_lx200, (char*)buf, 7, true );
 	}
 	else
 	///------------------------------------------------------
@@ -770,7 +782,8 @@ void LX200::write_lx200(char* s)
 #define LOG
 	if ( sock_lx200 != -1 )
 	{
-		write( sock_lx200, s, strlen(s) );
+		size_t n =write( sock_lx200, s, strlen(s) );
+		if ( n == -1 )		logf_thread( (char*)"[ ERREUR ] LX200::write_lx200(%s) %d", s, __LINE__ );
 
 		#ifdef LOG
 		char t[25*4+80] = "";
@@ -804,7 +817,8 @@ void LX200::write_lx200(int socket, char* s, int len, bool bLog)
 #define __LOG
 	if ( socket != -1 )
 	{
-		write( socket, s, len );
+		size_t n = write( socket, s, len );
+		if ( n == -1 )		logf_thread( (char*)"[ ERREUR ] LX200::write_lx200(%s) %d", s, __LINE__ );
 
 		#ifdef __LOG
 		char t[255]		= "";

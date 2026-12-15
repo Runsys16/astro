@@ -22,7 +22,7 @@ Pleiade::Pleiade()
 
 	//Camera();
 	setName( (char*) "Simulation_pleiades" );
-	setDevName( (char*) "Pleiades" );
+	setDevName( (char*)"/dev/pleiades" );
 	vCameraSize.x   = 1920;
 	vCameraSize.y   = 1080;
 	bFreePtr        = false;
@@ -34,13 +34,12 @@ Pleiade::Pleiade()
 	bNewBackground  = false;
 	bCamera			= false;
 
-	setDevName( (char*)"/dev/pleiades" );
 	
 	if( bPause )                bOneFrame = true;
 
 	bStartThread = false;
 	bExitThread = false;
-	start_thread();
+	bCharging = false;
 	
 	VarManager& var = VarManager::getInstance();
 	INIT_VARB( bPleiadeVizier, true );
@@ -49,6 +48,7 @@ Pleiade::Pleiade()
 	if ( bPleiadeVizier )	chargeGaiaDR3();
 	else					eraseGaiaDR3();
 	
+	start_thread();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -105,6 +105,11 @@ void Pleiade::charge_background()
 			bOneFrame = false;
 			//logf((char*)"[thread Pleiade::charge_background()] ptr = %lX", readBgr.ptr);
 		}
+		else
+		{
+			// En pause ou en attente que le thread OpenGL consomme l'image : on repose le CPU
+			this_thread::sleep_for(chrono::milliseconds(15));
+		}
 		
 		if ( bExitThread.load() )	break;
 	}
@@ -139,7 +144,13 @@ void Pleiade::change_background(void)
 			bFreePtr = false;
 		}
 
-		if (bFreePtr && ptr!=NULL)   free(ptr);
+		if (bFreePtr && ptr!=NULL)   
+		{
+		    delete[] ptr;
+			//free(ptr);
+			ptr = NULL;
+			bFreePtr = false;
+		}
 		//bFreePtr = false;
 
 		unsigned int w, h, d;

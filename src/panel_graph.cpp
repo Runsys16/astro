@@ -1,5 +1,6 @@
 #ifndef PANEL_GRAPH_CPP
 #define PANEL_GRAPH_CPP
+#include <algorithm>
 //--------------------------------------------------------------------------------------------------------------------
 #include "panel_graph.h"
 #include "notification_capture.h"
@@ -51,9 +52,9 @@ PanelGraph::PanelGraph()
 	add( pTitre );
 	
 	pButtonQUIT = new PanelButton();
-	pButtonQUIT->setUp(    (char*)"images/fermer.png" );
-	pButtonQUIT->setDown(  (char*)"images/fermer.png" );
-	pButtonQUIT->setOver(  (char*)"images/fermer.png" );
+	pButtonQUIT->setUp(    (char*)"images/frm_norm.png" );
+	pButtonQUIT->setDown(  (char*)"images/frm_down.png" );
+	pButtonQUIT->setOver(  (char*)"images/frm_over.png" );
 	pButtonQUIT->setVisible(true);
 	pButtonQUIT->setExtraString("ButtonQUIT (graph)");
 	add( pButtonQUIT );

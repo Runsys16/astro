@@ -102,6 +102,8 @@ Capture::~Capture()
 	log_tab(true);
 
 	WindowsManager& wm = WindowsManager::getInstance()	;
+	
+	panelCapture->getStars()->setPanelNbStars( NULL );
 
 	sup(pTitre);
 	sup(panelCapture);
@@ -127,8 +129,6 @@ Capture::~Capture()
 	delete pNbStars;
 	logf((char*)"delete pNbVizier" );
 	delete pNbVizier;
-	logf((char*)"delete le panelCapture" );
-	delete panelCapture;
 	
 	filenames.clear();
 	logf((char*)"Reste %d fenetre", getNbPanel() );
@@ -151,6 +151,9 @@ Capture::~Capture()
 	delete_vars();
 
 	if ( pFindStar )		delete pFindStar;
+
+	logf((char*)"delete le panelCapture" );
+	delete panelCapture;
 
 	log_tab(false);
 	logf((char*)"Destructeur Capture::~Capture() -----END------" );
@@ -178,6 +181,8 @@ void Capture::init()
 	sPosGraph.Y			= 10;
 	sPosGraph.DX		= width/2 -40;
 	sPosGraph.DY		= height/2 -40;
+
+	iOldDXtitre			= -1;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -350,6 +355,32 @@ void Capture::update()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
+void Capture::updatePosTitre()
+{
+	//logf( (char*)"PanelCapture::updatePos(%s)", pCapture->getExtraString().c_str() );
+	
+	if ( iOldDXtitre != getPosDX() )
+	{
+		iOldDXtitre	= getPosDX();
+		int len = pTitre->getTextLenght();
+		int esp_dispo = getPosDX() -  (24 * 3 +5 ) - pTitre->getPosX()  ;
+
+		if ( pTitre->getVisible() )	 pTitre->restaureText();
+		if ( esp_dispo < 50 )		{ pTitre->setVisible(false); }
+		else						
+		{
+			pTitre->setVisible(true);
+
+			if ( esp_dispo > len ) 	pTitre->restaureText();
+			
+			pTitre->setMaxSize( esp_dispo );
+			pTitre->buildString();
+		}
+	}
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------------------------------------
 void Capture::updatePos()
 {
 	//logf( (char*)"Capture::updatePos() ... %s", basename.c_str() );
@@ -357,6 +388,7 @@ void Capture::updatePos()
 
 	Panel::updatePos();
 	updatePosIcones();
+	updatePosTitre();
 	
 	if ( bIconized )	
 	{
@@ -382,11 +414,11 @@ void Capture::updatePosIcones()
 	int DY = panelCapture->getPosY();
 
 
-	pFermer->setPos(    dx - 20*3 -DX, 2 -DY);
-	pMaximiser->setPos( dx - 20*2 -DX, 2 -DY);
-	pIconiser->setPos(  dx - 20*1 -DX, 2 -DY);
-	pNbStars->setPos(	dx - 20*5 -DX, 2 -DY + 20);
-	pNbVizier->setPos(	dx - 20*5 -DX, 2 -DY + 40);
+	pFermer->setPos(    dx - 24*3 -DX, 2 -DY);
+	pMaximiser->setPos( dx - 24*2 -DX, 2 -DY);
+	pIconiser->setPos(  dx - 24*1 -DX, 2 -DY);
+	pNbStars->setPos(	dx - 24*5 -DX, 2 -DY + 20);
+	pNbVizier->setPos(	dx - 24*5 -DX, 2 -DY + 40);
 
 	pFermer->updatePos();
 	pIconiser->updatePos();
@@ -541,27 +573,33 @@ void Capture::callback( void* p )
 //--------------------------------------------------------------------------------------------------------------------
 void Capture::create_icones()
 {
-	pFermer = new PanelSimple();
-	pFermer->setBackground((char*)"images/fermer.tga");
-	pFermer->setSize( 16, 14);
+	pFermer = new PanelButton();
+	pFermer->setUp(   (char*)"images/frm_norm.png" );
+	pFermer->setOver( (char*)"images/frm_over.png" );
+	pFermer->setDown( (char*)"images/frm_down.png" );
+	pFermer->setSize( 24, 24);
 	pFermer->setPos(10+20*1, 2);
 	pFermer->setExtraString( "pFermer" );
 	pFermer->setPanelReleaseLeft(this);
 	
 	panelCapture->add(pFermer);
-
-	pMaximiser = new PanelSimple();
-	pMaximiser->setBackground((char*)"images/maximiser.tga");
-	pMaximiser->setSize( 16, 14);
+	
+	pMaximiser = new PanelButton();
+	pMaximiser->setUp(   (char*)"images/ful_norm.png" );
+	pMaximiser->setOver( (char*)"images/ful_over.png" );
+	pMaximiser->setDown( (char*)"images/ful_down.png" );
+	pMaximiser->setSize( 24, 24);
 	pMaximiser->setPos(10+20*2, 2);
 	pMaximiser->setExtraString( "pMaximiser" );
 	pMaximiser->setPanelReleaseLeft(this);
 
 	panelCapture->add(pMaximiser);
 
-	pIconiser = new PanelSimple();
-	pIconiser->setBackground((char*)"images/iconiser.tga");
-	pIconiser->setSize( 16, 14);
+	pIconiser = new PanelButton();
+	pIconiser->setUp(   (char*)"images/ico_norm.png" );
+	pIconiser->setOver( (char*)"images/ico_over.png" );
+	pIconiser->setDown( (char*)"images/ico_down.png" );
+	pIconiser->setSize( 24, 24);
 	pIconiser->setPos(10+20*3, 2);
 	pIconiser->setExtraString( "pIconiser" );
 	pIconiser->setPanelReleaseLeft(this);
@@ -666,7 +704,9 @@ void Capture::create_preview()	{
 	// nombre d'etoile (vizier)
 	// Titre de la fenetre (nom de fichier)
 	//pTitre = new PanelText( (char*)filenameShort,		PanelText::LARGE_FONT, 20, 10 );
-	pTitre = new PanelText( (char*)filenameShort,   (char*)_ARIAL_BLACK ,       20, 10,      12, 0xFFffFFff, true );
+	
+	#define _INTER_FONT "fonts/Inter_18pt-Medium.ttf"
+	pTitre = new PanelText( (char*)filenameShort,   (char*)_INTER_FONT ,       20, 10,      10, 0xFFffFFff, true );
 	pTitre->setExtraString( "PanelText Titre" );
 
 	add( pTitre );

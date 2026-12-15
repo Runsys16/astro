@@ -41,6 +41,7 @@ public:
 	void				print_List();
 	void				selectHighestUnlocked();
 	void				selectHighest();
+	void				select( int i );
 
 //--------------  DATA
 protected:
@@ -54,6 +55,8 @@ protected:
 	string				sADSB_IP;
 	int					iADSB_PORT;
 	mutex				mtxPlanes;
+	vector<string>		listPlanes;
+	void				buildString( plane*, char*, int );
 
 
 SINGLETON_END()

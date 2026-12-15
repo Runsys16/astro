@@ -2,6 +2,7 @@
 #include <malloc.h>
 #include "panel_camera.h"
 #include "panel_stdout.h"
+#include "panel_courbe.h"
 //--------------------------------------------------------------------------------------------------------------------
 //#define DEBUG_UPDATES   0
 //#define DEBUG_EXIST
@@ -97,7 +98,7 @@ void Stars::sup(Star * p)
 
 	char t[] = "00000000000";  
 	sprintf( t, "%d", (int)v_tStars.size() );
-	pNbStars->changeText( t );
+	if ( pNbStars )	pNbStars->changeText( t );
 	log_tab(false);
 	log( (char*)"---" );
 }
@@ -224,7 +225,7 @@ Star* Stars::addStar(int xm, int ym )
 	char t[] = "00000000000";  
 	sprintf( t, "%d", (int)v_tStars.size() );
 	logf( (char*)"Nb etoiles %d", (int)v_tStars.size() );
-	pNbStars->changeText( t );
+	if ( pNbStars )		pNbStars->changeText( t );
 
 	// Affiche toutes etoiles trouve
 	//------------------------------
@@ -331,7 +332,7 @@ Star* Stars::addStar(int xm, int ym, int dx_screen, int dy_screen, float e )
 	char t[] = "00000000000";  
 	sprintf( t, "%d", (int)v_tStars.size() );
 	logf( (char*)"Nb etoiles %d", (int)v_tStars.size() );
-	pNbStars->changeText( t );
+	if ( pNbStars )		pNbStars->changeText( t );
 	
 	for (int i=0; i<(int)v_tStars.size(); i++ )
 	{
@@ -538,7 +539,7 @@ void Stars::deleteAllStars()
 
 	char t[] = "00000000000";  
 	sprintf( t, "%d", size() );
-	pNbStars->changeText( t );
+	if (pNbStars )	pNbStars->changeText( t );
 
 	logf( (char*)"Delete  %d Star()", nb );
 

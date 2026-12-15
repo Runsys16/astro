@@ -59,6 +59,7 @@ Catalog::Catalog(string f, string n)
 //--------------------------------------------------------------------------------------------------------------------
 Catalog::~Catalog()
 {
+	for (StarCatalog* p : stars) 	delete p;
 	stars.clear();
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -80,14 +81,7 @@ void Catalog::efface()
 	logf( (char*)"Supression de %d etoiles", stars.size() );
 
 
-	int n = stars.size();
-	if ( n!= 0)
-	{
-		for ( int i=0; i<n; i++ )
-		{
-			delete stars[i];
-		}
-	}    
+	for (StarCatalog* p : stars) 	delete p;
 	stars.clear();
 
 	log_tab(false);

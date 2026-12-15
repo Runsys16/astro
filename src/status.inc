@@ -1,3 +1,5 @@
+#include "pos_status.h"
+
 class PanelButtonAsservissement : public PanelButton
 {
 	public:
@@ -476,7 +478,7 @@ PanelCheckBox* create_window_check_box( string tex, int dx)
 //--------------------------------------------------------------------------------------------------------------------
 PanelCheckBox* create_window_check_box( int i, string tex)
 {
-    return create_window_check_box(tex, 320+ i*18);
+    return create_window_check_box(tex, X_CHECK_BOX+ i*DX_ICON_STATUS);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -486,7 +488,7 @@ PanelButton* create_window_button( int i, string tex)
     PanelButton * pButton = new PanelButton();
     panelStatus->add(pButton);
     
-    pButton->setPosAndSize( 450+ i*18, 2, 16, 16 );
+    pButton->setPosAndSize( 450+ i*DX_ICON_STATUS, 2, 16, 16 );
     
     
     if ( tex.length() == 0 )    tex = "window";
@@ -665,7 +667,7 @@ void create_windows_button()
 
 
 	//--------------------------------------------------------
-	int X = ++pos*18 + 325;
+	int X = ++pos*DX_ICON_STATUS + X_CHECK_BOX;
     create_fleches( X, (char*)"images/fleche_haut.tga", (char*)"images/fleche_bas.tga", pFlecheHaut, pFlecheBas);
 	//--------------------------------------------------------
 	//			pCercleErr

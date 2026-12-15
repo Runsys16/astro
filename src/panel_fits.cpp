@@ -2,10 +2,11 @@
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-#define ECHELLE 10.0
-#define FONTSIZE	10
+#define ECHELLE		10.0
+#define POLICE		"fonts/DejaVuSansMono.ttf"
+#define FONTSIZE	8
 #define INTERLIGNE	12
-#define DY_MAX  (30*INTERLIGNE)
+#define DY_MAX		(30*INTERLIGNE)
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
@@ -52,8 +53,6 @@ void PanelFits::add_key_value(string k, string v )
 	string val = ": " + v;
 
 	
-	#define POLICE "fonts/DOS-VGA.ttf"
-	//#define POLICE "fonts/UbuntuMono-R.ttf"
 	PanelText* pTextKey =    new PanelText( (char*)k.c_str(), 		(char*)POLICE, 0,   i*INTERLIGNE, FONTSIZE, 0xFFFFFFFF );
 	PanelText* pTextVal =    new PanelText( (char*)val.c_str(),  	(char*)POLICE, 100, i*INTERLIGNE, FONTSIZE, 0xFFFFFFFF );
 	pTextKey->setDY( FONTSIZE );

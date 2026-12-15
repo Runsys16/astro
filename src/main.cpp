@@ -1,3 +1,27 @@
+#if defined(ASAN_MODE)
+    #if ASAN_MODE == 1
+        // Désactive complètement le rapport de fuites à la fermeture
+        extern "C" const char* __asan_default_options() {
+            return "detect_leaks=0";
+        }
+    #elif ASAN_MODE == 2
+        // Garde la détection des fuites active, mais filtre les bibliothèques système (NVIDIA, X11)
+        extern "C" const char* __lsan_default_suppressions() {
+            return "leak:libnvidia-glcore.so\n"
+                   "leak:libXrandr.so\n"
+                   "leak:libGLX_nvidia.so\n";
+        }
+    #endif
+#endif
+//--------------------------------------------------------------------------------------------------------------------
+//
+//										MM   MM   AAA   II  NN    N
+//										M M M M  A   A  II  N N   N
+//										M  M  M  AAAAA  II  N  N  N
+//										M     M  A   A  II  N   N N
+//										M     M  A   A  II  N    NN
+//
+//--------------------------------------------------------------------------------------------------------------------
 #ifndef MAIN_CPP
 #define MAIN_CPP
 
@@ -5,6 +29,8 @@
 #include <X11/extensions/Xrandr.h>
 #include <unistd.h>
 #include <pwd.h>
+#include <mutex>
+//#include <GL/freeglut_ext.h>
 
 //#include "Python.h"
 
@@ -28,14 +54,17 @@
 #include "panel_courbe.h"
 #include "panel_enregistre.h"
 #include "panel_stdout.h"
-#include <GL/freeglut_ext.h>
-#include <mutex>
 #include "star_catalogue.h"
 #include "catalog.h"
 #include "MathAstro.h"
 #include "keyboard.h"
 #include "ctools.h"
 #include "panel_telescope.h"
+#include "surveillance.h"
+#include "alert_box.h"
+#include "pos_status.h"
+#include "status.h"
+
 
 //-----------------------------------------------------------------
 //-----------------------------------------------------------------
@@ -71,9 +100,6 @@ log  :     14	0.00399971 glutSwapBuffers()
 log  : 			0.01599979
 log  :     15	0.01599979 idleGL
 */
-//-----------------------------------------------------------------
-#define COLOR_GREY			0x404040FF
-#define COLOR_WHITE			0xFFFFFFFF
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
@@ -87,7 +113,8 @@ vector<string> t_sHelp1 =
 	"    F5\t: Console de log",
 	"    F6\t: Console arduino",
 	"    F7\t: Affiche/Cache les images",
-	"    F8\t: Parametre APN",
+	"    F8\t: Parametre prise de vue",
+	"    F9\t: Telescope",
 	"   F10\t: Mode DEBUG WindowManager",
 	"   F11\t: Charge la prochaine image",
 	"   F12\t: Efface la derniere image", 
@@ -136,17 +163,17 @@ vector<string> t_sHelp2 =
 	"\tclick gauche positionne la reference",
 	"\tclick et maintient milieu positionne le deplacement",
 	"",
-/*
 	
-	"---- TRACES ----",
-	"     C\t: Lance/arrete l\'enregistrement de trace",
-	"     c\t: Nouvelle trace",
-	"     e\t: Affiche les traces (ctrl+tab)",
-	"     E\t: Supprime la derniere trace",
-	"     z\t: Charge les traces",
-	"     Z\t: Sauve les traces",
-	"",
+/*
 */
+	"---- Telescope ----",
+	"   q/d\t: Rotation ascension droite",
+	"   z/w\t: Rotation declinaison",
+	"     f\t: Changement de pilier",
+	"     z\t: Changement d'avion",
+	"     Z\t: Print liste d'avions",
+	"Ct+At+z\t: Avion le plus haut",
+	"",
 	"---- CAMERA ----",
 	"     a\t: rappelle les parametres de la camera",
 	"     A\t: enregistre les parametres de la camera",
@@ -539,9 +566,16 @@ void sound_alert()
 	return;
 	string cmd = "aplay /home/rene/.astropilot/sounds/alert.wav;";
 	cmd = cmd;
-	system( (char*)cmd.c_str() );
-	system( (char*)cmd.c_str() );
-	system( (char*)cmd.c_str() );
+	
+	int ret = 0;
+	ret |= system( (char*)cmd.c_str() );
+	ret |= system( (char*)cmd.c_str() );
+	ret |= system( (char*)cmd.c_str() );
+	
+	if ( ret != 0 )
+	{
+		log( (char*)"[ ERREUR ] Play son " );
+	}
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -640,42 +674,6 @@ void commande_magnitude( string sFilename )
 		logf( (char*)mes.c_str() );
 	}
 	
-}
-//--------------------------------------------------------------------------------------------------------------------
-//
-//--------------------------------------------------------------------------------------------------------------------
-void testCreerDir( char* pathname )
-{
-	struct stat 	buf;
-
-	if ( mkdir( pathname, 0755 ) != 0 )
-	{
-		switch( errno ) {
-		case EEXIST:
-			logf( (char*)"Le dossier \"%s\" existe", pathname );
-			break;
-		default:
-			logf( (char*)"[ ERREUR ] Probleme avec le dosier \"%s\"", pathname );
-			break;
-		}
-	}
-	else
-		logf( (char*)"Le dossier \"%s\" a ete cree", pathname );
-}
-//--------------------------------------------------------------------------------------------------------------------
-//
-//--------------------------------------------------------------------------------------------------------------------
-bool test_dir( char* pathname )
-{
-	struct stat 	buf;
-
-	if ( stat( pathname, &buf ) != 0 )
-	{
-		logf( (char*)"Le dossier \"%s\" n'existe pas", pathname );
-		return false;
-	}
-	logf( (char*)"Le dossier \"%s\" existe", pathname );
-	return true;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -979,41 +977,6 @@ void get_info_arduino()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-string get_basename( string s)
-{
-	int pos = -1;
-	string r = string(s);
-	while( pos=r.find("/") != string::npos )
-	{
-		r  = r.substr(pos);
-		pos = -1;
-	}
-	if ( pos == -1|| r.length() == 0 )  return s;
-	return r;
-}
-//--------------------------------------------------------------------------------------------------------------------
-//
-//--------------------------------------------------------------------------------------------------------------------
-unsigned int get_color( vcf4 v )
-{
-	unsigned int r = v.x *255.0;
-	unsigned int g = v.y *255.0;
-	unsigned int b = v.z *255.0;
-	unsigned int a = v.w *255.0;
-
-	return r<<24 | g<<16 | b<<8 | a;
-}
-//-------------------------------------
-//
-//--------------------------------------------------------------------------------------------------------------------
-bool fexists(const char *sFilename)
-{
-  ifstream ifile(sFilename);
-  return (bool)ifile;
-}
-//--------------------------------------------------------------------------------------------------------------------
-//
-//--------------------------------------------------------------------------------------------------------------------
 bool isPleiade()
 {
 	if ( pPleiade == NULL )         return false;
@@ -1175,25 +1138,6 @@ void callback_charge_cam(char* str)
 {
 	logf( (char*)"callback_charge_cam( \"%s\" )", (char*)str );
 	FileBrowser::getInstance().cache();
-}
-//--------------------------------------------------------------------------------------------------------------------
-//
-//--------------------------------------------------------------------------------------------------------------------
-vector<string> split (string s, string delimiter)
-{
-	size_t pos_start = 0, pos_end, delim_len = delimiter.length();
-	string token;
-	vector<string> res;
-
-	while ((pos_end = s.find (delimiter, pos_start)) != string::npos) {
-		token = s.substr (pos_start, pos_end - pos_start);
-		pos_start = pos_end + delim_len;
-		if ( token.size() != 0 )
-			res.push_back (token);
-	}
-
-	res.push_back (s.substr (pos_start));
-	return res;
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1571,6 +1515,9 @@ void displayGL(void)
 #endif
 
 	glutSwapBuffers();
+	
+	WindowsManager::getInstance().limitFPS(60);	
+	
 #ifdef DEBUG_CALLBACK_OPENGL
 	logf( (char*)"\t\t%.8f",  +Timer::getInstance().getGlutTime() -timerAppelIdle  );
 #endif
@@ -1591,10 +1538,31 @@ void reshapeGL(int newWidth, int newHeight)
 	resizeHelp(newWidth, newHeight);
 	resizeCourbe(newWidth, newHeight);
 
-	panelStatus->setPosAndSize( 0, newHeight-20, newWidth, 20 );
+	panelStatus->setPosAndSize( 0, newHeight-DY_STATUS, newWidth, DY_STATUS );
 	panelStatus->setCanMove	(false);
-	pFPS->setPos( newWidth-100, 5);
-	pHertz->setPos( newWidth-150, 5);
+	int iDecalStatus = 0;
+	if ( newWidth < (widthScreen/2+50) )
+	{ 
+		panelStatus->setPosAndSize( 0, newHeight-2*DY_STATUS, newWidth, 2*DY_STATUS );
+		iDecalStatus = DY_STATUS;
+		
+	}
+
+
+	pFPS->setPos(			newWidth-X_FPS,		Y_TEXT_STATUS+iDecalStatus );
+	pHertz->setPos(			newWidth-X_HZ,		Y_TEXT_STATUS+iDecalStatus );
+	pAsservi->setPos(		newWidth-X_GUID, 	Y_TEXT_STATUS+iDecalStatus );
+	pSuivi->setPos(			newWidth-X_SUIV,	Y_TEXT_STATUS+iDecalStatus );
+	pCoordSuivi->setPos(	newWidth-X_COORD,	Y_TEXT_STATUS+iDecalStatus );
+	pFramesCapture->setPos( newWidth-X_CAPT,	Y_TEXT_STATUS+iDecalStatus );
+	pArduino->setPos(		newWidth-X_ARDUI,	Y_TEXT_STATUS+iDecalStatus );
+	pStellarium->setPos(	newWidth-X_STEL,	Y_TEXT_STATUS+iDecalStatus );
+	pPas->setPos(			newWidth-X_PAS,		Y_TEXT_STATUS+iDecalStatus );
+	pDeplacement->setPos(	newWidth-X_DEPL,	Y_TEXT_STATUS+iDecalStatus );
+	pRacket->setPos(		newWidth-X_RACK,	Y_TEXT_STATUS+iDecalStatus );
+
+
+
 
 	glViewport(0, 0, (GLint)newWidth, (GLint)newHeight);
 
@@ -1630,7 +1598,9 @@ void son(string s)
 	if ( !bSound )		return;
 	
 	string cmd = "aplay -q " + s;// + "  2>&1 >/dev/null";
-	system( cmd.c_str() );
+	int ret = system( cmd.c_str() );
+	if ( ret != 0 )
+		log( (char*)"[ ERREUR ] Play son " );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -2642,6 +2612,7 @@ static bool bNuitOld =  -2;
 	ConsoleSerial::getInstance().getConsole()->setColor(color);
 
 	if ( panelStdOut )				panelStdOut->setColor(color);
+	if ( panelTelescope )			panelTelescope->setColor(color);
 	panelHelp->setColor(color);
 	panelScrHelp->setColor(color);
 	panelCourbe->setColor(color);
@@ -2929,8 +2900,6 @@ void CreateHelp()
 //--------------------------------------------------------------------------------------------------------------------
 //
 //--------------------------------------------------------------------------------------------------------------------
-#include "status.inc"
-
 void CreateStatus()	{
 	logf((char*)"main::CreateStatus()  width : %d", width);
 	log_tab(true);
@@ -2951,47 +2920,49 @@ void CreateStatus()	{
 
 	//-------------------------------------------------------------------------------------------
 
-	pFPS = new PanelText( (char*)"0",		            PanelText::NORMAL_FONT, width-100, 2 );
+	pFPS = new PanelText( (char*)"0",		            PanelText::NORMAL_FONT, width-X_FPS, 2 );
 	panelStatus->add( pFPS );
 
-	pHertz = new PanelText( (char*)"0Hz",		            PanelText::NORMAL_FONT, width-150, 2 );
+	pHertz = new PanelText( (char*)"0Hz",		            PanelText::NORMAL_FONT, width-X_HZ, 2 );
 	panelStatus->add( pHertz );
 	//changeHertzStatus( 0.0 );
 
-	pArduino = new PanelText( (char*)"Arduino",		    PanelText::NORMAL_FONT, width-280, 2 );
+	pArduino = new PanelText( (char*)"Arduino",		    PanelText::NORMAL_FONT, width-X_ARDUI, 2 );
 	pArduino->setColor(COLOR_GREY);
 	panelStatus->add( pArduino );
 
-	pStellarium = new PanelText( (char*)"Stellarium",   PanelText::NORMAL_FONT, width-230, 2 );
+	pStellarium = new PanelText( (char*)"Stellarium",   PanelText::NORMAL_FONT, width-X_STEL, 2 );
 	pStellarium->setColor(COLOR_GREY);
 	panelStatus->add( pStellarium );
 
-	pPas = new PanelText( (char*)"pas:",		        PanelText::NORMAL_FONT, width-370, 2 );
+	pPas = new PanelText( (char*)"pas:",		        PanelText::NORMAL_FONT, width-X_PAS, 2 );
 	pPas->setColor(COLOR_GREY);
 	panelStatus->add( pPas );
 
-	pDeplacement = new PanelText( (char*)"Depl",		PanelText::NORMAL_FONT, width-405, 2 );
+	pDeplacement = new PanelText( (char*)"Depl",		PanelText::NORMAL_FONT, width-X_DEPL, 2 );
 	pDeplacement->setColor(COLOR_GREY);
 	panelStatus->add( pDeplacement );
 
-	pRacket = new PanelText( (char*)"Racket",		PanelText::NORMAL_FONT, width-465, 2 );
+	pRacket = new PanelText( (char*)"Racket",		PanelText::NORMAL_FONT, width-X_RACK, 2 );
 	pRacket->setColor(COLOR_GREY);
 	panelStatus->add( pRacket );
 
 	//-------------------------------------------------------------------------------------------
 	double d;
 	#define POLICE "fonts/greek-wsi-regular.ttf"   	// 360 glyphe voir alpha ...
+	
 
-	pAlpha	= new PanelText( 	(char*)"a", (char*)POLICE , 50, 0, 14, 0xFFFFFFFF );
-	pDelta	= new PanelText( 	(char*)"d", (char*)POLICE , 200, 0, 14, 0xFFFFFFFF );
-	pAzi	= new PanelText( 	(char*)"A", PanelText::LARGE_FONT, 200+10, 2 );
+	pAlpha	= new PanelText( 	(char*)"a", (char*)POLICE , 25, 0, 14, 0xFFFFFFFF );
+	pDelta	= new PanelText( 	(char*)"d", (char*)POLICE , 175, 0, 14, 0xFFFFFFFF );
+	pAzi	= new PanelText( 	(char*)"A", PanelText::LARGE_FONT, 175+10, 2 );
 	pHau	= new PanelText( 	(char*)"H", PanelText::LARGE_FONT, 200+10, 2 );
 	
 	
-	pAlpha->setPos( 60-2,  2);
-	pAzi->setPos( 60-2,  2);
-	pDelta->setPos( 200-2, 1);
-	pHau->setPos( 200-2, 1);
+	pAlpha->setPos( X_ALPHA,  Y_ALPHA);
+	pAzi->setPos(   X_AZI,    Y_AZI);
+	
+	pDelta->setPos( X_DELTA, Y_DELTA );
+	pHau->setPos(   X_HAU,   Y_HAU);
 
 	
 	panelStatus->add( pAlpha );
@@ -2999,13 +2970,13 @@ void CreateStatus()	{
 	panelStatus->add( pAzi );
 	panelStatus->add( pHau );
 
-	pAD = new PanelText( (char*)"",		            PanelText::NORMAL_FONT, 60+10, 2 );
+	pAD = new PanelText( (char*)"",		            PanelText::NORMAL_FONT, X_AD, Y_AD );
 
 	   bCoordHoriz_old = !bCoordHoriz;
 	changeADstatus( pos_telescope.ad );
 	panelStatus->add( pAD );
 	
-	pDC = new PanelText( (char*)"",		            PanelText::NORMAL_FONT, 200+10, 2 );
+	pDC = new PanelText( (char*)"",		            PanelText::NORMAL_FONT, X_DC, Y_DC );
 
 	   bCoordHoriz_old = !bCoordHoriz;
 	changeDCstatus( pos_telescope.dc );
@@ -3018,19 +2989,19 @@ void CreateStatus()	{
 	 panelStatus->setBackground((char*)"images/background.tga");
 	_x = 900+50;
 
-	pAsservi = new PanelText( (char*)"GUID",		    PanelText::NORMAL_FONT, _x, 2 );
+	pAsservi = new PanelText( (char*)"GUID",		    PanelText::NORMAL_FONT, width-X_GUID, 2 );
 	panelStatus->add( pAsservi );
 
 	_x += 35;
-	pSuivi = new PanelText( (char*)"Suivi",		        PanelText::NORMAL_FONT, _x, 2 );
+	pSuivi = new PanelText( (char*)"Suivi",		        PanelText::NORMAL_FONT, width-X_SUIV, 2 );
 	panelStatus->add( pSuivi );
 
 	_x += 40;
-	pCoordSuivi = new PanelText( (char*)"(---, ---) - ...",   PanelText::NORMAL_FONT, _x, 2 );
+	pCoordSuivi = new PanelText( (char*)"(---, ---) - ...",   PanelText::NORMAL_FONT, width-X_COORD, 2 );
 	panelStatus->add( pCoordSuivi );
 
 	_x += 140;
-	pFramesCapture = new PanelText( (char*)"--/--",   PanelText::NORMAL_FONT, _x, 2 );
+	pFramesCapture = new PanelText( (char*)"--/--",   PanelText::NORMAL_FONT, width-X_CAPT, 2 );
 	panelStatus->add( pFramesCapture );
 
 	 
@@ -3603,6 +3574,9 @@ void charge_var()
 	LOAD_VARF( dErr, 0.63 );
 	INIT_VARF( fGmagMax, 17.6 );
 
+	LOAD_VARF( dLatloc, 0 );
+	LOAD_VARF( dLonloc, 0 );
+
 
 	//------------------------------------------------------------------------------------
 	//                          POSITIONS DES FENETRES
@@ -3631,9 +3605,6 @@ void charge_var()
 	INIT_VARI( PanelTelescope_DX,	750 );
 	INIT_VARI( PanelTelescope_DY,	750 );
 	
-	INIT_VARF( dLatloc, 0 );
-	INIT_VARF( dLonloc, 0 );
-
 	INIT_VARI( iVerboseArduino, 0 );
 	//------------------------------------------------------------------------------------
 

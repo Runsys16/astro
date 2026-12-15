@@ -94,6 +94,14 @@
 
 
 //---------------------------------------------------
+#define COLOR_R(CCC)	            ((CCC&0xff000000)>>24)
+#define COLOR_G(CCC)	            ((CCC&0x00ff0000)>>16)
+#define COLOR_B(CCC)	            ((CCC&0x0000ff00)>>8)
+#define COLOR_A(CCC)	            ((CCC&0x000000ff))
+#define COLOR32(RR, GG, BB, AA)	    ((RR<<24)|(GG<<16)|(BB<<8)|(AA))
+#define VCF4_2_COLOR32(_VVV)		(COLOR32((int)(_VVV.r*255.0),(int)(_VVV.g*255.0),(int)(_VVV.b*255.0),(int)(_VVV.a*255.0)))
+//---------------------------------------------------
+
 const double INV_RAND_MAX = 1.0 / (RAND_MAX );
 
 //---------------------------------------------------
@@ -346,6 +354,7 @@ public:
 
 	double operator*(const vec3 &_v) const { return this->x * _v.x + this->y * _v.y + this->z * _v.z; }
 	double operator*(const vec4 &_v) const;
+	vec3 &operator*=(const vec3& _v) { return *this = vec3(this->r*_v.r,this->g*_v.g,this->b*_v.b ); }
 
 	operator double*() { return this->v; }
 	operator const double*() const { return this->v; }
@@ -402,6 +411,10 @@ public:
 	vec3 lerp(vec3 &u, vec3 &v, vec3& factor) { return (vec3(	(u.x * (1 - factor.x)) + (v.x * factor.x),
 																(u.y * (1 - factor.y)) + (v.y * factor.y),
 																(u.z * (1 - factor.z)) + (v.z * factor.z))); }
+																
+	unsigned int to_color()	{
+		return ((uint32_t)r<<24)&0xff000000 | ((uint32_t)g<<16)&0xff0000 | ((uint32_t)b<<8)&0xff00 | (uint32_t)0xff;
+	} 
 	void print(int n)	{
 		int p = std::cout.precision();
 		std::cout.precision( n );

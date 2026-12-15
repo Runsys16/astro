@@ -18,6 +18,7 @@
 #include "panel_courbe.h"
 #include "panel_enregistre.h"
 #include "panel_stdout.h"
+#include "panel_telescope.h"
 #include "star_catalogue.h"
 #include "catalog.h"
 #include <GL/freeglut_ext.h>
@@ -746,6 +747,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 #ifdef DEBUG_CALLBACK_OPENGL
 	logf( (char*)"    %02d\t%.8f KeyboardFunc", ++appelIdle, -timerAppelIdle +Timer::getInstance().getGlutTime() );
 #endif
+	//logf( (char*)"Essai-éè°()" );
 
 	iGlutModifier	= glutGetModifiers();
 	bFileBrowser	= FileBrowser::getInstance().getVisible();
@@ -754,7 +756,7 @@ void KeyboardFunc(unsigned char key, int x, int y) {
 	WindowsManager& 	wm 		= WindowsManager::getInstance();
 	VarManager&			var		= VarManager::getInstance();
 	
-	logf( (char*)"main::KeyboardFunc( '%c', %d, %d)", (char)key, x, y );
+	//logf( (char*)"main::KeyboardFunc( '%c', %d, %d)", (char)key, x, y );
 	/*
 	Panel* pC = wm.getCapture();
 	logf( (char*)"  Capture : %s", (pC == NULL ? (char*)"NULL": (char*)pC->getExtraString().c_str()) );

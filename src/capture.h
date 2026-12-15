@@ -44,6 +44,7 @@ protected:
 	string                      basename;
 	
 	bool						bAffGraph;
+	int							iOldDXtitre;
 
 	FindStar*					pFindStar;
 	PanelGraph*					pGraph;
@@ -54,9 +55,9 @@ protected:
 	PanelText*                  pNbStars;
 	PanelText*                  pNbVizier;
 
-	PanelSimple*                pFermer;
-	PanelSimple*                pIconiser;
-	PanelSimple*                pMaximiser;
+	PanelButton*                pFermer;
+	PanelButton*                pIconiser;
+	PanelButton*                pMaximiser;
 
 	
 	struct readBackground       readBgr;
@@ -76,6 +77,7 @@ public :
 	void                        pooling();
 	
 	virtual void                update();
+			void				updatePosTitre();
 	virtual void                updatePos();
 			void                updatePosIcones();
 
@@ -153,6 +155,7 @@ inline string&                  getDirname()                                { re
 inline PanelCapture*            getPanelCapture()							{ return panelCapture; }
 inline PanelGraph*            	getGraph()									{ return pGraph; }
 inline PanelText*	            getNbVizier()                               { return pNbVizier; }
+inline PanelText*	            getTitre()                               	{ return pTitre; }
 inline FindStar*	            getFindStar()                               { return pFindStar; }
 
 //	   void                     setIconized(bool b);

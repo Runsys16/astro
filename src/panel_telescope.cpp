@@ -1,4 +1,6 @@
+#include "panel_list.h"
 #include "panel_telescope.h"
+#include "var_mgr.h"
 
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -11,17 +13,27 @@ PanelTelescope::PanelTelescope()
 	
 	double			f64_pivotY		= SIM_TRIPOD_HEIGHT + SIM_MOUNT_HEAD_H;
 
-	f64_latitudeDeg		= SIM_DEFAULT_LATITUDE;
-	f64_haDeg			= 0.0;
+	f64_latitudeDeg		= var.getf("dLatloc");
+	f64_longitudeDeg	= var.getf("dLonloc");
+	f64_haDeg			= -90.0;
 	f64_decDeg			= 90.0;
 	f64_targetHaDeg		= 0.0;
 	f64_targetDecDeg	= 90.0;
 	i32_pierSide		= 1;
-
+	f64_camYaw			= 100.0;
+	dTimeSpin			= 0.0;
 	// Axes par défaut définis chacun par deux points vec3 dans le repère de repos
 	st_axisLatRef		= { vec3(0.0, f64_pivotY, 0.0), vec3(1.0, f64_pivotY, 0.0) };
 	st_axisPolarRef		= { vec3(0.0, f64_pivotY, 0.0), vec3(0.0, f64_pivotY + 1.0, 0.0) };
 	st_axisDecRef		= { vec3(0.0, f64_pivotY, 0.0), vec3(1.0, f64_pivotY, 0.0) };
+	
+		// Calcul du vecteur de translation du trepied
+	double l = 0.1;
+	double cs = l * cos( DEG2RAD(f64_latitudeDeg) );
+	double ss = l * sin( DEG2RAD(f64_latitudeDeg) );
+	vTrTripod = vec3( 0.0, -ss, cs );
+
+
 
 	computeKinematics();
 	f64_clearanceCm		= checkCollision() * 100.0;
@@ -38,20 +50,25 @@ PanelTelescope::PanelTelescope()
 	
 	setPosAndSize( x, y, dx, dy );
 	setVisible( var.getb("bPanelTelescope") );
+	
+	panelList = new PanelList();
+	panelList->setPosAndSize( 10, 10, 450, 0 );
+	add( panelList );
+
+	panelCurrent = new PanelText( (char*)"...",  PanelText::NORMAL_FONT, 5,  y );
+	add( panelCurrent );
 
 }
-
 //--------------------------------------------------------------------------------------------------------------------
 //
-// Définit l'axe d'inclinaison en latitude par deux points vec3
+// Constructeur par défaut : initialise les axes par défaut et la géométrie 3D initiale
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelTelescope::setLatitudeAxis(const vec3& st_ptA, const vec3& st_ptB)
+PanelTelescope::~PanelTelescope()
 {
-	st_axisLatRef.st_ptA	= st_ptA;
-	st_axisLatRef.st_ptB	= st_ptB;
+	delete panelList;
+	delete panelCurrent;
 }
-
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Définit l'axe polaire (Ascension Droite / Angle Horaire) par deux points vec3
@@ -87,7 +104,8 @@ void PanelTelescope::setMountAngles(double f64_newHaDeg, double f64_newDecDeg )/
 
 	f64_alphaJ2000Deg	= f64_newHaDeg;
 	f64_deltaJ2000Deg	= f64_newDecDeg;
-	f64_currentJd		= getCurrentJulianDate();
+	//f64_currentJd		= getCurrentJulianDate();
+	f64_currentJd		= julian_now();
 	b_j2000Active		= true;
 	b_smoothSlew		= false;
 	//i32_pierSide		= (i32_newPierSide >= 0) ? 1 : -1;
@@ -98,16 +116,6 @@ void PanelTelescope::setMountAngles(double f64_newHaDeg, double f64_newDecDeg )/
 	f64_targetHaDeg		= f64_ha;
 	f64_targetDecDeg	= f64_decApp;
 }
-/*
-void PanelTelescope::setMountAngles(double f64_newHaDeg, double f64_newDecDeg, int i32_newPierSide)
-{
-	f64_haDeg			= f64_newHaDeg;
-	f64_decDeg			= f64_newDecDeg;
-	f64_targetHaDeg		= f64_newHaDeg;
-	f64_targetDecDeg	= f64_newDecDeg;
-	i32_pierSide		= (i32_newPierSide >= 0) ? 1 : -1;
-}
-*/
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Définit une cible angulaire atteinte progressivement à vitesse f64_slewSpeedDegSec dans idle(float)
@@ -130,17 +138,6 @@ void PanelTelescope::setSlewSpeed(double f64_degPerSec)
 {
 	f64_slewSpeedDegSec	= clamp(f64_degPerSec, 0.01, 360.0);
 }
-
-//--------------------------------------------------------------------------------------------------------------------
-//
-// Met à jour la latitude du lieu d'observation (en degrés)
-//
-//--------------------------------------------------------------------------------------------------------------------
-void PanelTelescope::setLatitude(double f64_newLatDeg)
-{
-	f64_latitudeDeg		= clamp(f64_newLatDeg, -90.0, 90.0);
-}
-
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Configure les sens de rotation des axes (+1 ou -1) pour correspondre au câblage moteur
@@ -151,32 +148,10 @@ void PanelTelescope::setAxisDirections(int i32_newDirHa, int i32_newDirDec)
 	i32_dirHa			= (i32_newDirHa >= 0) ? 1 : -1;
 	i32_dirDec			= (i32_newDirDec >= 0) ? 1 : -1;
 }
-
-
-void PanelTelescope::setLongitude(double f64_newLonDeg)
-{
-	f64_longitudeDeg = clamp(f64_newLonDeg, -180.0, 180.0);
-}
-
-double PanelTelescope::getCurrentJulianDate() const
-{
-	struct timespec	st_ts;
-	struct tm		st_utc;
-	double			f64_sec = 0.0;
-
-	clock_gettime(CLOCK_REALTIME, &st_ts);
-	gmtime_r(&st_ts.tv_sec, &st_utc);
-	f64_sec = (double)st_utc.tm_sec + (double)st_ts.tv_nsec * 1e-9;
-
-	return to_julian_date(
-		st_utc.tm_year + 1900,
-		st_utc.tm_mon + 1,
-		st_utc.tm_mday,
-		st_utc.tm_hour,
-		st_utc.tm_min,
-		f64_sec);
-}
-
+//--------------------------------------------------------------------------------------------------------------------
+//
+//
+//--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::convertJ2000ToApparent(
 	double		f64_alphaJ2000Deg,
 	double		f64_deltaJ2000Deg,
@@ -197,7 +172,10 @@ void PanelTelescope::convertJ2000ToApparent(
 	
 	//logf_thread( (char*)"f64_jd=%lf et f64_lastDeg=%lf", f64_jd, f64_lastDeg );
 }
-
+//--------------------------------------------------------------------------------------------------------------------
+//
+//
+//--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::setEquatorialJ2000(double f64_alphaJ2000Deg, double f64_deltaJ2000Deg, int i32_newPierSide)
 {
 	double	f64_ha		= 0.0;
@@ -205,7 +183,8 @@ void PanelTelescope::setEquatorialJ2000(double f64_alphaJ2000Deg, double f64_del
 
 	f64_alphaJ2000Deg	= f64_alphaJ2000Deg;
 	f64_deltaJ2000Deg	= f64_deltaJ2000Deg;
-	f64_currentJd		= getCurrentJulianDate();
+	//f64_currentJd		= getCurrentJulianDate();
+	f64_currentJd		= julian_now();
 	b_j2000Active		= true;
 	b_smoothSlew		= false;
 	i32_pierSide		= (i32_newPierSide >= 0) ? 1 : -1;
@@ -216,9 +195,6 @@ void PanelTelescope::setEquatorialJ2000(double f64_alphaJ2000Deg, double f64_del
 	f64_targetHaDeg		= f64_ha;
 	f64_targetDecDeg	= f64_decApp;
 }
-
-
-
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Construit la matrice 4x4 de rotation d'angle f64_angleDeg autour de l'axe défini par [st_ptA, st_ptB]
@@ -239,63 +215,6 @@ mat4 PanelTelescope::buildAxisRotationMatrix(const vec3& st_ptA, const vec3& st_
 
 	return st_matBack * st_matRot * st_matToOrigin;
 }
-
-//--------------------------------------------------------------------------------------------------------------------
-//
-// Boucle de calcul (glutIdleFunc) : intègre dt (en secondes), calcule la cinématique 3D et la collision
-//
-//--------------------------------------------------------------------------------------------------------------------
-void PanelTelescope::idle(float f32_elapsedTime)
-{
-	double			f64_dt			= clamp((double)f32_elapsedTime, 0.0, 1.0);
-	double			f64_maxStep		= f64_slewSpeedDegSec * f64_dt;
-	double			f64_diffHa		= 0.0;
-	double			f64_diffDec		= 0.0;
-	double			f64_clearance	= 0.0;
-
-	if (f64_dt > 0.0)
-	{
-		// Dérive sidérale continue optionnelle (360° / 86164.09s = 0.00417807 deg/s)
-		if (b_siderealTracking)
-		{
-			f64_haDeg		+= 0.0041780746 * f64_dt;
-			f64_targetHaDeg	+= 0.0041780746 * f64_dt;
-		}
-
-		// Interpolation à vitesse angulaire réaliste vers la cible (si activée)
-		if (b_smoothSlew)
-		{
-			f64_diffHa	= f64_targetHaDeg - f64_haDeg;
-			f64_diffDec	= f64_targetDecDeg - f64_decDeg;
-
-			if (fabs(f64_diffHa) <= f64_maxStep)
-				f64_haDeg = f64_targetHaDeg;
-			else
-				f64_haDeg += (f64_diffHa > 0.0 ? f64_maxStep : -f64_maxStep);
-
-			if (fabs(f64_diffDec) <= f64_maxStep)
-				f64_decDeg = f64_targetDecDeg;
-			else
-				f64_decDeg += (f64_diffDec > 0.0 ? f64_maxStep : -f64_maxStep);
-		}
-	}
-
-	if (b_j2000Active && f64_dt > 0.0)
-	{
-		f64_currentJd += f64_dt / 86400.0;
-		convertJ2000ToApparent(f64_alphaJ2000Deg, f64_deltaJ2000Deg, f64_currentJd, f64_haDeg, f64_decDeg);
-	}
-	// Mise à jour de la cinématique 3D et de la détection de collision
-	computeKinematics();
-	f64_clearance		= checkCollision();
-	f64_clearanceCm		= f64_clearance * 100.0;
-	b_collision			= (f64_clearance < SIM_SAFETY_MARGIN);
-
-	// Propagation de idle() aux éventuels enfants de PanelWindow
-	PanelWindow::idle(f32_elapsedTime);
-	WindowsManager::getInstance().onTop( this );
-}
-
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Distance minimale exacte entre deux segments 3D [P1, Q1] et [P2, Q2] via Dot() et length() de Mathlib
@@ -362,7 +281,6 @@ double PanelTelescope::distSegmentToSegment(const vec3& st_p1, const vec3& st_q1
 // Calcule les matrices hiérarchiques (Base -> Polaire -> Tube) à partir des axes définis par 2 points vec3
 //
 //--------------------------------------------------------------------------------------------------------------------
-
 void PanelTelescope::computeKinematics()
 {
 	double pY = SIM_TRIPOD_HEIGHT + SIM_MOUNT_HEAD_H;
@@ -375,141 +293,26 @@ void PanelTelescope::computeKinematics()
 	st_axisPolarWorld.st_ptB = pivot + dirPole;
 
 	// HA = -90° (Est) -> arbre vertical (contrepoids en bas) | HA = 0° (Sud) -> arbre horizontal
-	double ha = -(f64_haDeg + 90.0) * i32_dirHa + (i32_pierSide == 1 ? 0.0 : 180.0);
-	mat4 rotHa = buildAxisRotationMatrix(st_axisPolarWorld.st_ptA, st_axisPolarWorld.st_ptB, ha);
-	st_matPolar = rotHa;
+	double	 ha		= -(f64_haDeg + 90.0) * i32_dirHa + (i32_pierSide == 1 ? 0.0 : 180.0);
+	mat4	rotHa	= buildAxisRotationMatrix(st_axisPolarWorld.st_ptA, st_axisPolarWorld.st_ptB, ha);
+	st_matPolar		= rotHa;
 
 	// L'axe de déclinaison (vert) EST l'arbre qui relie les contrepoids au tube !
 	st_axisDecWorld.st_ptA = pivot;
 	st_axisDecWorld.st_ptB = rotHa * (pivot + dirArm0);
 
-	double decAng = -(90.0 - f64_decDeg) * i32_dirDec * (i32_pierSide == 1 ? 1.0 : -1.0);
-	mat4 rotDec = buildAxisRotationMatrix(st_axisDecWorld.st_ptA, st_axisDecWorld.st_ptB, decAng);
-	st_matTube = rotDec * st_matPolar;
+	double decAng	= -(90.0 - f64_decDeg) * i32_dirDec * (i32_pierSide == 1 ? 1.0 : -1.0);
+	mat4 rotDec		= buildAxisRotationMatrix(st_axisDecWorld.st_ptA, st_axisDecWorld.st_ptB, decAng);
+	st_matTube		= rotDec * st_matPolar;
 
-	vec3 cHome = pivot + dirArm0 * SIM_DEC_OFFSET;
-	st_tubeCenter = st_matTube * cHome;
-	st_tubeFront  = st_matTube * (cHome + dirPole * SIM_TUBE_LEN_FRONT);
-	st_tubeBack   = st_matTube * (cHome - dirPole * SIM_TUBE_LEN_BACK);
-	st_cwEnd      = st_matPolar * (pivot - dirArm0 * (SIM_DEC_OFFSET + SIM_CW_SHAFT_LEN));
-	st_focuserBase = st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirArm0 * (SIM_TUBE_RADIUS * 0.85));
-	st_focuserTip  = st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirArm0 * (SIM_TUBE_RADIUS + 0.09));
+	vec3 cHome		= pivot + dirArm0 * SIM_DEC_OFFSET;
+	st_tubeCenter	= st_matTube * cHome;
+	st_tubeFront	= st_matTube * (cHome + dirPole * SIM_TUBE_LEN_FRONT);
+	st_tubeBack		= st_matTube * (cHome - dirPole * SIM_TUBE_LEN_BACK);
+	st_cwEnd		= st_matPolar * (pivot - dirArm0 * (SIM_DEC_OFFSET + SIM_CW_SHAFT_LEN));
+	st_focuserBase	= st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirArm0 * (SIM_TUBE_RADIUS * 0.85));
+	st_focuserTip	= st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirArm0 * (SIM_TUBE_RADIUS + 0.09));
 }
-
-/*
-void PanelTelescope::computeKinematics()
-{
-	double pY = SIM_TRIPOD_HEIGHT + SIM_MOUNT_HEAD_H;
-	double latRad = DEG2RAD(f64_latitudeDeg);
-	vec3 pivot(0.0, pY, 0.0);
-	vec3 dirPole(0.0, sin(latRad), -cos(latRad));		// Nord céleste (-Z, incliné de lat)
-	vec3 dirArm0(0.0, cos(latRad), sin(latRad));		// Bras de déport tube au repos (Haut-Sud)
-	vec3 dirDec0(1.0, 0.0, 0.0);						// Axe mécanique de déclinaison au repos (Est-Ouest)
-
-	st_axisPolarWorld.st_ptA = pivot;
-	st_axisPolarWorld.st_ptB = pivot + dirPole;
-
-	//double ha = f64_haDeg * i32_dirHa + (i32_pierSide == 1 ? 0.0 : 180.0);
-	double ha = -f64_haDeg * i32_dirHa + (i32_pierSide == 1 ? 0.0 : 180.0);
-	mat4 rotHa = buildAxisRotationMatrix(st_axisPolarWorld.st_ptA, st_axisPolarWorld.st_ptB, ha);
-	st_matPolar = rotHa;
-
-	st_axisDecWorld.st_ptA = pivot;
-	st_axisDecWorld.st_ptB = rotHa * (pivot + dirDec0);
-
-	double decAng = (90.0 - f64_decDeg) * i32_dirDec * (i32_pierSide == 1 ? 1.0 : -1.0);
-	mat4 rotDec = buildAxisRotationMatrix(st_axisDecWorld.st_ptA, st_axisDecWorld.st_ptB, decAng);
-	st_matTube = rotDec * st_matPolar;
-
-	vec3 cHome = pivot + dirArm0 * SIM_DEC_OFFSET;
-	st_tubeCenter = st_matTube * cHome;
-	st_tubeFront  = st_matTube * (cHome + dirPole * SIM_TUBE_LEN_FRONT);
-	st_tubeBack   = st_matTube * (cHome - dirPole * SIM_TUBE_LEN_BACK);
-	st_cwEnd      = st_matPolar * (pivot - dirArm0 * (SIM_DEC_OFFSET + SIM_CW_SHAFT_LEN));
-	st_focuserBase = st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirArm0 * (SIM_TUBE_RADIUS * 0.85));
-	st_focuserTip  = st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirArm0 * (SIM_TUBE_RADIUS + 0.09));
-}
-*/
-/*
-void PanelTelescope::computeKinematics()
-{
-	double pY = SIM_TRIPOD_HEIGHT + SIM_MOUNT_HEAD_H;
-	double latRad = DEG2RAD(f64_latitudeDeg);
-	vec3 pivot(0.0, pY, 0.0);
-	vec3 dirPole(0.0, sin(latRad), -cos(latRad));
-	vec3 dirDec0(0.0, cos(latRad), sin(latRad));
-
-	st_axisPolarWorld.st_ptA = pivot;
-	st_axisPolarWorld.st_ptB = pivot + dirPole;
-
-	double ha     = f64_haDeg * i32_dirHa + (i32_pierSide == 1 ? 90.0 : -90.0);
-	mat4 rotHa    = buildAxisRotationMatrix(st_axisPolarWorld.st_ptA, st_axisPolarWorld.st_ptB, ha);
-	st_matPolar   = rotHa;
-
-	st_axisDecWorld.st_ptA = pivot;
-	st_axisDecWorld.st_ptB = rotHa * (pivot + dirDec0);
-
-	double decAng = (90.0 - f64_decDeg) * i32_dirDec * (i32_pierSide == 1 ? 1.0 : -1.0);
-
-	mat4 rotDec = buildAxisRotationMatrix(st_axisDecWorld.st_ptA, st_axisDecWorld.st_ptB, decAng);
-	st_matTube = rotDec * st_matPolar;
-
-	vec3 cHome = pivot + dirDec0 * SIM_DEC_OFFSET;
-	st_tubeCenter = st_matTube * cHome;
-	st_tubeFront  = st_matTube * (cHome + dirPole * SIM_TUBE_LEN_FRONT);
-	st_tubeBack   = st_matTube * (cHome - dirPole * SIM_TUBE_LEN_BACK);
-	st_cwEnd      = st_matPolar * (pivot - dirDec0 * (SIM_DEC_OFFSET + SIM_CW_SHAFT_LEN));
-	st_focuserBase = st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirDec0 * (SIM_TUBE_RADIUS * 0.85));
-	st_focuserTip  = st_matTube * (cHome + dirPole * (SIM_TUBE_LEN_FRONT - 0.11) + dirDec0 * (SIM_TUBE_RADIUS + 0.09));
-	
-	logf_thread( (char*)"Ha=%lf decAng=%lf", ha, decAng );
-}
-*/
-/*
-
-void PanelTelescope::computeKinematics()
-{
-	double			f64_pivotY		= SIM_TRIPOD_HEIGHT + SIM_MOUNT_HEAD_H;
-	double			f64_tiltNorth	= 90.0 - f64_latitudeDeg;
-	double			f64_effHa		= f64_haDeg * (double)i32_dirHa + (i32_pierSide == 1 ? 90.0 : -90.0);
-	double			f64_effDec		= 90.0 + (f64_decDeg - 90.0) * (double)i32_dirDec;
-	double			f64_decAngle	= (90.0 - f64_effDec) * (i32_pierSide == 1 ? 1.0 : -1.0);
-	mat4			st_rotLat		= mat4();
-	mat4			st_rotPolar		= mat4();
-	mat4			st_rotDec		= mat4();
-
-	// 1. Matrice Base fixe (trépied)
-	st_matBase.identity();
-
-	// 2. Rotation autour de l'axe de Latitude (2 points vec3)
-	st_rotLat		= buildAxisRotationMatrix(st_axisLatRef.st_ptA, st_axisLatRef.st_ptB, f64_tiltNorth);
-
-	// 3. Transformation de l'axe Polaire dans le repère incliné puis rotation Angle Horaire
-	st_axisPolarWorld.st_ptA	= st_rotLat * st_axisPolarRef.st_ptA;
-	st_axisPolarWorld.st_ptB	= st_rotLat * st_axisPolarRef.st_ptB;
-	st_rotPolar					= buildAxisRotationMatrix(st_axisPolarWorld.st_ptA, st_axisPolarWorld.st_ptB, f64_effHa);
-
-	// Matrice globale du bloc Polaire / Contrepoids (applicable directement au .obj polaire)
-	st_matPolar					= st_rotPolar * st_rotLat;
-
-	// 4. Transformation de l'axe de Déclinaison par le bloc Polaire puis rotation Déclinaison
-	st_axisDecWorld.st_ptA		= st_matPolar * st_axisDecRef.st_ptA;
-	st_axisDecWorld.st_ptB		= st_matPolar * st_axisDecRef.st_ptB;
-	st_rotDec					= buildAxisRotationMatrix(st_axisDecWorld.st_ptA, st_axisDecWorld.st_ptB, f64_decAngle);
-
-	// Matrice globale du Tube optique (applicable directement au .obj du Bellatrix 200/1000)
-	st_matTube					= st_rotDec * st_matPolar;
-
-	// 5. Points de contrôle du modèle filaire / cylindres (définis au repos puis transformés)
-	st_tubeCenter	= st_matTube * vec3(SIM_DEC_OFFSET, f64_pivotY,  0.0);
-	st_tubeFront	= st_matTube * vec3(SIM_DEC_OFFSET, f64_pivotY, -SIM_TUBE_LEN_FRONT);
-	st_tubeBack		= st_matTube * vec3(SIM_DEC_OFFSET, f64_pivotY,  SIM_TUBE_LEN_BACK);
-	st_focuserBase	= st_matTube * vec3(SIM_DEC_OFFSET, f64_pivotY + SIM_TUBE_RADIUS * 0.85, -SIM_TUBE_LEN_FRONT + 0.11);
-	st_focuserTip	= st_matTube * vec3(SIM_DEC_OFFSET, f64_pivotY + SIM_TUBE_RADIUS + 0.09, -SIM_TUBE_LEN_FRONT + 0.11);
-
-	st_cwEnd		= st_matPolar * vec3(-SIM_DEC_OFFSET - SIM_CW_SHAFT_LEN, f64_pivotY, 0.0);
-}
-*/
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Calcule la distance minimale libre (en mètres) entre le tube optique et les 3 pieds du trépied
@@ -519,6 +322,8 @@ double PanelTelescope::checkCollision() const
 {
 	vec3			st_top			= vec3(0.0, SIM_TRIPOD_HEIGHT, 0.0);
 	vec3			st_foot			= vec3(0.0, 0.0, 0.0);
+	vec3			ptTop;
+	vec3			ptFoot;
 	double			f64_minClear	= 999.0;
 	double			f64_angRad		= 0.0;
 	double			f64_d			= 0.0;
@@ -529,20 +334,44 @@ double PanelTelescope::checkCollision() const
 	{
 		f64_angRad	= DEG2RAD(i32_i * 120.0);
 		st_foot		= vec3(SIM_TRIPOD_SPREAD_RAD * sin(f64_angRad), 0.0, -SIM_TRIPOD_SPREAD_RAD * cos(f64_angRad));
-		f64_d		= distSegmentToSegment(st_tubeBack, st_tubeFront, st_top, st_foot);
+		ptTop		= st_top + vTrTripod;
+		ptFoot		= st_foot + vTrTripod;
+		f64_d		= distSegmentToSegment(st_tubeBack, st_tubeFront, ptTop, ptFoot);
 		f64_clear	= f64_d - (SIM_TUBE_RADIUS + SIM_TRIPOD_LEG_RADIUS);
 		if (f64_clear < f64_minClear)
 			f64_minClear = f64_clear;
 	}
 	return f64_minClear;
 }
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Gere l'animation du telescope
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::animation( float fElapsedTime )
+{
+	WindowsManager&		wm = WindowsManager::getInstance();
+	/*
+	if ( vOldMouse != ivec2((int)wm.getMouseX(), (int)wm.getMouseY()) )
+	{
+		dTimeSpin = 0.0;
+	}
+	*/
 
+	vOldMouse = ivec2( (int)wm.getMouseX(), (int)wm.getMouseY() );
+
+	dTimeSpin += fElapsedTime;
+	if ( dTimeSpin > 10.0 )
+	{
+		f64_camYaw += fElapsedTime * 10.0;
+	}
+}
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Dessine un cylindre 3D orienté entre deux points vec3 avec couleur vec3(r, g, b)
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelTelescope::drawCylinder(
+void PanelTelescope::displayCylinder(
 	const vec3&		st_a,
 	const vec3&		st_b,
 	double			f64_radius,
@@ -577,7 +406,10 @@ void PanelTelescope::drawCylinder(
 		glRotated(f64_angleDeg, f64_ax, f64_ay, 0.0);
 	}
 
-	glColor3dv(st_color);
+	vec3 v = st_color;
+	v *= vColor;
+	glColor3dv(v);
+
 	pst_quad = gluNewQuadric();
 	gluCylinder(pst_quad, f64_radius, f64_radius, f64_len, 24, 1);
 
@@ -599,10 +431,73 @@ void PanelTelescope::drawCylinder(
 
 //--------------------------------------------------------------------------------------------------------------------
 //
+// Dessine un cylindre 3D orienté entre deux points vec3 avec couleur vec3(r, g, b)
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::displayCone(
+	const vec3&		st_a,
+	const vec3&		st_b,
+	double			f64_radius_a,
+	double			f64_radius_b,
+	const vec3&		st_color,
+	bool			b_capStart,
+	bool			b_capEnd) const
+{
+	vec3			st_d			= st_b - st_a;
+	double			f64_len			= st_d.length();
+	double			f64_ax			= 0.0;
+	double			f64_ay			= 0.0;
+	double			f64_angleDeg	= 0.0;
+	GLUquadric*		pst_quad		= nullptr;
+
+	if (f64_len < EPSILON)
+		return;
+
+	glPushMatrix();
+	glTranslated(st_a.x, st_a.y, st_a.z);
+
+	f64_ax			= -st_d.y / f64_len;
+	f64_ay			=  st_d.x / f64_len;
+	f64_angleDeg	= RAD2DEG(acos(clamp(st_d.z / f64_len, -1.0, 1.0)));
+
+	if (fabs(st_d.x) < EPSILON && fabs(st_d.y) < EPSILON)
+	{
+		if (st_d.z < 0.0)
+			glRotated(180.0, 1.0, 0.0, 0.0);
+	}
+	else
+	{
+		glRotated(f64_angleDeg, f64_ax, f64_ay, 0.0);
+	}
+
+	vec3 v = st_color;
+	v *= vColor;
+	glColor3dv(v);
+	
+	pst_quad = gluNewQuadric();
+	gluCylinder(pst_quad, f64_radius_a, f64_radius_b, f64_len, 24, 1);
+
+	if (b_capStart)
+	{
+		gluQuadricOrientation(pst_quad, GLU_INSIDE);
+		gluDisk(pst_quad, 0.0, f64_radius_a, 24, 1);
+		gluQuadricOrientation(pst_quad, GLU_OUTSIDE);
+	}
+	if (b_capEnd)
+	{
+		glTranslated(0.0, 0.0, f64_len);
+		gluDisk(pst_quad, 0.0, f64_radius_b, 24, 1);
+	}
+
+	gluDeleteQuadric(pst_quad);
+	glPopMatrix();
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
 // Dessine la scène 3D (primitives provisoires, axes 2 points et hooks .obj avec matrices Mathlib)
 //
 //--------------------------------------------------------------------------------------------------------------------
-void PanelTelescope::renderScene3D() const
+void PanelTelescope::displayScene3D() const
 {
 	double			f64_gridStep	= 0.0;
 	vec3			st_top			= vec3(0.0, SIM_TRIPOD_HEIGHT, 0.0);
@@ -611,15 +506,21 @@ void PanelTelescope::renderScene3D() const
 	vec3			st_axisDir		= vec3(0.0, 0.0, 0.0);
 	vec3			st_rearCapEnd	= vec3(0.0, 0.0, 0.0);
 	vec3			st_frontRingSt	= vec3(0.0, 0.0, 0.0);
-	vec3			st_cwPos1		= vec3(0.0, 0.0, 0.0);
-	vec3			st_cwPos2		= vec3(0.0, 0.0, 0.0);
+	vec3			ptPoid1			= vec3(0.0, 0.0, 0.0);
+	vec3			ptPoid2			= vec3(0.0, 0.0, 0.0);
+	vec3			ptPoid3			= vec3(0.0, 0.0, 0.0);
+	vec3			ptPoid4			= vec3(0.0, 0.0, 0.0);
 	double			f64_angRad		= 0.0;
 	int				i32_i			= 0;
 
 	// Grille au sol et axe Nord (ligne cyan)
 	glDisable(GL_LIGHTING);
 	glBegin(GL_LINES);
-	glColor3d(0.25, 0.28, 0.35);
+
+	vec3 v = vec3(0.25, 0.28, 0.35);
+	v *= vColor;
+	glColor3dv(v);
+
 	for (f64_gridStep = -1.5; f64_gridStep <= 1.51; f64_gridStep += 0.3)
 	{
 		glVertex3d(f64_gridStep, 0.0, -1.5);
@@ -627,7 +528,10 @@ void PanelTelescope::renderScene3D() const
 		glVertex3d(-1.5, 0.0, f64_gridStep);
 		glVertex3d( 1.5, 0.0, f64_gridStep);
 	}
-	glColor3d(0.0, 0.8, 1.0);
+	v = vec3(0.0, 0.8, 1.0);
+	v *= vColor;
+	glColor3dv(v);
+
 	glVertex3d(0.0, 0.005,  0.0);
 	glVertex3d(0.0, 0.005, -1.5);
 
@@ -647,48 +551,49 @@ void PanelTelescope::renderScene3D() const
 	glEnd();
 	glEnable(GL_LIGHTING);
 
-	// 1. Appel des hooks .obj utilisateur avec leurs matrices 4x4 respectives
-	glPushMatrix();
-	glMultMatrixd(st_matBase);
-	renderObjBase();
-	glPopMatrix();
-
-	glPushMatrix();
-	glMultMatrixd(st_matPolar);
-	renderObjPolar();
-	glPopMatrix();
-
-	glPushMatrix();
-	glMultMatrixd(st_matTube);
-	renderObjTube();
-	glPopMatrix();
-
-	// 2. Rendu des cylindres provisoires (désactivable via setDrawPrimitives(false))
-	if (!b_drawPrimitives)
-		return;
-
+	//----------------------------------------------------------------------	
+	vec3 cBlack	= vec3(0.30, 0.30, 0.35);
+	vec3 cRed	= vec3(0.30, 0.30, 0.35);
+	vec3 cBlue	= vec3(0.25, 0.55, 0.85);
+	vec3 cWhite	= vec3(0.65, 0.68, 0.72);
+	
 	// Trépied (pied 0 au Nord en bleu-acier)
 	for (i32_i = 0; i32_i < 3; ++i32_i)
 	{
 		f64_angRad	= DEG2RAD(i32_i * 120.0);
 		st_foot		= vec3(SIM_TRIPOD_SPREAD_RAD * sin(f64_angRad), 0.0, -SIM_TRIPOD_SPREAD_RAD * cos(f64_angRad));
 		if (i32_i == 0)
-			drawCylinder(st_foot, st_top, SIM_TRIPOD_LEG_RADIUS, vec3(0.25, 0.55, 0.85), true, true);
+			displayCylinder(st_foot+vTrTripod, st_top+vTrTripod, SIM_TRIPOD_LEG_RADIUS, vec3(0.25, 0.55, 0.85), true, true);
 		else
-			drawCylinder(st_foot, st_top, SIM_TRIPOD_LEG_RADIUS, vec3(0.65, 0.68, 0.72), true, true);
+			displayCylinder(st_foot+vTrTripod, st_top+vTrTripod, SIM_TRIPOD_LEG_RADIUS, vec3(0.65, 0.68, 0.72), true, true);
 	}
 
 	// Embase monture
-	drawCylinder(st_top, st_mountPivot, 0.06, vec3(0.25, 0.25, 0.28), true, true);
+	displayCylinder(st_top+vTrTripod, st_mountPivot+vTrTripod, 0.06, vec3(0.25, 0.25, 0.28), true, true);
 
 	// Barre et disques de contrepoids
-	drawCylinder(st_mountPivot, st_cwEnd, 0.012, vec3(0.80, 0.80, 0.85), false, true);
-	st_cwPos1 = st_mountPivot + (st_cwEnd - st_mountPivot) * 0.65;
-	st_cwPos2 = st_mountPivot + (st_cwEnd - st_mountPivot) * 0.85;
-	drawCylinder(st_cwPos1, st_cwPos2, 0.075, vec3(0.18, 0.18, 0.20), true, true);
+	vec3 vTige = st_cwEnd - st_mountPivot;
+	vTige.normalize();
+	vec3 end = st_mountPivot + vTige*0.45;
+	//displayCylinder(st_mountPivot, st_cwEnd, 0.012, vec3(0.80, 0.80, 0.85), false, true);
+	displayCylinder(st_mountPivot, end, 0.012, vec3(0.80, 0.80, 0.85), false, true);
+	
+	ptPoid1 = st_mountPivot + vTige * 0.40;
+	ptPoid2 = ptPoid1 + vTige * 0.04;
+	ptPoid3 = st_mountPivot + vTige * 0.30;
+	ptPoid4 = ptPoid3 + vTige * 0.04;
+	displayCylinder(ptPoid1, ptPoid2, 0.075, vec3(0.18, 0.18, 0.20), true, true);
+	displayCylinder(ptPoid3, ptPoid4, 0.075, vec3(0.18, 0.18, 0.20), true, true);
 
 	// Axe de déclinaison
-	drawCylinder(st_mountPivot, st_tubeCenter, 0.045, vec3(0.30, 0.30, 0.35), true, true);
+	//displayCylinder(st_mountPivot, st_tubeCenter, 0.045, cBlack, true, true);
+	vec3 vDec = st_mountPivot - st_tubeCenter;
+	vec3 ptDec = st_mountPivot + vDec * 0.5;
+	displayCylinder(ptDec, st_tubeCenter,    0.06, cBlack, true, true);
+	displayCone(    ptDec, ptDec + vDec*0.2, 0.06, 0.02, cBlack, true, true);
+	// Axe d' asc. droite
+	displayCylinder( st_mountPivot+2.0*vTrTripod, st_mountPivot,        0.06, cBlack, true, true);
+	displayCone(     st_mountPivot+2.0*vTrTripod, st_mountPivot+2.5*vTrTripod, 0.06, 0.04, cBlack, true, true);
 
 	// Tube optique Perl Bellatrix 200/1000 en 3 tronçons sans chevauchement
 	st_axisDir = st_tubeFront - st_tubeBack;
@@ -696,17 +601,21 @@ void PanelTelescope::renderScene3D() const
 	st_rearCapEnd	= st_tubeBack + st_axisDir * 0.04;
 	st_frontRingSt	= st_tubeFront - st_axisDir * 0.03;
 
-	drawCylinder(st_tubeBack, st_rearCapEnd, SIM_TUBE_RADIUS, vec3(0.15, 0.15, 0.18), true, false);
+	// Miroir
+	displayCylinder(st_tubeBack, st_rearCapEnd, SIM_TUBE_RADIUS, vec3(0.15, 0.15, 0.18), true, false);
+	
+	//tube
 	if (b_collision)
-		drawCylinder(st_rearCapEnd, st_frontRingSt, SIM_TUBE_RADIUS, vec3(0.95, 0.15, 0.15), false, false);
+		displayCylinder(st_rearCapEnd, st_frontRingSt, SIM_TUBE_RADIUS, vec3(0.95, 0.15, 0.15), false, false);
 	else
-		drawCylinder(st_rearCapEnd, st_frontRingSt, SIM_TUBE_RADIUS, vec3(0.92, 0.93, 0.96), false, false);
-	drawCylinder(st_frontRingSt, st_tubeFront, SIM_TUBE_RADIUS, vec3(0.12, 0.14, 0.18), false, true);
+		displayCylinder(st_rearCapEnd, st_frontRingSt, SIM_TUBE_RADIUS, vec3(0.92, 0.93, 0.96), false, false);
+	
+	// avant
+	displayCylinder(st_frontRingSt, st_tubeFront, SIM_TUBE_RADIUS, vec3(0.12, 0.14, 0.18), false, true);
 
 	// Porte-oculaire
-	drawCylinder(st_focuserBase, st_focuserTip, 0.025, vec3(0.15, 0.15, 0.18), false, true);
+	displayCylinder(st_focuserBase, st_focuserTip, 0.025, vec3(0.15, 0.15, 0.18), false, true);
 }
-
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Rendu OpenGL pur appelé par glutDisplayFunc -> PanelWindow::displayGL(float)
@@ -770,7 +679,16 @@ void PanelTelescope::displayGL()
 	st_matView.look_at(st_camPos, st_target, st_up);
 	glLoadMatrixd(st_matView);
 
-	renderScene3D();
+	/*
+	unsigned char r = COLOR_R(color);
+	unsigned char g = COLOR_G(color);
+	unsigned char b = COLOR_B(color);
+	unsigned char a = COLOR_A(color);
+
+	glColor4f( r,g,b,a );
+	*/
+
+	displayScene3D();
 
 	// 2. Restauration des matrices MODELVIEW puis PROJECTION pour le retour en 2D
 	glMatrixMode(GL_MODELVIEW);
@@ -785,7 +703,101 @@ void PanelTelescope::displayGL()
 	// 4. Appel du rendu de la classe mère pour vos propres fenêtres enfants 2D (PanelText, etc.)
 	Panel::displayGL();
 }
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Test is la souris est le panel
+//
+//--------------------------------------------------------------------------------------------------------------------
+Panel * PanelTelescope::isMouseOver( int x, int y )
+{
+	if ( !getVisible() )		return NULL;
+	
+	return  PanelWindow::isMouseOver( x, y );
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Boucle de calcul (glutIdleFunc) : intègre dt (en secondes), calcule la cinématique 3D et la collision
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::idle(float f32_elapsedTime)
+{
+	double			f64_dt			= clamp((double)f32_elapsedTime, 0.0, 1.0);
+	double			f64_maxStep		= f64_slewSpeedDegSec * f64_dt;
+	double			f64_diffHa		= 0.0;
+	double			f64_diffDec		= 0.0;
+	double			f64_clearance	= 0.0;
 
+	animation( f32_elapsedTime );
+
+	if (f64_dt > 0.0)
+	{
+		// Dérive sidérale continue optionnelle (360° / 86164.09s = 0.00417807 deg/s)
+		if (b_siderealTracking)
+		{
+			f64_haDeg		+= 0.0041780746 * f64_dt;
+			f64_targetHaDeg	+= 0.0041780746 * f64_dt;
+		}
+
+		// Interpolation à vitesse angulaire réaliste vers la cible (si activée)
+		if (b_smoothSlew)
+		{
+			f64_diffHa	= f64_targetHaDeg - f64_haDeg;
+			f64_diffDec	= f64_targetDecDeg - f64_decDeg;
+
+			if (fabs(f64_diffHa) <= f64_maxStep)
+				f64_haDeg = f64_targetHaDeg;
+			else
+				f64_haDeg += (f64_diffHa > 0.0 ? f64_maxStep : -f64_maxStep);
+
+			if (fabs(f64_diffDec) <= f64_maxStep)
+				f64_decDeg = f64_targetDecDeg;
+			else
+				f64_decDeg += (f64_diffDec > 0.0 ? f64_maxStep : -f64_maxStep);
+		}
+	}
+
+	if (b_j2000Active && f64_dt > 0.0)
+	{
+		f64_currentJd += f64_dt / 86400.0;
+		convertJ2000ToApparent(f64_alphaJ2000Deg, f64_deltaJ2000Deg, f64_currentJd, f64_haDeg, f64_decDeg);
+	}
+	// Mise à jour de la cinématique 3D et de la détection de collision
+	computeKinematics();
+	f64_clearance		= checkCollision();
+	f64_clearanceCm		= f64_clearance * 100.0;
+	b_collision			= (f64_clearance < SIM_SAFETY_MARGIN);
+	
+	if ( b_collision && !getVisible() )			setVisible( true );
+
+
+
+	// Propagation de idle() aux éventuels enfants de PanelWindow
+	PanelWindow::idle(f32_elapsedTime);
+	WindowsManager::getInstance().onTop( this );
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Callback clavier lib-wmcgl avec gestion des modificateurs GLUT (iGlutModifier)
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::updatePos()
+{
+	panelCurrent->setPos( 5, getDY()-20 );
+	PanelWindow::updatePos();
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Chanement de le couleur
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::setColor( long c )
+{
+	panelList->setColor( c );
+	PanelWindow::setColor( c );
+	vColor.r = (double)COLOR_R(c) / 255.0;
+	vColor.g = (double)COLOR_G(c) / 255.0;
+	vColor.b = (double)COLOR_B(c) / 255.0;
+}
 //--------------------------------------------------------------------------------------------------------------------
 //
 // Clic gauche souris : début de rotation orbitale 3D
@@ -804,11 +816,13 @@ void PanelTelescope::clickLeft(int i32_x, int i32_y)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::motionLeft(int i32_x, int i32_y)
 {
+	dTimeSpin = 0.0;
+
 	if (!b_leftPressed)
 		return;
 
 	f64_camYaw		+= (double)(i32_x - st_lastMouse.x) * 0.45;
-	f64_camPitch	= clamp(f64_camPitch + (double)(i32_y - st_lastMouse.y) * 0.45, 5.0, 85.0);
+	f64_camPitch	= clamp(f64_camPitch + (double)(i32_y - st_lastMouse.y) * 0.45, -85.0, 85.0);
 	st_lastMouse	= ivec2(i32_x, i32_y);
 }
 
@@ -819,6 +833,8 @@ void PanelTelescope::motionLeft(int i32_x, int i32_y)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::releaseLeft(int i32_x, int i32_y)
 {
+	dTimeSpin = 0.0;
+
 	(void)i32_x;
 	(void)i32_y;
 	b_leftPressed	= false;
@@ -830,6 +846,8 @@ void PanelTelescope::releaseLeft(int i32_x, int i32_y)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::clickMiddle(int i32_x, int i32_y)
 {
+	dTimeSpin = 0.0;
+
 	(void)i32_x;
 	(void)i32_y;
 	/*
@@ -847,6 +865,8 @@ void PanelTelescope::clickMiddle(int i32_x, int i32_y)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::motionMiddle(int i32_x, int i32_y)
 {
+	dTimeSpin = 0.0;
+
 	if (!b_rightPressed)
 		return;
 
@@ -860,9 +880,29 @@ void PanelTelescope::motionMiddle(int i32_x, int i32_y)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelTelescope::releaseMiddle(int i32_x, int i32_y)
 {
+	dTimeSpin = 0.0;
+
 	(void)i32_x;
 	(void)i32_y;
 	b_rightPressed	= false;
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Molette souris
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::wheelUp(int i32_x, int i32_y)
+{
+	f64_camDist		= clamp(f64_camDist + (double) 0.05, 1.0, 8.0);
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Molette souris
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::wheelDown(int i32_x, int i32_y)
+{
+	f64_camDist		= clamp(f64_camDist - (double) 0.05, 1.0, 8.0);
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -871,6 +911,8 @@ void PanelTelescope::releaseMiddle(int i32_x, int i32_y)
 //--------------------------------------------------------------------------------------------------------------------
 bool PanelTelescope::keyboard(unsigned char u8_key)
 {
+	if ( u8_key != 'f' )		return false;
+	
 	double			f64_step		= 2.0;
 
 	if ((iGlutModifier & GLUT_ACTIVE_SHIFT) != 0)
@@ -893,28 +935,29 @@ bool PanelTelescope::keyboard(unsigned char u8_key)
 		case 'q':
 		case 'Q':
 			b_smoothSlew	= false;
-			f64_haDeg		-= f64_step;
+			//f64_haDeg		-= f64_step;
+			f64_haDeg = fmod(f64_haDeg-f64_step, 360.0);
 			f64_targetHaDeg	= f64_haDeg;
 			return true;
 			break;
 		case 'd':
 		case 'D':
 			b_smoothSlew	= false;
-			f64_haDeg		+= f64_step;
+			f64_haDeg = fmod(f64_haDeg+f64_step, 360.0);
 			f64_targetHaDeg	= f64_haDeg;
 			return true;
 			break;
 		case 'z':
 		case 'Z':
 			b_smoothSlew		= false;
-			f64_decDeg			= clamp(f64_decDeg + f64_step, -180.0, 180.0);
+			f64_decDeg = fmod(f64_decDeg+180.0+f64_step, 360.0) -180.0;
 			f64_targetDecDeg	= f64_decDeg;
 			return true;
 			break;
 		case 'w':
 		case 'W':
 			b_smoothSlew		= false;
-			f64_decDeg			= clamp(f64_decDeg - f64_step, -180.0, 180.0);
+			f64_decDeg = fmod(f64_decDeg+180.0-f64_step, 360.0) -180.0;
 			f64_targetDecDeg	= f64_decDeg;
 			return true;
 			break;
@@ -933,14 +976,14 @@ bool PanelTelescope::keyboard(unsigned char u8_key)
 		case 'r':
 		case 'R':
 			b_smoothSlew		= false;
-			f64_haDeg			= 0.0;
-			f64_decDeg			= 0.0;
+			f64_haDeg			= -90.0;
+			f64_decDeg			= 90.0;
 			f64_targetHaDeg		= 0.0;
 			f64_targetDecDeg	= 90.0;
-			i32_pierSide		= 1;
-			f64_camYaw			= 35.0;
-			f64_camPitch		= 22.0;
-			f64_camDist			= 2.60;
+			//i32_pierSide		= 1;
+			//f64_camYaw			= 35.0;
+			//f64_camPitch		= 22.0;
+			//f64_camDist			= 2.60;
 			return true;
 			break;
 		case '+':
@@ -956,3 +999,39 @@ bool PanelTelescope::keyboard(unsigned char u8_key)
 	}
 	return false;
 }
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Callback clavier lib-wmcgl avec gestion des modificateurs GLUT (iGlutModifier)
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::setCurrentList( int cur )
+{
+	//logf( (char*)"PanelTelescope::setCurrentList( %d )", cur );
+	panelList->setCurrent(cur);
+	if ( cur == -1 )
+		panelCurrent->changeText( (char*)"..." );
+
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+// Callback clavier lib-wmcgl avec gestion des modificateurs GLUT (iGlutModifier)
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::setCurrent( string & str )
+{
+	//logf( (char*)"PanelTelescope::setCurrentList( %d )", cur );
+	panelCurrent->changeText( string(str) );
+}
+//--------------------------------------------------------------------------------------------------------------------
+//
+//
+//--------------------------------------------------------------------------------------------------------------------
+void PanelTelescope::updateList( vector<string>* p )
+{
+	panelList->updateList(p);
+}			
+//--------------------------------------------------------------------------------------------------------------------
+//
+//
+//--------------------------------------------------------------------------------------------------------------------
+

@@ -535,7 +535,8 @@ void SYNSCAN::writeSynscan(char* s)
 #define LOG
 	if ( sockSynscan != -1 )
 	{
-		write( sockSynscan, s, 24 );
+		size_t n = write( sockSynscan, s, 24 );
+		if ( n == -1 )		logf_thread( (char*)"[ ERREUR ] SYNSCAN::writeSynscan(%s) %d", s, __LINE__ );
 
 		#ifdef LOG
 		char t[25*4+80] = "";
@@ -588,7 +589,8 @@ void SYNSCAN::writeSynscan(int socket, char* s, int len, bool bLog)
 #define __LOG
 	if ( socket != -1 )
 	{
-		write( socket, s, len );
+		size_t n = write( socket, s, len );
+		if ( n == -1 )		logf_thread( (char*)"[ ERREUR ] SYNSCAN::writeSynscan(%s) %d", s, __LINE__ );
 
 		#ifdef __LOG
 		if ( bLog )

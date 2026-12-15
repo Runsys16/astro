@@ -1,6 +1,16 @@
+#include "panel_graph.h"
+#include "panel_debug.h"
 #include "panel_capture.h"
 #include "panel_stdout.h"
 #include "captures.h"
+#include "serveur_mgr.h"
+#include "var_mgr.h"
+#include "stars.h"
+#include "catalog.h"
+#include "star_compare.h"
+#include "timer.h"
+#include "convert.h"
+#include "find_star.h"
 //--------------------------------------------------------------------------------------------------------------------
 //#define DEBUG_WHEEL
 //--------------------------------------------------------------------------------------------------------------------
@@ -23,8 +33,13 @@ PanelCapture::PanelCapture( struct readBackground*  pReadBgr, Capture* pc )
 	pReadBgr    = pReadBgr;
 	pCapture    = pc;
 
-	stars.setView( this );
-	stars.setModeMag( 1 );
+	//-----------------------------------
+	// Creation de l'objet Stars
+	//-----------------------------------
+	pStars = new Stars;
+
+	pStars->setView( this );
+	pStars->setModeMag( 1 );
 	
 	pMouseCoord = new PanelWindow();
 	pMouseCoord->setBackground( (char*)"images/background.tga" );
@@ -89,6 +104,11 @@ PanelCapture::~PanelCapture()
 	if ( pFindStar != NULL )			delete pFindStar;
 	pFindStar = NULL;
 	*/
+	pStars->setRB( NULL );
+	pStars->deleteAllStars();
+
+	delete pStars;
+	pStars = NULL;
 	
 	//---------------------------------------------------------------
 	for( int i=0; i<tAD.size(); i++ )
@@ -117,9 +137,6 @@ PanelCapture::~PanelCapture()
 
 	if ( pJ2000_delta != NULL )		delete pJ2000_delta;
 	if ( pJ2000_2 != NULL )			delete pJ2000_2;
-
-	stars.setRB( NULL );
-	stars.deleteAllStars();
 
 	if ( pVizier != NULL )			delete pVizier;
 	if ( pInfoVizier != NULL )		delete pInfoVizier;
@@ -156,9 +173,9 @@ void PanelCapture::update_stars()
 	
 	if  ( pReadBgr==NULL )      logf( (char*)"PanelCapture::update()   pointeur RB NULL" );
 	
-	for( int i=0; i<stars.size(); i++ )
+	for( int i=0; i<pStars->size(); i++ )
 	{
-		stars.get(i)->updatePos( getX(), getY(), ech, ech );
+		pStars->get(i)->updatePos( getX(), getY(), ech, ech );
 	}
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -229,7 +246,7 @@ void PanelCapture::updateEchelleGeo2(bool b)
 
 
 	if ( coef != ech_geo )    {
-		//stars.update_stars( getPosX(), getPosY(), this, pReadBgr, ech_geo*ech_user );
+		//pStars->update_stars( getPosX(), getPosY(), this, pReadBgr, ech_geo*ech_user );
 	}
 	
 	ech = ech_user * ech_geo;
@@ -268,7 +285,7 @@ void PanelCapture::updateEchelleGeo(bool b)
 
 
 	if ( coef != ech_geo )    {
-		//stars.update_stars( getPosX(), getPosY(), this, pReadBgr, ech_geo*ech_user );
+		//pStars->update_stars( getPosX(), getPosY(), this, pReadBgr, ech_geo*ech_user );
 	}
 	
 	ech = ech_user * ech_geo;
@@ -377,7 +394,7 @@ void PanelCapture::updateInfoVizier()
 		int iStar = starCompare.getTwinStar( idxVizierMouseOver );
 		if ( iStar != -1 )
 		{
-			Star* pStar = stars.get(iStar);
+			Star* pStar = pStars->get(iStar);
 			ad_star = v.x = pStar->getAD();
 			de_star = v.y = pStar->getDE();
 
@@ -486,7 +503,7 @@ void PanelCapture::updatePos()
 	}
 	
 	updateEchelleGeo();
-	stars.setConvert( this );
+	pStars->setConvert( this );
 
 	double fDX = (double)pReadBgr->w;// * ech_geo;
 	double fDY = (double)pReadBgr->h;// * ech_geo;
@@ -495,16 +512,15 @@ void PanelCapture::updatePos()
 	setSize( fDX*ech, fDY*ech );
 	setCentre();
 
+	//logf( (char*)"Nouvelle taille" );
 	PanelSimple::updatePos();
-
-	
 	idxVizierMouseOver = -1;
 
 	if ( pVizier != NULL && bAffCatalog && !pCapture->isIconized() )
 	{
 		   updateVizier();
 	}
-	   updateInfoVizier();
+	updateInfoVizier();
 	PanelSimple::updatePos();
 
 
@@ -847,7 +863,7 @@ void PanelCapture::displayGL()
 	if ( bNuit )		{
 		setColorBgr( COLOR32(255, 0, 0, 255) );
 		//setColor( COLOR32(255, 0, 0, 255) );
-		stars.getPanelNbStars()->setColor( COLOR32(255,   0, 0, 255) );
+		pStars->getPanelNbStars()->setColor( COLOR32(255,   0, 0, 255) );
 		pCapture->getNbVizier()->setColor( COLOR32(255,   0, 0, 255) );
 		if ( pInfoVizier )		pInfoVizier->setColor( COLOR32(255,   0, 0, 255) );
 		if ( pMouseCoord )		pMouseCoord->setColor( COLOR32(255,   0, 0, 255) );
@@ -855,7 +871,7 @@ void PanelCapture::displayGL()
 	else	{
 		setColorBgr( COLOR32(255, 255, 255, 255) );    
 		//setColor( COLOR32(255, 255, 255, 255) );    
-		stars.getPanelNbStars()->setColor( COLOR32(  0, 255, 0, 255) );//setColor( 0x00ff00ff );//glColor4f( 0.0,   1.0,  0.0, 0.4 );
+		pStars->getPanelNbStars()->setColor( COLOR32(  0, 255, 0, 255) );//setColor( 0x00ff00ff );//glColor4f( 0.0,   1.0,  0.0, 0.4 );
 		pCapture->getNbVizier()->setColor( COLOR32(255, 178, 0, 255) );
 		if ( pInfoVizier )		pInfoVizier->setColor( COLOR32(255, 255, 255, 255) );
 		if ( pMouseCoord )		pMouseCoord->setColor( COLOR32(255, 255, 255, 255) );
@@ -865,11 +881,11 @@ void PanelCapture::displayGL()
 	
 	PanelSimple::displayGL();
 	
-	stars.setView( this );
+	pStars->setView( this );
 
 	if ( !pCapture->isIconized() )
 	{
-		stars.displayGL();
+		pStars->displayGL();
 
 		if ( pCapture->getFindStar() != NULL )		pCapture->getFindStar()->displayGL();
 
@@ -914,15 +930,15 @@ void PanelCapture::idle(float f)
 	if ( dTimeAnim>TIMEANIM )			dTimeAnim -= TIMEANIM;
 	
 	if ( !pCapture->isIconized()   )	{
-		stars.setModeMag(1);
-		stars.setVisible(bAffStar);
-		stars.updateScreenPos( dx+pCapture->getX(), dy+pCapture->getY(), ech);
-		stars.idle();
+		pStars->setModeMag(1);
+		pStars->setVisible(bAffStar);
+		pStars->updateScreenPos( dx+pCapture->getX(), dy+pCapture->getY(), ech);
+		pStars->idle();
 
 		  //if ( pCapture )			pCapture->graph_on_top();
 	}	
 	else	{
-		stars.setVisible(false);
+		pStars->setVisible(false);
 	}    
 	
 	
@@ -955,12 +971,12 @@ void PanelCapture::idle(float f)
 		tex_2_screen( vTelescopeScreen );
 		tex_2_panel( vTelescopePanel );
 		//---------------------------------------
-		if ( !pCapture->isIconized() && stars.size() != 0 )
+		if ( !pCapture->isIconized() && pStars->size() != 0 )
 		{
 
-			for( int i; i<stars.size(); i++ )	
+			for( int i; i<pStars->size(); i++ )	
 			{
-				Star* pStar = stars.get(i);
+				Star* pStar = pStars->get(i);
 
 				if ( pStar->haveCoord() )	continue;
 				//logf( (char*)"assignation coordonneees %d", i );
@@ -1024,7 +1040,7 @@ void PanelCapture::wheelUp(int xm, int ym)
 	passiveMotionFunc( xm, ym );
 	pCapture->updatePosIcones();
 
-	stars.updateScreenPos( dx+pCapture->getX(), dy+pCapture->getY(), ech);
+	pStars->updateScreenPos( dx+pCapture->getX(), dy+pCapture->getY(), ech);
 
 #ifdef DEBUG_WHEEL
 	logf( (char*)"+Nouvelle echelle %.2f  ech_geo=%0.2f ech_user=%0.2f", (float)ech, (float)ech_geo, (float)ech_user );
@@ -1088,7 +1104,7 @@ void PanelCapture::wheelDown(int xm, int ym)
 	logf( (char*)"+Nouvelle echelle %.2f  ech_geo=%0.2f ech_user=%0.2f", (float)ech, (float)ech_geo, (float)ech_user );
 #endif
 
-	stars.updateScreenPos( dx+pCapture->getX(), dy+pCapture->getY(), ech);
+	pStars->updateScreenPos( dx+pCapture->getX(), dy+pCapture->getY(), ech);
 	
 	updatePos();
 
@@ -1127,7 +1143,7 @@ void PanelCapture::updatePosMouseCoord()
 //--------------------------------------------------------------------------------------------------------------------
 void PanelCapture::find_star_mouse_over()
 {
-	int 	n					= stars.size();
+	int 	n					= pStars->size();
 	Fits*	pFits				= pCapture->getFits();
 	int		idxStarMouseOver	= -1;
 	vec2	v, w;
@@ -1138,7 +1154,7 @@ void PanelCapture::find_star_mouse_over()
 
 	for ( int i=0; i<n; i++ )        {       
 		
-		Star* pStar = stars.get(i);
+		Star* pStar = pStars->get(i);
 		pStar->setGraph(false);
 		
 		v.x = pStar->getAD();
@@ -1155,7 +1171,7 @@ void PanelCapture::find_star_mouse_over()
 	
 	if ( idxStarMouseOver != -1 )
 	{
-		stars.get(idxStarMouseOver)->setGraph(true);
+		pStars->get(idxStarMouseOver)->setGraph(true);
 		vector<ivec2>& cmp = starCompare.getCmpViziStar();
 		
 		for( int i=0; i<cmp.size(); i++ )
@@ -1193,7 +1209,7 @@ void PanelCapture::passiveMotionFunc(int xm, int ym)
 	if ( pCapture->getGraph() && pCapture->getGraph()->getVisible()  )
 	{
 			
-		if ( pCapture->getGraph()->getVisible()  && stars.size() != 0 )			find_star_mouse_over();	
+		if ( pCapture->getGraph()->getVisible()  && pStars->size() != 0 )			find_star_mouse_over();	
 	}
 	
 	static char coord[80];
@@ -1349,14 +1365,14 @@ void PanelCapture::releaseLeft(int xm, int ym)
 			
 		if ( !pCapture->isIconized()     )
 		{
-			//stars.setView( (PanelSimple*)this->getParent() );
-			stars.setView( this );
-			stars.setRB( pReadBgr );
+			//pStars->setView( (PanelSimple*)this->getParent() );
+			pStars->setView( this );
+			pStars->setRB( pReadBgr );
 			logf( (char*)"calcul v" VEC2_PRINTF "", VEC2_AFF(v) ); 
 
-			if ( stars.addStar( v.x, v.y ) == NULL )		stars.selectLeft(xx, yy);
-			//if ( stars.addStar( xm, ym, getX(), getY(), e ) == NULL )		stars.selectLeft(xx, yy);
-			//if ( stars.addStar( (int)v.x, (int)v.y, 0, 0, e ) == NULL )		stars.selectLeft(xx, yy);
+			if ( pStars->addStar( v.x, v.y ) == NULL )		pStars->selectLeft(xx, yy);
+			//if ( pStars->addStar( xm, ym, getX(), getY(), e ) == NULL )		pStars->selectLeft(xx, yy);
+			//if ( pStars->addStar( (int)v.x, (int)v.y, 0, 0, e ) == NULL )		pStars->selectLeft(xx, yy);
 		}
 		else
 		{            
@@ -1404,7 +1420,7 @@ void PanelCapture::motionRight(int xm, int ym)
 		updatePos();
 		//pCapture->graph_on_top();
 	}
-	//stars.update_stars( getX(), getY(), this, pReadBgr, ech_geo*ech_user );
+	//pStars->update_stars( getX(), getY(), this, pReadBgr, ech_geo*ech_user );
 	update_stars();
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1432,7 +1448,7 @@ void PanelCapture::releaseRight(int xm, int ym)
 	if ( iGlutModifier == GLUT_ACTIVE_SHIFT )
 	{
 		log( (char*)"SHIFT+click D : compute_print_all_stars" );
-		stars.compute_print_all_stars();
+		pStars->compute_print_all_stars();
 	}
 	else
 	{
@@ -1457,8 +1473,8 @@ void PanelCapture::releaseRight(int xm, int ym)
 		int xx = ((double)xm-(double)getX()) / e;
 		int yy = ((double)ym-(double)getY()) / e;
 		
-		stars.setView( (PanelSimple*)this->getParent() );
-		stars.setRB( pReadBgr );
+		pStars->setView( (PanelSimple*)this->getParent() );
+		pStars->setRB( pReadBgr );
 		if ( pCapture != NULL )
 		{
 			if ( bFits )	       pCapture->afficheFits();
@@ -1521,7 +1537,7 @@ void PanelCapture::motionMiddle(int xm, int ym)
 	bHaveMove = true;
  
  
-	//stars.update_stars( getX(), getY(), this, pReadBgr, ech_geo*ech_user );
+	//pStars->update_stars( getX(), getY(), this, pReadBgr, ech_geo*ech_user );
 	//log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1550,16 +1566,16 @@ void PanelCapture::releaseMiddle(int xm, int ym)
 	
 	if ( !bHaveMove )
 	{
-		stars.setModeMag(1);
-		stars.setView( this );
-		stars.setRB( pReadBgr );
-		if ( stars.addStar( xm, ym, getX(), getY(), e ) == NULL )
+		pStars->setModeMag(1);
+		pStars->setView( this );
+		pStars->setRB( pReadBgr );
+		if ( pStars->addStar( xm, ym, getX(), getY(), e ) == NULL )
 		{
-			stars.selectStar(xx, yy);
+			pStars->selectStar(xx, yy);
 			logf( (char*)"selects star" );
 		}
 		else
-			stars.selectStar(xx, yy);
+			pStars->selectStar(xx, yy);
 	}
 	bHaveMove = false;
 	
@@ -1573,14 +1589,14 @@ void PanelCapture::releaseMiddle(int xm, int ym)
 //--------------------------------------------------------------------------------------------------------------------
 void PanelCapture::findAllStars()
 {
-	if ( stars.size() != 0 )				{
-		stars.affiche_position();
+	if ( pStars->size() != 0 )				{
+		pStars->affiche_position();
 		return;
 	}
-	stars.setModeMag(1);
-	stars.setView( this );
-	stars.setRB( pReadBgr );
-	stars.findAllStars();
+	pStars->setModeMag(1);
+	pStars->setView( this );
+	pStars->setRB( pReadBgr );
+	pStars->findAllStars();
 	return;
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1588,9 +1604,9 @@ void PanelCapture::findAllStars()
 //--------------------------------------------------------------------------------------------------------------------
 void PanelCapture::deleteAllStars()
 {
-	stars.setRB( pReadBgr );
+	pStars->setRB( pReadBgr );
 
-	stars.deleteAllStars();
+	pStars->deleteAllStars();
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1598,9 +1614,9 @@ void PanelCapture::deleteAllStars()
 void PanelCapture::addStar(int xm, int ym)
 {
 	logf( (char*)"PanelCapture::addStar(%d,%d) ...", xm, ym );
-	stars.setView( this );
-	stars.setRB( pReadBgr );
-	//stars.addStar( xm, ym );
+	pStars->setView( this );
+	pStars->setRB( pReadBgr );
+	//pStars->addStar( xm, ym );
 }
 //--------------------------------------------------------------------------------------------------------------------
 //
@@ -1638,10 +1654,10 @@ void PanelCapture::compareStar()
 	log( (char*)"PanelCapture::compareStar()");
 	log_tab(true);
 	
-	starCompare.setStars(&stars);
+	starCompare.setStars(pStars);
 	starCompare.setVizier(pVizier);
 
-	if ( stars.size() == 0 )
+	if ( pStars->size() == 0 )
 	{
 		logf( (char*)"[ Warning] Reset magnitude 20.0" );
 		starCompare.setMagMax(20.0);
@@ -1654,13 +1670,13 @@ void PanelCapture::compareStar()
 		return;
 	}
 
-	starCompare.setStars(&stars);
+	starCompare.setStars(pStars);
 	starCompare.setVizier(pVizier);
 
 	starCompare.compareStar();
 
 	double d = starCompare.compute_delta();
-	stars.set_delta( d );
+	pStars->set_delta( d );
 	log_tab(false);
 }
 //--------------------------------------------------------------------------------------------------------------------
@@ -1672,10 +1688,10 @@ void PanelCapture::compareStar()
 void PanelCapture::saveCompareStar()
 {
 	   log( (char*)"PanelCapture::saveCompareStar()");
-	   if ( stars.size() == 0 )							return;
+	   if ( pStars->size() == 0 )							return;
 	   if ( pVizier == NULL || pVizier->size() == 0 )		return;
 
-	starCompare.setStars(&stars);
+	starCompare.setStars(pStars);
 	starCompare.setVizier(pVizier);
 
 	starCompare.saveCompareStar();
@@ -1710,7 +1726,7 @@ void PanelCapture::setCentre()
 	if ( p!= NULL )
 	{
 		//logf( (char*)"delta : %d", p->getPosY() );
-		stars.set_delta( deltax + p->getPosX(), deltay + p->getPosY() );
+		pStars->set_delta( deltax + p->getPosX(), deltay + p->getPosY() );
 	}
 	
 }
@@ -2059,7 +2075,7 @@ void PanelCapture::printObjet()
 
 	if ( pVizier )
 		logf( (char*)"this->pVizier=%d", pVizier->size() );
-	logf( (char*)"this->stars=%d", stars.size() );
+	logf( (char*)"this->stars=%d", pStars->size() );
 
 	log( (char*)"" );
 	logf( (char*)"this->bAffCatalogPosition=%s", BOOL2STR(bAffCatalogPosition) );
@@ -2333,7 +2349,7 @@ void PanelCapture::setInfoSouris(bool b)
 		pCoord->setVisible(true);
 		pJ2000_1->setVisible(true);
 		pJ2000_2->setVisible(true);
-		stars.setVisible(true);
+		pStars->setVisible(true);
 		setEchelleVisible(true);
 
 		int xx = WindowsManager::getInstance().getMouseX();
@@ -2350,7 +2366,7 @@ void PanelCapture::setInfoSouris(bool b)
 		pJ2000_1->setVisible(false);
 		pJ2000_2->setVisible(false);
 		setEchelleVisible(false);
-		stars.setVisible(false);
+		pStars->setVisible(false);
 	}
 }
 //--------------------------------------------------------------------------------------------------------------------
